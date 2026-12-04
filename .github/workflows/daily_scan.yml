@@ -40,6 +40,7 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
       weekly: ${{ steps.decide.outputs.weekly }}
+      missed: ${{ steps.decide.outputs.missed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,13 +78,59 @@ jobs:
           fi
           if [ "$RUN" = "false" ]; then WEEKLY=false; fi
           if [ -n "$SCHED" ]; then SRC="備援排程"; elif [ "$AUTO" = "true" ]; then SRC="外部排程"; else SRC="手動"; fi
-          echo "觸發=$SRC 日期=$TODAY 交易日=$TRADING → run=$RUN weekly=$WEEKLY"
+          # 前一交易日漏跑（外部排程沒觸發、備援又延遲跨過午夜）時，不論本次是否掃當日都先補建
+          MISSED=$(python3 scripts/trading_calendar.py --missed "$TODAY")
+          echo "觸發=$SRC 日期=$TODAY 交易日=$TRADING → run=$RUN weekly=$WEEKLY missed=$MISSED"
+          echo "missed=$MISSED" >> "$GITHUB_OUTPUT"
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
           echo "weekly=$WEEKLY" >> "$GITHUB_OUTPUT"
 
-  scan:
+  # 補建漏跑的前一交易日。須在當日掃描之前完成（持倉依日期推進），故 scan 會等它；
+  # 補建失敗不擋當日掃描。臨時休市日（颱風）會因資料非當日而失敗，屬預期。
+  backfill:
     needs: check
-    if: needs.check.outputs.run == 'true'
+    if: needs.check.outputs.missed != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      MISSED: ${{ needs.check.outputs.missed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Install CJK fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install dependencies
+        run: |
+          pip install "setuptools<68" -q
+          pip install -r requirements.txt
+      - name: Backfill missed report
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
+        run: python scripts/scan_as_of.py "$MISSED"
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "daily_reports/$MISSED" daily_reports/positions.json "docs/$MISSED.json" docs/dates.json
+          git commit -m "auto: 補建漏跑的每日掃描 $MISSED"
+          git checkout -- .
+          git pull --rebase origin main
+          git push
+          gh workflow run deploy_pages.yml --ref main
+
+  scan:
+    needs: [check, backfill]
+    if: ${{ !cancelled() && needs.check.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,6 +140,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # 取分支最新狀態：backfill 剛 commit 的持倉與報告要看得到
+          ref: ${{ github.ref }}
 
       - name: Restore price cache
         uses: actions/cache@v4

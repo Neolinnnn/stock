@@ -10,12 +10,15 @@
 
 用法：python scripts/trading_calendar.py [YYYYMMDD]
       → 印出「是否交易日 是否當週最後交易日」，例：true false
+      python scripts/trading_calendar.py --missed YYYYMMDD
+      → 印出漏跑待補建的前一交易日（YYYYMMDD），沒有則印空行
 """
 import json
 import ssl
 import sys
 import urllib.request
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 HOLIDAY_URL = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 
@@ -56,7 +59,24 @@ def is_last_trading_day_of_week(d: date, holidays: set[date] | None) -> bool:
                for i in range(1, 5 - d.weekday()))
 
 
+def missed_report_date(d: date, holidays: set[date] | None, reports: set[str]) -> date | None:
+    """d 的前一交易日若沒有報告則回傳該日，否則 None。
+
+    已有同日或更新的報告時不補：持倉依日期推進，回頭補建會打亂進出場。
+    """
+    prev = d - timedelta(days=1)
+    while not is_trading_day(prev, holidays):
+        prev -= timedelta(days=1)
+    return None if any(r >= prev.strftime('%Y%m%d') for r in reports) else prev
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--missed']:
+        reports = {p.parent.name for p in Path('daily_reports').glob('2*/summary.json')}
+        missed = missed_report_date(datetime.strptime(sys.argv[2], '%Y%m%d').date(),
+                                    fetch_holidays(), reports)
+        print(missed.strftime('%Y%m%d') if missed else '')
+        sys.exit()
     d = datetime.strptime(sys.argv[1], '%Y%m%d').date() if len(sys.argv) > 1 else date.today()
     hol = fetch_holidays()
     fmt = lambda b: 'true' if b else 'false'   # noqa: E731
