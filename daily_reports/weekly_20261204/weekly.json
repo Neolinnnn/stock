@@ -1,0 +1,438 @@
+{
+  "week_ending": "2026-12-04",
+  "days_covered": 5,
+  "market": {
+    "taiex_close": 40963.46,
+    "taiex_week_pct": 4.21,
+    "otc_close": 317.9,
+    "otc_week_pct": 11.24,
+    "taiex_bull": false,
+    "taiex_ma60": 44724.02
+  },
+  "sector_changes": [
+    {
+      "sector": "光通訊",
+      "change": 32.18,
+      "level": 11.99,
+      "prev_change": 7.08
+    },
+    {
+      "sector": "測試設備",
+      "change": 30.8,
+      "level": -0.76,
+      "prev_change": 10.35
+    },
+    {
+      "sector": "AI ASIC/IP",
+      "change": 29.65,
+      "level": 21.2,
+      "prev_change": 1.44
+    },
+    {
+      "sector": "被動元件",
+      "change": 29.36,
+      "level": 2.11,
+      "prev_change": 6.93
+    },
+    {
+      "sector": "銅箔/CCL",
+      "change": 28.45,
+      "level": 6.98,
+      "prev_change": 12.31
+    },
+    {
+      "sector": "PCB",
+      "change": 27.49,
+      "level": 24.49,
+      "prev_change": 17.06
+    },
+    {
+      "sector": "ABF載板",
+      "change": 27.41,
+      "level": -6.63,
+      "prev_change": 10.03
+    },
+    {
+      "sector": "CoPoS封裝",
+      "change": 26.3,
+      "level": 3.77,
+      "prev_change": 8.21
+    },
+    {
+      "sector": "AI 電源",
+      "change": 25.74,
+      "level": 8.25,
+      "prev_change": 13.26
+    },
+    {
+      "sector": "封測",
+      "change": 24.45,
+      "level": 6.28,
+      "prev_change": 8.76
+    },
+    {
+      "sector": "AI 散熱",
+      "change": 23.86,
+      "level": 1.51,
+      "prev_change": 10.46
+    },
+    {
+      "sector": "記憶體",
+      "change": 18.49,
+      "level": -1.2,
+      "prev_change": -0.87
+    },
+    {
+      "sector": "光學",
+      "change": 17.21,
+      "level": -3.4,
+      "prev_change": 13.52
+    },
+    {
+      "sector": "IC設計",
+      "change": 16.75,
+      "level": 0.34,
+      "prev_change": 5.9
+    },
+    {
+      "sector": "車用電子",
+      "change": 11.99,
+      "level": -10.39,
+      "prev_change": 4.6
+    },
+    {
+      "sector": "AI伺服器",
+      "change": 10.96,
+      "level": -0.47,
+      "prev_change": 10.71
+    },
+    {
+      "sector": "綠能環保",
+      "change": 5.27,
+      "level": -5.72,
+      "prev_change": 11.1
+    },
+    {
+      "sector": "顯示",
+      "change": 5.22,
+      "level": -8.52,
+      "prev_change": 3.62
+    }
+  ],
+  "rotation_matrix": {
+    "leading": [
+      {
+        "sector": "光通訊",
+        "change": 32.18,
+        "level": 11.99,
+        "prev_change": 7.08
+      },
+      {
+        "sector": "AI ASIC/IP",
+        "change": 29.65,
+        "level": 21.2,
+        "prev_change": 1.44
+      },
+      {
+        "sector": "被動元件",
+        "change": 29.36,
+        "level": 2.11,
+        "prev_change": 6.93
+      },
+      {
+        "sector": "銅箔/CCL",
+        "change": 28.45,
+        "level": 6.98,
+        "prev_change": 12.31
+      },
+      {
+        "sector": "PCB",
+        "change": 27.49,
+        "level": 24.49,
+        "prev_change": 17.06
+      },
+      {
+        "sector": "CoPoS封裝",
+        "change": 26.3,
+        "level": 3.77,
+        "prev_change": 8.21
+      },
+      {
+        "sector": "AI 電源",
+        "change": 25.74,
+        "level": 8.25,
+        "prev_change": 13.26
+      },
+      {
+        "sector": "封測",
+        "change": 24.45,
+        "level": 6.28,
+        "prev_change": 8.76
+      },
+      {
+        "sector": "AI 散熱",
+        "change": 23.86,
+        "level": 1.51,
+        "prev_change": 10.46
+      },
+      {
+        "sector": "IC設計",
+        "change": 16.75,
+        "level": 0.34,
+        "prev_change": 5.9
+      }
+    ],
+    "turning": [
+      {
+        "sector": "測試設備",
+        "change": 30.8,
+        "level": -0.76,
+        "prev_change": 10.35
+      },
+      {
+        "sector": "ABF載板",
+        "change": 27.41,
+        "level": -6.63,
+        "prev_change": 10.03
+      },
+      {
+        "sector": "記憶體",
+        "change": 18.49,
+        "level": -1.2,
+        "prev_change": -0.87
+      },
+      {
+        "sector": "光學",
+        "change": 17.21,
+        "level": -3.4,
+        "prev_change": 13.52
+      },
+      {
+        "sector": "車用電子",
+        "change": 11.99,
+        "level": -10.39,
+        "prev_change": 4.6
+      },
+      {
+        "sector": "AI伺服器",
+        "change": 10.96,
+        "level": -0.47,
+        "prev_change": 10.71
+      },
+      {
+        "sector": "綠能環保",
+        "change": 5.27,
+        "level": -5.72,
+        "prev_change": 11.1
+      },
+      {
+        "sector": "顯示",
+        "change": 5.22,
+        "level": -8.52,
+        "prev_change": 3.62
+      }
+    ],
+    "cooling": [],
+    "weak": [],
+    "v_turn": [
+      {
+        "sector": "記憶體",
+        "change": 18.49,
+        "level": -1.2,
+        "prev_change": -0.87
+      }
+    ]
+  },
+  "top_buys": [
+    {
+      "stock": "3711 日月光投控",
+      "buy_days": 6,
+      "chip_tier": "neutral",
+      "gate": false
+    },
+    {
+      "stock": "3044 健鼎",
+      "buy_days": 5,
+      "chip_tier": "strong",
+      "gate": false
+    },
+    {
+      "stock": "2451 創見",
+      "buy_days": 4,
+      "chip_tier": "neutral",
+      "gate": false
+    },
+    {
+      "stock": "6239 力成",
+      "buy_days": 4,
+      "chip_tier": "neutral",
+      "gate": false
+    },
+    {
+      "stock": "2345 智邦",
+      "buy_days": 3,
+      "chip_tier": "neutral",
+      "gate": false
+    },
+    {
+      "stock": "3661 世芯-KY",
+      "buy_days": 3,
+      "chip_tier": "strong",
+      "gate": false
+    },
+    {
+      "stock": "2408 南亞科",
+      "buy_days": 3,
+      "chip_tier": "neutral",
+      "gate": false
+    },
+    {
+      "stock": "3231 緯創",
+      "buy_days": 3,
+      "chip_tier": "strong",
+      "gate": false
+    },
+    {
+      "stock": "8086 宏捷科",
+      "buy_days": 2,
+      "chip_tier": "strong",
+      "gate": false
+    },
+    {
+      "stock": "2344 華邦電",
+      "buy_days": 2,
+      "chip_tier": "neutral",
+      "gate": false
+    }
+  ],
+  "positions_week": {
+    "entries": [],
+    "exits": [],
+    "holding": [
+      {
+        "id": "2379",
+        "name": "瑞昱",
+        "entry_price": 778.0,
+        "price": 696.0,
+        "pnl_pct": -10.54,
+        "phase": 1,
+        "days_since_high": 0
+      }
+    ]
+  },
+  "alerts_week": [
+    {
+      "id": "2313",
+      "name": "華通",
+      "type": "RSI過熱",
+      "days": 4,
+      "detail": "RSI=83.0"
+    },
+    {
+      "id": "3715",
+      "name": "定穎投控",
+      "type": "RSI過熱",
+      "days": 4,
+      "detail": "RSI=78.8"
+    },
+    {
+      "id": "3105",
+      "name": "穩懋",
+      "type": "RSI過熱",
+      "days": 4,
+      "detail": "RSI=70.2"
+    },
+    {
+      "id": "2383",
+      "name": "台光電",
+      "type": "RSI過熱",
+      "days": 4,
+      "detail": "RSI=73.9"
+    },
+    {
+      "id": "3653",
+      "name": "健策",
+      "type": "RSI過熱",
+      "days": 3,
+      "detail": "RSI=72.5"
+    },
+    {
+      "id": "2367",
+      "name": "燿華",
+      "type": "RSI過熱",
+      "days": 3,
+      "detail": "RSI=83.7"
+    },
+    {
+      "id": "6213",
+      "name": "聯茂",
+      "type": "RSI過熱",
+      "days": 3,
+      "detail": "RSI=82.3"
+    },
+    {
+      "id": "8996",
+      "name": "高力",
+      "type": "RSI過熱",
+      "days": 3,
+      "detail": "RSI=72.7"
+    },
+    {
+      "id": "3665",
+      "name": "貿聯-KY",
+      "type": "RSI過熱",
+      "days": 2,
+      "detail": "RSI=70.2"
+    },
+    {
+      "id": "6271",
+      "name": "同欣電",
+      "type": "RSI過熱",
+      "days": 2,
+      "detail": "RSI=72.4"
+    }
+  ],
+  "month_actions": [
+    {
+      "id": "2451",
+      "name": "創見",
+      "sector": "記憶體",
+      "first_date": "20261202",
+      "entry_price": 238.5,
+      "days_listed": 1,
+      "last_price": 241.5,
+      "max_price": 244.0,
+      "last_listed": "20261202",
+      "ret_pct": 1.26,
+      "max_ret_pct": 2.31
+    },
+    {
+      "id": "2441",
+      "name": "超豐",
+      "sector": "封測",
+      "first_date": "20261204",
+      "entry_price": 100.0,
+      "days_listed": 1,
+      "last_price": 100.0,
+      "max_price": 100.0,
+      "last_listed": "20261204",
+      "ret_pct": 0.0,
+      "max_ret_pct": 0.0
+    },
+    {
+      "id": "3231",
+      "name": "緯創",
+      "sector": "AI伺服器",
+      "first_date": "20261204",
+      "entry_price": 164.0,
+      "days_listed": 1,
+      "last_price": 164.0,
+      "max_price": 164.0,
+      "last_listed": "20261204",
+      "ret_pct": 0.0,
+      "max_ret_pct": 0.0
+    }
+  ],
+  "chart_path": "daily_reports/weekly_20261204/01_weekly_sector_trend.png",
+  "narrative": "本週輪動回顧\n大盤指數收40,963點，週漲幅4.21%，櫃買市場更強勢大漲11.24%。族群表現以光通訊、AI ASIC/IP、被動元件與PCB等居於領先地位，資金高度集中科技與AI相關類股。光通訊與測試設備動能加速，而AI伺服器與綠能環保則出現轉弱與減速跡象，整體類股輪動快速。\n\n本月行動清單追蹤\n本月入榜個股共3檔，目前上漲檔數1檔，平均漲幅0.42%。其中以記憶體的創見（2451）表現最佳，收盤漲幅1.26%，最高收盤漲幅達2.31%；封測的超豐（2441）與AI伺服器的緯創（3231）則持平表現，整體多方步調維持穩健。\n\n下週聚焦\n下週建議聚焦加速及領先族群，如光通訊、AI ASIC/IP及PCB。個股可留意籌碼表現強勢與買超天數較多的標的，例如健鼎（3044）、世芯-KY（3661）及緯創（3231），同時可關注記憶體族群的V轉契機與創見（2451）的續航力。\n\n風險提醒\n目前多檔個股出現技術面過熱警訊，包含華通、台光電、健策、貿聯-KY等，RSI普遍高於70甚至突破80，短線面臨技術性修正壓力。此外，車用電子、綠能環保與顯示器等族群位階偏弱，操作上宜嚴控持股水位，慎防追高回檔風險。"
+}
