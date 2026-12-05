@@ -470,7 +470,7 @@ def tab_weekly():
     with col2:
         st.markdown("#### 本週累計 BUY 訊號 Top 10")
         if top_buys:
-            df_b = pd.DataFrame(top_buys)
+            df_b = pd.DataFrame(top_buys)[["stock", "buy_days"]]
             df_b.columns = ["個股", "BUY次數"]
             st.dataframe(df_b.set_index("個股"), use_container_width=True)
 
