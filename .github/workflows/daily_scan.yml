@@ -230,6 +230,10 @@ jobs:
         continue-on-error: true
         run: python scripts/rotation_radar.py --collect
 
+      - name: Paper trading (正二＋短線模擬，不上靜態網站)
+        continue-on-error: true
+        run: python scripts/paper_trading.py
+
       - name: Rotation radar report (最後交易日)
         if: needs.check.outputs.weekly == 'true'
         continue-on-error: true
@@ -291,7 +295,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
-          git add daily_reports/ docs/
+          git add daily_reports/ docs/ paper_trading/
           # 動能雷達快取（若當日 collect 失敗目錄可能不存在）
           [ -d data/radar_cache ] && git add data/radar_cache/ || true
           # 集保大戶快照：集保端點只給最新一期，歷史靠每期快照累積。
