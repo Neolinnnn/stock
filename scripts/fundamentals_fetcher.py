@@ -240,7 +240,7 @@ def fetch_revenue_twse(stock_id: str):
 
 
 def fetch_financials_twse(stock_id: str):
-    """TWSE/TPEx OpenAPI 損益表 fallback（最新一期）。"""
+    """TWSE/TPEx OpenAPI 損益表 fallback（最新一期，年初至今累計值，須經 twse_ytd_to_single）。"""
     import pandas as pd
     import calendar
     rows = _open_rows(stock_id, [
@@ -292,6 +292,29 @@ def fetch_financials_twse(stock_id: str):
         return None
 
 
+def twse_ytd_to_single(eps, margins, cached_eps):
+    """TWSE/TPEx 彙總損益表是年初至今累計值，換成單季才能併入 FinMind 單季序列。
+
+    單季 EPS = 累計 EPS − 同年前幾季單季 EPS 合計（取自快取）。累計 EPS 以年初至今加權
+    股數計算，年內有增資等股數變動時相減僅為近似（實測可差近 1 元），故 FinMind 值優先。
+    - 快取已有該季（FinMind 單季值）→ 不覆寫
+    - 同年前幾季有缺 → 扣不出單季，放棄這一季
+    - 三率由累計金額算出，快取只存比率無從扣除，僅 Q1（累計即單季）保留
+    回傳 (eps_dict, margins_dict)，無可用資料時為 (None, None)。
+    """
+    if not eps:
+        return None, None
+    q, ytd = eps['quarter'][-1], eps['eps'][-1]
+    known = dict(zip(cached_eps['quarter'], cached_eps['eps'])) if cached_eps else {}
+    if q in known:
+        return None, None
+    year, n = q[:4], int(q[-1])
+    prior = [known.get(f'{year}Q{i}') for i in range(1, n)]
+    if any(v is None for v in prior):
+        return None, None
+    return compute_eps_stats([q], [_round2(ytd - sum(prior))]), (margins if n == 1 else None)
+
+
 # ── JSON 寫入 ─────────────────────────────────────────────────────────────────
 
 DOCS_DIR = Path(__file__).parent.parent / 'docs'
@@ -318,6 +341,13 @@ def _should_skip(stock_id: str, min_days: int = 7) -> bool:
         return (datetime.now() - generated).days < min_days
     except Exception:
         return False
+
+
+def _cached_eps(stock_id: str):
+    path = FUNDAMENTALS_DIR / f'{stock_id}.json'
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding='utf-8')).get('eps')
 
 
 def _merge_revenue(old, new):
@@ -446,7 +476,8 @@ def build_fundamentals(stock_list: list, skip_days: int = 7):
             result['meta']['fetch_errors'].append({'field': 'eps_margins', 'error': str(e)})
             try:
                 df = fetch_financials_twse(sid)
-                result['eps'], result['margins'] = parse_financials(df) if df is not None else (None, None)
+                eps, margins = parse_financials(df) if df is not None else (None, None)
+                result['eps'], result['margins'] = twse_ytd_to_single(eps, margins, _cached_eps(sid))
                 if result['eps'] and result['source'] == 'finmind':
                     result['source'] = 'mixed'
                 elif result['eps']:
