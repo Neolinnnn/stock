@@ -6,23 +6,14 @@ on:
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
+        with: {python-version: '3.11', cache: 'pip'}
       - run: |
-          curl -sS -m 40 -o a.json -w "MI_INDEX %{http_code} %{size_download}\n" "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20261204&type=ALLBUT0999" || true
-          head -c 200 a.json || true; echo
-          curl -sS -m 40 -o b.json -w "TPEX %{http_code} %{size_download}\n" "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/04&response=json" || true
-          head -c 200 b.json || true; echo
-      - run: |
-          pip install -q yfinance httpx
-          python - <<'P'
-          import httpx
-          for u in ('https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20261204&type=ALLBUT0999','https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/04&response=json'):
-              try: r=httpx.get(u,timeout=60); print(u[:40],r.status_code,len(r.content))
-              except Exception as e: print(u[:40],'ERR',repr(e)[:200])
-          import yfinance as yf
-          t=[f'{i}.TW' for i in (2330,2317,2454,2308,2303,2382,3231,2603,2609,2615,3711,2881,2882,2891,2886,1101,1301,1303,2002,2412)]*1
-          x=yf.download(t,period='1y',auto_adjust=True,progress=False,threads=4)['Close']; print(x.shape,x.notna().all().sum(),x.index[-1])
-          P
+          pip install "setuptools<68" -q
+          pip install -r requirements.txt -q
+          rm -rf paper_trading
+          time python scripts/paper_trading.py
+          cat paper_trading/README.md
