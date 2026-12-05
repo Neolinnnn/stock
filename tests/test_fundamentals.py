@@ -122,3 +122,77 @@ def test_parse_financials_yoy_first_four_none():
     assert all(v is None for v in eps_result['yoy'][:4])
     # 第 5 季（2024Q1）應有 YoY: (8.70-7.98)/7.98*100 ≈ 9.0
     assert eps_result['yoy'][4] is not None
+
+
+# ── TWSE fallback：彙總損益表為年初至今累計值 ────────────────────────────────
+
+
+def _twse_df(date, eps, revenue=1000.0, gross=600.0):
+    """模擬 fetch_financials_twse 回傳（單一期、年初至今累計）。"""
+    vals = {'EPS': eps, 'Revenue': revenue, 'GrossProfit': gross,
+            'OperatingIncome': 400.0, 'EquityAttributableToOwnersOfParent': 300.0}
+    return pd.DataFrame([{'date': date, 'stock_id': '2330', 'type': t,
+                          'value': v, 'origin_name': ''} for t, v in vals.items()])
+
+
+def _run_twse_fallback(monkeypatch, tmp_path, cached_quarters, cached_eps, twse_df):
+    """FinMind 不可用 → 走 TWSE fallback，回傳寫出的 JSON。"""
+    import json
+    import fundamentals_fetcher as ff
+
+    def no_finmind():
+        raise RuntimeError('Requests reach the upper limit')
+
+    monkeypatch.setattr(ff, 'FUNDAMENTALS_DIR', tmp_path)
+    monkeypatch.setattr(ff, 'STALE_PATH', tmp_path / 'stale.json')
+    monkeypatch.setattr(ff, '_get_dl', no_finmind)
+    monkeypatch.setattr(ff, 'fetch_revenue_twse', lambda sid: None)
+    monkeypatch.setattr(ff, 'fetch_financials_twse', lambda sid: twse_df)
+    monkeypatch.setattr(ff.time, 'sleep', lambda s: None)
+    if cached_quarters:
+        n = len(cached_quarters)
+        (tmp_path / '2330.json').write_text(json.dumps({
+            'generated_at': '2026-01-01 00:00',
+            'eps': ff.compute_eps_stats(cached_quarters, cached_eps),
+            'margins': {'quarter': cached_quarters, 'gross_margin': [50.0] * n,
+                        'operating_margin': [40.0] * n, 'net_margin': [30.0] * n},
+        }), encoding='utf-8')
+    ff.build_fundamentals([{'id': '2330', 'name': '台積電'}], skip_days=0)
+    return json.loads((tmp_path / '2330.json').read_text(encoding='utf-8'))
+
+
+def test_twse_fallback_converts_ytd_eps_to_single_quarter(monkeypatch, tmp_path):
+    # 2330 實例：Q3 累計 78.75 − Q1 22.08 − Q2 27.25 = 單季 29.42
+    out = _run_twse_fallback(monkeypatch, tmp_path, ['2026Q1', '2026Q2'], [22.08, 27.25],
+                             _twse_df('2026-09-30', 78.75))
+    assert dict(zip(out['eps']['quarter'], out['eps']['eps']))['2026Q3'] == 29.42
+
+
+def test_twse_fallback_drops_ytd_margins_after_q1(monkeypatch, tmp_path):
+    # 累計三率無單季金額可扣，不可冒充單季寫入
+    out = _run_twse_fallback(monkeypatch, tmp_path, ['2026Q1', '2026Q2'], [22.08, 27.25],
+                             _twse_df('2026-09-30', 78.75))
+    assert '2026Q3' not in out['margins']['quarter']
+
+
+def test_twse_fallback_keeps_existing_finmind_quarter(monkeypatch, tmp_path):
+    # 快取已有 FinMind 的 Q3 單季值時，不得被累計值覆寫
+    out = _run_twse_fallback(monkeypatch, tmp_path,
+                             ['2026Q1', '2026Q2', '2026Q3'], [22.08, 27.25, 29.43],
+                             _twse_df('2026-09-30', 78.75, gross=999.0))
+    assert out['eps']['eps'][-1] == 29.43
+    assert out['margins']['gross_margin'][-1] == 50.0
+
+
+def test_twse_fallback_skips_when_prior_quarter_missing(monkeypatch, tmp_path):
+    # 缺同年 Q2 → 無法換算單季，寧缺勿錯
+    out = _run_twse_fallback(monkeypatch, tmp_path, ['2026Q1'], [22.08],
+                             _twse_df('2026-09-30', 78.75))
+    assert '2026Q3' not in out['eps']['quarter']
+
+
+def test_twse_fallback_q1_ytd_is_single_quarter(monkeypatch, tmp_path):
+    out = _run_twse_fallback(monkeypatch, tmp_path, None, None,
+                             _twse_df('2026-03-31', 22.08))
+    assert out['eps']['quarter'] == ['2026Q1'] and out['eps']['eps'] == [22.08]
+    assert out['margins']['gross_margin'] == [60.0]
