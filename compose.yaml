@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"   # 只開給本機，區網其他裝置連不到
+    environment:
+      TZ: Asia/Taipei           # app 以「今天」計算抓資料區間，須用台灣時間
+    volumes:
+      - .:/app:ro               # 唯讀掛載：網頁只讀報告，不改動專案檔案
