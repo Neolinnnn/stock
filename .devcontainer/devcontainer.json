@@ -1,7 +1,18 @@
 {
   "name": "Python 3",
-  // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  // 重建容器時保留延伸套件與 Claude Code（登入、記憶、對話紀錄）。
+  // 具名 volume 不隨容器刪除；要整個清掉時手動 docker volume rm。
+  "mounts": [
+    "source=stock-devcontainer-vscode-extensions,target=/home/vscode/.vscode-server/extensions,type=volume",
+    "source=stock-devcontainer-claude,target=/home/vscode/.claude,type=volume"
+  ],
+  // Claude Code 預設把 .claude.json 放在家目錄（volume 外），指到 volume 內一起保留
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
   "customizations": {
     "codespaces": {
       "openFiles": [
@@ -17,17 +28,5 @@
       ]
     }
   },
-  "updateContentCommand": "[ -f packages.txt ] && sudo apt update && sudo apt upgrade -y && sudo xargs apt install -y <packages.txt; [ -f requirements.txt ] && pip3 install --user -r requirements.txt; pip3 install --user streamlit; echo '✅ Packages installed and Requirements met'",
-  "postAttachCommand": {
-    "server": "streamlit run app.py --server.enableCORS false --server.enableXsrfProtection false"
-  },
-  "portsAttributes": {
-    "8501": {
-      "label": "Application",
-      "onAutoForward": "openPreview"
-    }
-  },
-  "forwardPorts": [
-    8501
-  ]
+  "updateContentCommand": "[ -f packages.txt ] && sudo apt update && sudo apt upgrade -y && sudo xargs apt install -y <packages.txt; [ -f requirements.txt ] && pip3 install --user -r requirements.txt; pip3 install --user streamlit; echo '✅ Packages installed and Requirements met'"
 }
