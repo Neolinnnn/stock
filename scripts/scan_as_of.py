@@ -18,7 +18,7 @@ daily_scan 只會以 datetime.now() 產出「當天」，本腳本在不改動 d
 限制：
 - 必須在下一個交易日的掃描之前執行。update_positions 依序推進持倉，
   補建日晚於 positions.json 已處理的日期會打亂進出場
-- Notion／Google Sheets 不上傳；產銷組合、多代理分析、突破掃描等後續步驟不補
+- Notion 不上傳；產銷組合、多代理分析、突破掃描等後續步驟不補
 - summary.json 另加 backfill 欄位標明補建時間與留空項目
 """
 import sys
@@ -125,7 +125,7 @@ def install_as_of(ds, as_of):
     }
 
     # 5) 外部上傳不做
-    for mod_name in ('notion_upload', 'gsheets_upload'):
+    for mod_name in ('notion_upload',):
         stub = types.ModuleType(mod_name)
 
         def _skip(*_a, _m=mod_name, **_k):
