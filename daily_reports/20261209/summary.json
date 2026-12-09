@@ -1,0 +1,7404 @@
+{
+  "date": "20261209",
+  "timestamp": "2026-12-09T12:38:10.224551",
+  "market": {
+    "加權指數": 38633.29,
+    "漲跌幅": -0.881344573863271,
+    "資料日期": "2026-12-09",
+    "櫃買指數": 302.13,
+    "櫃買漲跌幅": -0.7424685436446634
+  },
+  "sectors": {
+    "光通訊": {
+      "avg_ret_20d": -9.91,
+      "avg_rsi": 52.0,
+      "avg_sharpe": -0.77,
+      "stocks": [
+        {
+          "id": "4979",
+          "name": "華星光",
+          "price": 338.5,
+          "rsi": 63.9,
+          "rsi10": 53.5,
+          "ret_20d": -14.5,
+          "signal": "HOLD",
+          "ma5": 327.9,
+          "ma10": 311.35,
+          "ma20": 310.8,
+          "ma60": 442.73,
+          "cv_sharpe": -5.77,
+          "cv_win_rate": 0.17,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -653,
+            "投信": 420,
+            "自營": 4,
+            "合計": -229,
+            "近5日": -2543,
+            "近5日外資": -4724,
+            "近5日投信": 2211,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -4.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 381.7,
+          "target_mid": 507.8,
+          "target_long": 455.5,
+          "atr14": 33.22,
+          "stop_loss": 272.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "凱基-台北",
+                "lots": 2582,
+                "pct": 32.2
+              },
+              {
+                "name": "富邦證券",
+                "lots": 1799,
+                "pct": 22.4
+              },
+              {
+                "name": "群益金鼎",
+                "lots": 1678,
+                "pct": 20.9
+              },
+              {
+                "name": "摩根大通",
+                "lots": 411,
+                "pct": 5.1
+              },
+              {
+                "name": "凱基-站前",
+                "lots": 326,
+                "pct": 4.1
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美商高盛",
+                "lots": -3416,
+                "pct": 51.9
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -1537,
+                "pct": 23.4
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -409,
+                "pct": 6.2
+              },
+              {
+                "name": "華南永昌-竹北",
+                "lots": -209,
+                "pct": 3.2
+              },
+              {
+                "name": "凱基-士林",
+                "lots": -160,
+                "pct": 2.4
+              }
+            ],
+            "net_concentration": 1443,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 63.5,
+            "label": "主力買盤偏多",
+            "net_lots": 1443,
+            "top5_buy_lots": 6796,
+            "top1_broker": "凱基-台北",
+            "top1_lots": 2582,
+            "concentration": 0.847
+          },
+          "trade_value": 6111335868
+        },
+        {
+          "id": "3450",
+          "name": "聯鈞",
+          "price": 288.0,
+          "rsi": 42.2,
+          "rsi10": 42.4,
+          "ret_20d": -22.6,
+          "signal": "SELL",
+          "ma5": 299.6,
+          "ma10": 299.85,
+          "ma20": 301.6,
+          "ma60": 413.29,
+          "cv_sharpe": -7.29,
+          "cv_win_rate": 0.17,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 20,
+            "投信": 1,
+            "自營": -13,
+            "合計": 8,
+            "近5日": -607,
+            "近5日外資": 24,
+            "近5日投信": -652,
+            "連買日": 2,
+            "投信連買日": 1,
+            "集中度": -2.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 358.1,
+          "target_mid": 432.0,
+          "target_long": 394.2,
+          "atr14": 29.45,
+          "stop_loss": 229.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "國泰證券",
+                "lots": 522,
+                "pct": 38.3
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 270,
+                "pct": 19.8
+              },
+              {
+                "name": "美林",
+                "lots": 127,
+                "pct": 9.3
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 82,
+                "pct": 6.0
+              },
+              {
+                "name": "凱基-中山",
+                "lots": 64,
+                "pct": 4.7
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -457,
+                "pct": 29.4
+              },
+              {
+                "name": "元大證券",
+                "lots": -211,
+                "pct": 13.6
+              },
+              {
+                "name": "統一",
+                "lots": -159,
+                "pct": 10.2
+              },
+              {
+                "name": "國票-敦北法人",
+                "lots": -152,
+                "pct": 9.8
+              },
+              {
+                "name": "美商高盛",
+                "lots": -141,
+                "pct": 9.1
+              }
+            ],
+            "net_concentration": -195,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 56.2,
+            "label": "主力買盤偏多",
+            "net_lots": -195,
+            "top5_buy_lots": 1065,
+            "top1_broker": "國泰證券",
+            "top1_lots": 522,
+            "concentration": 0.782
+          },
+          "trade_value": 887720832
+        },
+        {
+          "id": "3105",
+          "name": "穩懋",
+          "price": 561.0,
+          "rsi": 56.4,
+          "rsi10": 56.6,
+          "ret_20d": 7.7,
+          "signal": "HOLD",
+          "ma5": 572.2,
+          "ma10": 533.95,
+          "ma20": 497.68,
+          "ma60": 508.44,
+          "cv_sharpe": 7.74,
+          "cv_win_rate": 0.75,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -4896,
+            "投信": 3635,
+            "自營": -270,
+            "合計": -1531,
+            "近5日": -1811,
+            "近5日外資": -10621,
+            "近5日投信": 8488,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -0.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 634.0,
+          "target_mid": 841.5,
+          "target_long": 755.1,
+          "atr14": 48.6,
+          "stop_loss": 463.8,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "富邦證券",
+                "lots": 3312,
+                "pct": 20.5
+              },
+              {
+                "name": "凱基",
+                "lots": 2828,
+                "pct": 17.5
+              },
+              {
+                "name": "兆豐證券",
+                "lots": 1903,
+                "pct": 11.8
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 1672,
+                "pct": 10.3
+              },
+              {
+                "name": "國泰證券",
+                "lots": 1301,
+                "pct": 8.0
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美商高盛",
+                "lots": -6337,
+                "pct": 46.1
+              },
+              {
+                "name": "群益金鼎-古亭",
+                "lots": -1477,
+                "pct": 10.7
+              },
+              {
+                "name": "元大證券",
+                "lots": -1266,
+                "pct": 9.2
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -1210,
+                "pct": 8.8
+              },
+              {
+                "name": "港商野村",
+                "lots": -912,
+                "pct": 6.6
+              }
+            ],
+            "net_concentration": 2416,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 58.6,
+            "label": "主力買盤偏多",
+            "net_lots": 2416,
+            "top5_buy_lots": 11016,
+            "top1_broker": "富邦證券",
+            "top1_lots": 3312,
+            "concentration": 0.681
+          },
+          "trade_value": 30748769040
+        },
+        {
+          "id": "8086",
+          "name": "宏捷科",
+          "price": 85.5,
+          "rsi": 39.5,
+          "rsi10": 42.0,
+          "ret_20d": -18.2,
+          "signal": "SELL",
+          "ma5": 88.12,
+          "ma10": 89.33,
+          "ma20": 89.07,
+          "ma60": 107.82,
+          "cv_sharpe": -0.28,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -103,
+            "投信": 85,
+            "自營": -7,
+            "合計": -25,
+            "近5日": -140,
+            "近5日外資": -488,
+            "近5日投信": 436,
+            "連買日": 0,
+            "投信連買日": 5,
+            "集中度": -1.7,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 102.2,
+          "target_mid": 128.2,
+          "target_long": 111.5,
+          "atr14": 6.91,
+          "stop_loss": 71.7,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 108905710
+        },
+        {
+          "id": "2455",
+          "name": "全新",
+          "price": 324.0,
+          "rsi": 47.7,
+          "rsi10": 46.7,
+          "ret_20d": -15.7,
+          "signal": "HOLD",
+          "ma5": 335.8,
+          "ma10": 326.0,
+          "ma20": 322.2,
+          "ma60": 438.35,
+          "cv_sharpe": 2.54,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -343,
+            "投信": 190,
+            "自營": -49,
+            "合計": -202,
+            "近5日": -528,
+            "近5日外資": -1433,
+            "近5日投信": 1292,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -1.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 391.6,
+          "target_mid": 474.4,
+          "target_long": 436.6,
+          "atr14": 32.44,
+          "stop_loss": 259.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 2580592608
+        },
+        {
+          "id": "4906",
+          "name": "正文",
+          "price": 31.45,
+          "rsi": 52.8,
+          "rsi10": 48.9,
+          "ret_20d": -11.4,
+          "signal": "HOLD",
+          "ma5": 31.48,
+          "ma10": 31.29,
+          "ma20": 30.81,
+          "ma60": 36.27,
+          "cv_sharpe": 0.69,
+          "cv_win_rate": 0.61,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -218,
+            "投信": 0,
+            "自營": -39,
+            "合計": -257,
+            "近5日": -1745,
+            "近5日外資": -1543,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -8.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 35.3,
+          "target_mid": 26.7,
+          "target_long": 34.1,
+          "atr14": 2.25,
+          "stop_loss": 27.0,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "華南永昌-嘉義",
+                "lots": 400,
+                "pct": 22.3
+              },
+              {
+                "name": "永豐金證券",
+                "lots": 148,
+                "pct": 8.2
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 131,
+                "pct": 7.3
+              },
+              {
+                "name": "康和-板橋",
+                "lots": 122,
+                "pct": 6.8
+              },
+              {
+                "name": "新光",
+                "lots": 115,
+                "pct": 6.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -846,
+                "pct": 28.6
+              },
+              {
+                "name": "美林",
+                "lots": -305,
+                "pct": 10.3
+              },
+              {
+                "name": "群益金鼎-大安",
+                "lots": -247,
+                "pct": 8.3
+              },
+              {
+                "name": "美商高盛",
+                "lots": -237,
+                "pct": 8.0
+              },
+              {
+                "name": "臺銀-新竹",
+                "lots": -192,
+                "pct": 6.5
+              }
+            ],
+            "net_concentration": -1162,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 38.8,
+            "label": "主力出貨偏多",
+            "net_lots": -1162,
+            "top5_buy_lots": 916,
+            "top1_broker": "華南永昌-嘉義",
+            "top1_lots": 400,
+            "concentration": 0.51
+          },
+          "trade_value": 79532175
+        },
+        {
+          "id": "2345",
+          "name": "智邦",
+          "price": 1660.0,
+          "rsi": 61.3,
+          "rsi10": 56.4,
+          "ret_20d": 5.4,
+          "signal": "HOLD",
+          "ma5": 1582.0,
+          "ma10": 1595.0,
+          "ma20": 1500.75,
+          "ma60": 1711.83,
+          "cv_sharpe": -3.03,
+          "cv_win_rate": 0.17,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -2836,
+            "投信": 2623,
+            "自營": -72,
+            "合計": -285,
+            "近5日": 1232,
+            "近5日外資": -1239,
+            "近5日投信": 2423,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": 4.5,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1757.5,
+          "target_mid": 2431.9,
+          "target_long": 2139.2,
+          "atr14": 141.43,
+          "stop_loss": 1377.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "富邦證券",
+                "lots": 742,
+                "pct": 15.6
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": 642,
+                "pct": 13.5
+              },
+              {
+                "name": "統一",
+                "lots": 501,
+                "pct": 10.5
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 453,
+                "pct": 9.5
+              },
+              {
+                "name": "兆豐證券",
+                "lots": 402,
+                "pct": 8.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "元大證券",
+                "lots": -899,
+                "pct": 21.7
+              },
+              {
+                "name": "摩根大通",
+                "lots": -733,
+                "pct": 17.7
+              },
+              {
+                "name": "群益金鼎",
+                "lots": -494,
+                "pct": 11.9
+              },
+              {
+                "name": "港商野村",
+                "lots": -440,
+                "pct": 10.6
+              },
+              {
+                "name": "法銀巴黎",
+                "lots": -291,
+                "pct": 7.0
+              }
+            ],
+            "net_concentration": 610,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 46.5,
+            "label": "籌碼中性",
+            "net_lots": 610,
+            "top5_buy_lots": 2740,
+            "top1_broker": "富邦證券",
+            "top1_lots": 742,
+            "concentration": 0.576
+          },
+          "trade_value": 16030659840
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 3
+    },
+    "記憶體": {
+      "avg_ret_20d": -14.98,
+      "avg_rsi": 37.1,
+      "avg_sharpe": 2.19,
+      "stocks": [
+        {
+          "id": "2408",
+          "name": "南亞科",
+          "price": 314.5,
+          "rsi": 34.5,
+          "rsi10": 41.4,
+          "ret_20d": -20.2,
+          "signal": "HOLD",
+          "ma5": 340.9,
+          "ma10": 338.35,
+          "ma20": 328.02,
+          "ma60": 421.21,
+          "cv_sharpe": 2.73,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -1688,
+            "投信": -2437,
+            "自營": -162,
+            "合計": -4287,
+            "近5日": -10253,
+            "近5日外資": -6788,
+            "近5日投信": -3208,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -5.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 395.8,
+          "target_mid": 471.8,
+          "target_long": 401.5,
+          "atr14": 29.44,
+          "stop_loss": 255.6,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 12992696020
+        },
+        {
+          "id": "2337",
+          "name": "旺宏",
+          "price": 65.5,
+          "rsi": 36.4,
+          "rsi10": 39.6,
+          "ret_20d": -20.8,
+          "signal": "HOLD",
+          "ma5": 69.16,
+          "ma10": 69.17,
+          "ma20": 68.91,
+          "ma60": 94.41,
+          "cv_sharpe": -1.45,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -1942,
+            "投信": 14,
+            "自營": -313,
+            "合計": -2241,
+            "近5日": 1890,
+            "近5日外資": 1787,
+            "近5日投信": -209,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": 1.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 79.8,
+          "target_mid": 98.2,
+          "target_long": 83.1,
+          "atr14": 5.69,
+          "stop_loss": 54.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 1334447613
+        },
+        {
+          "id": "2344",
+          "name": "華邦電",
+          "price": 109.0,
+          "rsi": 40.4,
+          "rsi10": 43.5,
+          "ret_20d": -20.1,
+          "signal": "BUY",
+          "ma5": 114.8,
+          "ma10": 113.15,
+          "ma20": 109.88,
+          "ma60": 145.23,
+          "cv_sharpe": 6.08,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 94,
+            "投信": 37,
+            "自營": 165,
+            "合計": 296,
+            "近5日": -7380,
+            "近5日外資": -6828,
+            "近5日投信": 177,
+            "連買日": 1,
+            "投信連買日": 1,
+            "集中度": -2.6,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 130.7,
+          "target_mid": 163.5,
+          "target_long": 138.2,
+          "atr14": 9.92,
+          "stop_loss": 89.2,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "摩根大通",
+                "lots": 5876,
+                "pct": 31.5
+              },
+              {
+                "name": "美商高盛",
+                "lots": 3408,
+                "pct": 18.3
+              },
+              {
+                "name": "法銀巴黎",
+                "lots": 3030,
+                "pct": 16.3
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 2291,
+                "pct": 12.3
+              },
+              {
+                "name": "港商麥格理",
+                "lots": 1292,
+                "pct": 6.9
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美林",
+                "lots": -9002,
+                "pct": 32.9
+              },
+              {
+                "name": "元大證券",
+                "lots": -8261,
+                "pct": 30.2
+              },
+              {
+                "name": "花旗環球",
+                "lots": -3908,
+                "pct": 14.3
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -1552,
+                "pct": 5.7
+              },
+              {
+                "name": "元大-館前",
+                "lots": -986,
+                "pct": 3.6
+              }
+            ],
+            "net_concentration": -8757,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 37.7,
+            "label": "主力出貨偏多",
+            "net_lots": -8757,
+            "top5_buy_lots": 15897,
+            "top1_broker": "摩根大通",
+            "top1_lots": 5876,
+            "concentration": 0.853
+          },
+          "trade_value": 5049760175
+        },
+        {
+          "id": "3006",
+          "name": "晶豪科",
+          "price": 198.0,
+          "rsi": 43.0,
+          "rsi10": 45.1,
+          "ret_20d": -15.7,
+          "signal": "BUY",
+          "ma5": 206.6,
+          "ma10": 201.8,
+          "ma20": 201.62,
+          "ma60": 241.12,
+          "cv_sharpe": 2.09,
+          "cv_win_rate": 0.39,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 111,
+            "投信": 61,
+            "自營": -35,
+            "合計": 137,
+            "近5日": 2183,
+            "近5日外資": 1801,
+            "近5日投信": 318,
+            "連買日": 1,
+            "投信連買日": 5,
+            "集中度": 5.1,
+            "土洋同買": true
+          },
+          "chip_tier": "strong",
+          "target_short": 235.1,
+          "target_mid": 297.0,
+          "target_long": 247.2,
+          "atr14": 16.85,
+          "stop_loss": 164.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "花旗環球",
+                "lots": 1061,
+                "pct": 25.3
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 607,
+                "pct": 14.5
+              },
+              {
+                "name": "富邦-建國",
+                "lots": 427,
+                "pct": 10.2
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 382,
+                "pct": 9.1
+              },
+              {
+                "name": "美商高盛",
+                "lots": 306,
+                "pct": 7.3
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基",
+                "lots": -561,
+                "pct": 24.9
+              },
+              {
+                "name": "港商野村",
+                "lots": -383,
+                "pct": 17.0
+              },
+              {
+                "name": "元大證券",
+                "lots": -338,
+                "pct": 15.0
+              },
+              {
+                "name": "國泰-敦南",
+                "lots": -132,
+                "pct": 5.9
+              },
+              {
+                "name": "永豐金-大園",
+                "lots": -113,
+                "pct": 5.0
+              }
+            ],
+            "net_concentration": 1936,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 57.3,
+            "label": "主力買盤偏多",
+            "net_lots": 1936,
+            "top5_buy_lots": 2783,
+            "top1_broker": "花旗環球",
+            "top1_lots": 1061,
+            "concentration": 0.664
+          },
+          "trade_value": 901176606
+        },
+        {
+          "id": "2451",
+          "name": "創見",
+          "price": 222.0,
+          "rsi": 30.4,
+          "rsi10": 39.4,
+          "ret_20d": -5.5,
+          "signal": "HOLD",
+          "ma5": 232.0,
+          "ma10": 237.3,
+          "ma20": 230.88,
+          "ma60": 260.98,
+          "cv_sharpe": 7.67,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 71,
+            "投信": 33,
+            "自營": -7,
+            "合計": 97,
+            "近5日": 73,
+            "近5日外資": 121,
+            "近5日投信": -22,
+            "連買日": 1,
+            "投信連買日": 1,
+            "集中度": 1.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 258.0,
+          "target_mid": 333.0,
+          "target_long": 276.4,
+          "atr14": 14.27,
+          "stop_loss": 193.5,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 477,
+                "pct": 43.8
+              },
+              {
+                "name": "摩根大通",
+                "lots": 139,
+                "pct": 12.8
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 129,
+                "pct": 11.8
+              },
+              {
+                "name": "元大證券",
+                "lots": 124,
+                "pct": 11.4
+              },
+              {
+                "name": "大和國泰",
+                "lots": 31,
+                "pct": 2.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美林",
+                "lots": -353,
+                "pct": 33.3
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -217,
+                "pct": 20.5
+              },
+              {
+                "name": "港商麥格理",
+                "lots": -110,
+                "pct": 10.4
+              },
+              {
+                "name": "富邦-頭份",
+                "lots": -91,
+                "pct": 8.6
+              },
+              {
+                "name": "統一",
+                "lots": -62,
+                "pct": 5.9
+              }
+            ],
+            "net_concentration": 31,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 60.0,
+            "label": "主力買盤偏多",
+            "net_lots": 31,
+            "top5_buy_lots": 900,
+            "top1_broker": "美商高盛",
+            "top1_lots": 477,
+            "concentration": 0.826
+          },
+          "trade_value": 193635504
+        },
+        {
+          "id": "5289",
+          "name": "宜鼎",
+          "price": 781.0,
+          "rsi": 31.3,
+          "rsi10": 38.0,
+          "ret_20d": -21.3,
+          "signal": "HOLD",
+          "ma5": 827.4,
+          "ma10": 832.7,
+          "ma20": 832.7,
+          "ma60": 1064.37,
+          "cv_sharpe": 3.7,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -224,
+            "投信": 0,
+            "自營": -5,
+            "合計": -229,
+            "近5日": -470,
+            "近5日外資": -484,
+            "近5日投信": 42,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -7.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 959.1,
+          "target_mid": 1171.5,
+          "target_long": 982.1,
+          "atr14": 61.46,
+          "stop_loss": 658.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 715081257
+        },
+        {
+          "id": "4967",
+          "name": "十銓",
+          "price": 221.5,
+          "rsi": 29.9,
+          "rsi10": 37.4,
+          "ret_20d": -15.3,
+          "signal": "HOLD",
+          "ma5": 228.9,
+          "ma10": 233.15,
+          "ma20": 235.88,
+          "ma60": 257.19,
+          "cv_sharpe": 3.48,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -58,
+            "投信": 0,
+            "自營": -12,
+            "合計": -70,
+            "近5日": -8,
+            "近5日外資": 20,
+            "近5日投信": -3,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -0.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 257.3,
+          "target_mid": 332.2,
+          "target_long": 275.1,
+          "atr14": 12.68,
+          "stop_loss": 196.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 145389056
+        },
+        {
+          "id": "3260",
+          "name": "威剛",
+          "price": 269.0,
+          "rsi": 43.7,
+          "rsi10": 44.3,
+          "ret_20d": -11.5,
+          "signal": "HOLD",
+          "ma5": 273.7,
+          "ma10": 274.85,
+          "ma20": 271.3,
+          "ma60": 329.49,
+          "cv_sharpe": -2.4,
+          "cv_win_rate": 0.53,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 168,
+            "投信": 71,
+            "自營": -124,
+            "合計": 115,
+            "近5日": 2461,
+            "近5日外資": 2462,
+            "近5日投信": 172,
+            "連買日": 5,
+            "投信連買日": 5,
+            "集中度": 14.2,
+            "土洋同買": true
+          },
+          "chip_tier": "strong",
+          "target_short": 303.4,
+          "target_mid": 403.5,
+          "target_long": 332.3,
+          "atr14": 18.12,
+          "stop_loss": 232.8,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 2275,
+                "pct": 63.1
+              },
+              {
+                "name": "摩根大通",
+                "lots": 606,
+                "pct": 16.8
+              },
+              {
+                "name": "花旗環球",
+                "lots": 183,
+                "pct": 5.1
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 167,
+                "pct": 4.6
+              },
+              {
+                "name": "元大-大灣",
+                "lots": 83,
+                "pct": 2.3
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美林",
+                "lots": -296,
+                "pct": 18.7
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -255,
+                "pct": 16.1
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -144,
+                "pct": 9.1
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -125,
+                "pct": 7.9
+              },
+              {
+                "name": "兆豐-新莊",
+                "lots": -108,
+                "pct": 6.8
+              }
+            ],
+            "net_concentration": 2019,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 76.0,
+            "label": "主力強力吸籌",
+            "net_lots": 2019,
+            "top5_buy_lots": 3314,
+            "top1_broker": "美商高盛",
+            "top1_lots": 2275,
+            "concentration": 0.919
+          },
+          "trade_value": 886197904
+        },
+        {
+          "id": "6770",
+          "name": "力積電",
+          "price": 50.1,
+          "rsi": 41.2,
+          "rsi10": 43.3,
+          "ret_20d": -14.4,
+          "signal": "HOLD",
+          "ma5": 51.71,
+          "ma10": 52.2,
+          "ma20": 51.75,
+          "ma60": 62.76,
+          "cv_sharpe": 2.77,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -6350,
+            "投信": -1420,
+            "自營": -1121,
+            "合計": -8891,
+            "近5日": -3761,
+            "近5日外資": 257,
+            "近5日投信": -2458,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.5,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 57.9,
+          "target_mid": 75.2,
+          "target_long": 63.7,
+          "atr14": 3.81,
+          "stop_loss": 42.5,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 1993114222
+        },
+        {
+          "id": "8299",
+          "name": "群聯",
+          "price": 1645.0,
+          "rsi": 40.4,
+          "rsi10": 47.3,
+          "ret_20d": -4.9,
+          "signal": "HOLD",
+          "ma5": 1730.0,
+          "ma10": 1719.5,
+          "ma20": 1617.25,
+          "ma60": 1838.83,
+          "cv_sharpe": -2.78,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 34,
+            "投信": -68,
+            "自營": 30,
+            "合計": -4,
+            "近5日": -628,
+            "近5日外資": -412,
+            "近5日投信": -83,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -4.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1892.6,
+          "target_mid": 2467.5,
+          "target_long": 2054.8,
+          "atr14": 127.21,
+          "stop_loss": 1390.6,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 4256016380
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 2,
+      "qualified_count": 6
+    },
+    "AI伺服器": {
+      "avg_ret_20d": -14.03,
+      "avg_rsi": 39.2,
+      "avg_sharpe": -4.07,
+      "stocks": [
+        {
+          "id": "2317",
+          "name": "鴻海",
+          "price": 215.5,
+          "rsi": 39.7,
+          "rsi10": 42.9,
+          "ret_20d": -11.0,
+          "signal": "SELL",
+          "ma5": 219.5,
+          "ma10": 221.1,
+          "ma20": 221.0,
+          "ma60": 238.14,
+          "cv_sharpe": -3.26,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 1605,
+            "投信": 50,
+            "自營": -72,
+            "合計": 1583,
+            "近5日": 6668,
+            "近5日外資": 8846,
+            "近5日投信": -2353,
+            "連買日": 2,
+            "投信連買日": 2,
+            "集中度": 4.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 239.4,
+          "target_mid": 273.5,
+          "target_long": 254.7,
+          "atr14": 9.48,
+          "stop_loss": 196.5,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 4574,
+                "pct": 20.3
+              },
+              {
+                "name": "摩根大通",
+                "lots": 4473,
+                "pct": 19.9
+              },
+              {
+                "name": "元大證券",
+                "lots": 3997,
+                "pct": 17.8
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": 2907,
+                "pct": 12.9
+              },
+              {
+                "name": "大和國泰",
+                "lots": 1351,
+                "pct": 6.0
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "港商麥格理",
+                "lots": -6865,
+                "pct": 38.3
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -4088,
+                "pct": 22.8
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -1294,
+                "pct": 7.2
+              },
+              {
+                "name": "玉山證券",
+                "lots": -985,
+                "pct": 5.5
+              },
+              {
+                "name": "彰銀",
+                "lots": -834,
+                "pct": 4.7
+              }
+            ],
+            "net_concentration": 4587,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 70.3,
+            "label": "主力強力吸籌",
+            "net_lots": 4587,
+            "top5_buy_lots": 17302,
+            "top1_broker": "台灣摩根士丹利",
+            "top1_lots": 4574,
+            "concentration": 0.768
+          },
+          "trade_value": 4989665234
+        },
+        {
+          "id": "2382",
+          "name": "廣達",
+          "price": 268.5,
+          "rsi": 46.3,
+          "rsi10": 44.3,
+          "ret_20d": -9.9,
+          "signal": "HOLD",
+          "ma5": 269.0,
+          "ma10": 273.15,
+          "ma20": 269.68,
+          "ma60": 306.46,
+          "cv_sharpe": -3.41,
+          "cv_win_rate": 0.42,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 479,
+            "投信": 32,
+            "自營": 474,
+            "合計": 985,
+            "近5日": 4864,
+            "近5日外資": 4295,
+            "近5日投信": -115,
+            "連買日": 3,
+            "投信連買日": 2,
+            "集中度": 12.8,
+            "土洋同買": false
+          },
+          "chip_tier": "strong",
+          "target_short": 287.1,
+          "target_mid": 372.1,
+          "target_long": 325.4,
+          "atr14": 11.38,
+          "stop_loss": 245.7,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 2527,
+                "pct": 34.5
+              },
+              {
+                "name": "美林",
+                "lots": 1276,
+                "pct": 17.4
+              },
+              {
+                "name": "摩根大通",
+                "lots": 1001,
+                "pct": 13.7
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 755,
+                "pct": 10.3
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 614,
+                "pct": 8.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "元大證券",
+                "lots": -1063,
+                "pct": 26.6
+              },
+              {
+                "name": "法銀巴黎",
+                "lots": -461,
+                "pct": 11.6
+              },
+              {
+                "name": "元大-向上",
+                "lots": -445,
+                "pct": 11.2
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": -336,
+                "pct": 8.4
+              },
+              {
+                "name": "花旗環球",
+                "lots": -284,
+                "pct": 7.1
+              }
+            ],
+            "net_concentration": 3339,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 71.5,
+            "label": "主力強力吸籌",
+            "net_lots": 3339,
+            "top5_buy_lots": 6173,
+            "top1_broker": "美商高盛",
+            "top1_lots": 2527,
+            "concentration": 0.842
+          },
+          "trade_value": 1967813409
+        },
+        {
+          "id": "3231",
+          "name": "緯創",
+          "price": 155.5,
+          "rsi": 34.7,
+          "rsi10": 41.5,
+          "ret_20d": -10.9,
+          "signal": "HOLD",
+          "ma5": 160.5,
+          "ma10": 163.05,
+          "ma20": 160.8,
+          "ma60": 175.78,
+          "cv_sharpe": -6.78,
+          "cv_win_rate": 0.17,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -6441,
+            "投信": -19,
+            "自營": -141,
+            "合計": -6601,
+            "近5日": -1019,
+            "近5日外資": -856,
+            "近5日投信": -1040,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 174.4,
+          "target_mid": 230.6,
+          "target_long": 195.8,
+          "atr14": 8.6,
+          "stop_loss": 138.3,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 3805114234
+        },
+        {
+          "id": "2376",
+          "name": "技嘉",
+          "price": 247.5,
+          "rsi": 34.1,
+          "rsi10": 34.8,
+          "ret_20d": -18.9,
+          "signal": "HOLD",
+          "ma5": 252.9,
+          "ma10": 261.75,
+          "ma20": 265.98,
+          "ma60": 321.58,
+          "cv_sharpe": -2.99,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 68,
+            "投信": -19,
+            "自營": -3,
+            "合計": 46,
+            "近5日": 2306,
+            "近5日外資": 2471,
+            "近5日投信": -429,
+            "連買日": 3,
+            "投信連買日": 0,
+            "集中度": 8.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 293.0,
+          "target_mid": 371.2,
+          "target_long": 313.1,
+          "atr14": 14.41,
+          "stop_loss": 218.7,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 2434,
+                "pct": 35.2
+              },
+              {
+                "name": "美商高盛",
+                "lots": 1397,
+                "pct": 20.2
+              },
+              {
+                "name": "摩根大通",
+                "lots": 1155,
+                "pct": 16.7
+              },
+              {
+                "name": "港商野村",
+                "lots": 632,
+                "pct": 9.1
+              },
+              {
+                "name": "元大-向上",
+                "lots": 292,
+                "pct": 4.2
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "永豐金-匯立",
+                "lots": -2146,
+                "pct": 34.2
+              },
+              {
+                "name": "港商麥格理",
+                "lots": -934,
+                "pct": 14.9
+              },
+              {
+                "name": "美林",
+                "lots": -650,
+                "pct": 10.3
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -335,
+                "pct": 5.3
+              },
+              {
+                "name": "香港上海匯豐",
+                "lots": -318,
+                "pct": 5.1
+              }
+            ],
+            "net_concentration": 628,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 61.3,
+            "label": "主力買盤偏多",
+            "net_lots": 628,
+            "top5_buy_lots": 5910,
+            "top1_broker": "台灣摩根士丹利",
+            "top1_lots": 2434,
+            "concentration": 0.855
+          },
+          "trade_value": 880485952
+        },
+        {
+          "id": "4938",
+          "name": "和碩",
+          "price": 82.9,
+          "rsi": 44.3,
+          "rsi10": 43.5,
+          "ret_20d": -13.8,
+          "signal": "HOLD",
+          "ma5": 83.84,
+          "ma10": 84.47,
+          "ma20": 84.22,
+          "ma60": 91.94,
+          "cv_sharpe": -7.65,
+          "cv_win_rate": 0.24,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -39,
+            "投信": -47,
+            "自營": 17,
+            "合計": -69,
+            "近5日": 2296,
+            "近5日外資": 2649,
+            "近5日投信": -630,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 10.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 90.8,
+          "target_mid": 87.1,
+          "target_long": 91.0,
+          "atr14": 3.94,
+          "stop_loss": 75.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 399164412
+        },
+        {
+          "id": "2357",
+          "name": "華碩",
+          "price": 765.0,
+          "rsi": 36.5,
+          "rsi10": 38.2,
+          "ret_20d": -15.2,
+          "signal": "HOLD",
+          "ma5": 779.8,
+          "ma10": 792.8,
+          "ma20": 805.35,
+          "ma60": 900.2,
+          "cv_sharpe": -5.07,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -261,
+            "投信": 53,
+            "自營": 33,
+            "合計": -175,
+            "近5日": 1011,
+            "近5日外資": 727,
+            "近5日投信": 295,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": 7.0,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 882.8,
+          "target_mid": 1011.7,
+          "target_long": 915.3,
+          "atr14": 38.72,
+          "stop_loss": 687.6,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 1402504335
+        },
+        {
+          "id": "3665",
+          "name": "貿聯-KY",
+          "price": 1445.0,
+          "rsi": 30.5,
+          "rsi10": 40.1,
+          "ret_20d": -8.5,
+          "signal": "HOLD",
+          "ma5": 1568.0,
+          "ma10": 1665.5,
+          "ma20": 1574.5,
+          "ma60": 1864.42,
+          "cv_sharpe": -0.38,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 126,
+            "投信": -277,
+            "自營": 12,
+            "合計": -139,
+            "近5日": -180,
+            "近5日外資": 2067,
+            "近5日投信": -2387,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1884.0,
+          "target_mid": 2167.5,
+          "target_long": 1957.5,
+          "atr14": 132.04,
+          "stop_loss": 1180.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 3165125110
+        },
+        {
+          "id": "6278",
+          "name": "台表科",
+          "price": 181.0,
+          "rsi": 47.4,
+          "rsi10": 46.0,
+          "ret_20d": -24.1,
+          "signal": "HOLD",
+          "ma5": 185.0,
+          "ma10": 184.4,
+          "ma20": 184.97,
+          "ma60": 218.22,
+          "cv_sharpe": -3.0,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -446,
+            "投信": 318,
+            "自營": 96,
+            "合計": -32,
+            "近5日": 1215,
+            "近5日外資": 229,
+            "近5日投信": 962,
+            "連買日": 0,
+            "投信連買日": 3,
+            "集中度": 3.8,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 228.5,
+          "target_mid": 197.4,
+          "target_long": 209.2,
+          "atr14": 17.47,
+          "stop_loss": 146.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 991496099
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 0
+    },
+    "封測": {
+      "avg_ret_20d": -18.75,
+      "avg_rsi": 37.9,
+      "avg_sharpe": -2.03,
+      "stocks": [
+        {
+          "id": "3711",
+          "name": "日月光投控",
+          "price": 527.0,
+          "rsi": 37.2,
+          "rsi10": 43.7,
+          "ret_20d": -14.6,
+          "signal": "HOLD",
+          "ma5": 554.8,
+          "ma10": 549.7,
+          "ma20": 538.0,
+          "ma60": 622.82,
+          "cv_sharpe": 1.9,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -709,
+            "投信": -500,
+            "自營": 3,
+            "合計": -1206,
+            "近5日": -918,
+            "近5日外資": -5172,
+            "近5日投信": 4452,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 614.6,
+          "target_mid": 779.1,
+          "target_long": 708.6,
+          "atr14": 38.5,
+          "stop_loss": 450.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 5769894282
+        },
+        {
+          "id": "2449",
+          "name": "京元電子",
+          "price": 176.5,
+          "rsi": 34.5,
+          "rsi10": 39.6,
+          "ret_20d": -23.6,
+          "signal": "HOLD",
+          "ma5": 188.8,
+          "ma10": 190.5,
+          "ma20": 186.53,
+          "ma60": 244.34,
+          "cv_sharpe": -1.83,
+          "cv_win_rate": 0.39,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 643,
+            "投信": -549,
+            "自營": 105,
+            "合計": 199,
+            "近5日": -5014,
+            "近5日外資": -5490,
+            "近5日投信": 413,
+            "連買日": 2,
+            "投信連買日": 0,
+            "集中度": -4.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 219.5,
+          "target_mid": 252.4,
+          "target_long": 232.0,
+          "atr14": 15.55,
+          "stop_loss": 145.4,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "摩根大通",
+                "lots": 4319,
+                "pct": 26.7
+              },
+              {
+                "name": "富邦證券",
+                "lots": 2509,
+                "pct": 15.5
+              },
+              {
+                "name": "美商高盛",
+                "lots": 1945,
+                "pct": 12.0
+              },
+              {
+                "name": "中國信託",
+                "lots": 1108,
+                "pct": 6.8
+              },
+              {
+                "name": "元大證券",
+                "lots": 1076,
+                "pct": 6.6
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美林",
+                "lots": -10074,
+                "pct": 56.6
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": -2102,
+                "pct": 11.8
+              },
+              {
+                "name": "法銀巴黎",
+                "lots": -1327,
+                "pct": 7.5
+              },
+              {
+                "name": "玉山證券",
+                "lots": -945,
+                "pct": 5.3
+              },
+              {
+                "name": "國泰證券",
+                "lots": -541,
+                "pct": 3.0
+              }
+            ],
+            "net_concentration": -1592,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 44.0,
+            "label": "主力出貨偏多",
+            "net_lots": -1592,
+            "top5_buy_lots": 10957,
+            "top1_broker": "摩根大通",
+            "top1_lots": 4319,
+            "concentration": 0.677
+          },
+          "trade_value": 2851079336
+        },
+        {
+          "id": "6510",
+          "name": "精測",
+          "price": 2280.0,
+          "rsi": 31.7,
+          "rsi10": 40.0,
+          "ret_20d": -25.5,
+          "signal": "HOLD",
+          "ma5": 2491.0,
+          "ma10": 2542.0,
+          "ma20": 2628.75,
+          "ma60": 2946.58,
+          "cv_sharpe": 1.2,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 51,
+            "投信": -72,
+            "自營": 0,
+            "合計": -21,
+            "近5日": -169,
+            "近5日外資": 188,
+            "近5日投信": -388,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -5.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 3261.4,
+          "target_mid": 3420.0,
+          "target_long": 3205.9,
+          "atr14": 256.42,
+          "stop_loss": 1767.2,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 955101120
+        },
+        {
+          "id": "2441",
+          "name": "超豐",
+          "price": 94.0,
+          "rsi": 40.4,
+          "rsi10": 43.4,
+          "ret_20d": -16.4,
+          "signal": "HOLD",
+          "ma5": 97.0,
+          "ma10": 98.33,
+          "ma20": 98.56,
+          "ma60": 111.35,
+          "cv_sharpe": 3.15,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -111,
+            "投信": 1,
+            "自營": -49,
+            "合計": -159,
+            "近5日": 559,
+            "近5日外資": 613,
+            "近5日投信": -4,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": 6.7,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 109.6,
+          "target_mid": 141.0,
+          "target_long": 121.3,
+          "atr14": 6.43,
+          "stop_loss": 81.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 106791990
+        },
+        {
+          "id": "6257",
+          "name": "矽格",
+          "price": 148.0,
+          "rsi": 42.0,
+          "rsi10": 42.5,
+          "ret_20d": -19.6,
+          "signal": "HOLD",
+          "ma5": 154.5,
+          "ma10": 153.85,
+          "ma20": 152.7,
+          "ma60": 205.91,
+          "cv_sharpe": -4.39,
+          "cv_win_rate": 0.4,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -349,
+            "投信": 9,
+            "自營": -85,
+            "合計": -425,
+            "近5日": 292,
+            "近5日外資": 114,
+            "近5日投信": 158,
+            "連買日": 0,
+            "投信連買日": 3,
+            "集中度": 1.0,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 180.3,
+          "target_mid": 222.0,
+          "target_long": 193.0,
+          "atr14": 12.59,
+          "stop_loss": 122.8,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 544519232
+        },
+        {
+          "id": "6239",
+          "name": "力成",
+          "price": 202.0,
+          "rsi": 40.1,
+          "rsi10": 43.0,
+          "ret_20d": -16.5,
+          "signal": "HOLD",
+          "ma5": 209.9,
+          "ma10": 211.25,
+          "ma20": 212.1,
+          "ma60": 251.83,
+          "cv_sharpe": 5.92,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 447,
+            "投信": 4,
+            "自營": -147,
+            "合計": 304,
+            "近5日": 4054,
+            "近5日外資": 5070,
+            "近5日投信": -1178,
+            "連買日": 3,
+            "投信連買日": 1,
+            "集中度": 14.1,
+            "土洋同買": false
+          },
+          "chip_tier": "strong",
+          "target_short": 245.1,
+          "target_mid": 303.0,
+          "target_long": 264.9,
+          "atr14": 15.79,
+          "stop_loss": 170.4,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 2360,
+                "pct": 43.3
+              },
+              {
+                "name": "美林",
+                "lots": 1109,
+                "pct": 20.4
+              },
+              {
+                "name": "摩根大通",
+                "lots": 692,
+                "pct": 12.7
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 574,
+                "pct": 10.5
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 148,
+                "pct": 2.7
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基",
+                "lots": -1208,
+                "pct": 24.7
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -993,
+                "pct": 20.3
+              },
+              {
+                "name": "康和",
+                "lots": -801,
+                "pct": 16.4
+              },
+              {
+                "name": "凱基-站前",
+                "lots": -345,
+                "pct": 7.1
+              },
+              {
+                "name": "台新",
+                "lots": -309,
+                "pct": 6.3
+              }
+            ],
+            "net_concentration": 553,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 64.4,
+            "label": "主力買盤偏多",
+            "net_lots": 553,
+            "top5_buy_lots": 4883,
+            "top1_broker": "美商高盛",
+            "top1_lots": 2360,
+            "concentration": 0.897
+          },
+          "trade_value": 826417956
+        },
+        {
+          "id": "8150",
+          "name": "南茂",
+          "price": 68.0,
+          "rsi": 35.8,
+          "rsi10": 41.2,
+          "ret_20d": -22.9,
+          "signal": "SELL",
+          "ma5": 72.02,
+          "ma10": 72.56,
+          "ma20": 72.4,
+          "ma60": 91.09,
+          "cv_sharpe": -4.26,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -505,
+            "投信": 1,
+            "自營": -195,
+            "合計": -699,
+            "近5日": -322,
+            "近5日外資": 68,
+            "近5日投信": 4,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -0.7,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 84.4,
+          "target_mid": 102.0,
+          "target_long": 88.9,
+          "atr14": 6.03,
+          "stop_loss": 55.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 423964156
+        },
+        {
+          "id": "6147",
+          "name": "頎邦",
+          "price": 127.5,
+          "rsi": 35.4,
+          "rsi10": 39.6,
+          "ret_20d": -26.1,
+          "signal": "SELL",
+          "ma5": 135.0,
+          "ma10": 137.4,
+          "ma20": 138.9,
+          "ma60": 181.8,
+          "cv_sharpe": -18.55,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 747,
+            "投信": 53,
+            "自營": -160,
+            "合計": 640,
+            "近5日": 3779,
+            "近5日外資": 9286,
+            "近5日投信": -5864,
+            "連買日": 2,
+            "投信連買日": 1,
+            "集中度": 5.6,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 168.4,
+          "target_mid": 191.2,
+          "target_long": 173.1,
+          "atr14": 12.64,
+          "stop_loss": 102.2,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 3851,
+                "pct": 28.7
+              },
+              {
+                "name": "摩根大通",
+                "lots": 3282,
+                "pct": 24.5
+              },
+              {
+                "name": "群益金鼎",
+                "lots": 1732,
+                "pct": 12.9
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 1291,
+                "pct": 9.6
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 1065,
+                "pct": 7.9
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基-站前",
+                "lots": -2427,
+                "pct": 15.7
+              },
+              {
+                "name": "統一",
+                "lots": -2354,
+                "pct": 15.2
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -2271,
+                "pct": 14.7
+              },
+              {
+                "name": "富邦證券",
+                "lots": -1542,
+                "pct": 10.0
+              },
+              {
+                "name": "大和國泰",
+                "lots": -1277,
+                "pct": 8.3
+              }
+            ],
+            "net_concentration": -2053,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 48.2,
+            "label": "籌碼中性",
+            "net_lots": -2053,
+            "top5_buy_lots": 11221,
+            "top1_broker": "美商高盛",
+            "top1_lots": 3851,
+            "concentration": 0.836
+          },
+          "trade_value": 1419635235
+        },
+        {
+          "id": "3264",
+          "name": "欣銓",
+          "price": 153.0,
+          "rsi": 34.0,
+          "rsi10": 39.8,
+          "ret_20d": -22.9,
+          "signal": "HOLD",
+          "ma5": 165.0,
+          "ma10": 164.8,
+          "ma20": 163.18,
+          "ma60": 212.9,
+          "cv_sharpe": 7.05,
+          "cv_win_rate": 0.72,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -279,
+            "投信": -64,
+            "自營": -81,
+            "合計": -424,
+            "近5日": -3806,
+            "近5日外資": -5392,
+            "近5日投信": 1630,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -11.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 193.6,
+          "target_mid": 229.5,
+          "target_long": 202.1,
+          "atr14": 13.56,
+          "stop_loss": 125.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 635626260
+        },
+        {
+          "id": "2369",
+          "name": "菱生",
+          "price": 22.25,
+          "rsi": 42.3,
+          "rsi10": 43.9,
+          "ret_20d": -15.4,
+          "signal": "HOLD",
+          "ma5": 22.97,
+          "ma10": 22.85,
+          "ma20": 22.88,
+          "ma60": 27.26,
+          "cv_sharpe": -10.02,
+          "cv_win_rate": 0.11,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -311,
+            "投信": 0,
+            "自營": -4,
+            "合計": -315,
+            "近5日": -443,
+            "近5日外資": -424,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -6.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 26.1,
+          "target_mid": 23.2,
+          "target_long": 26.1,
+          "atr14": 1.51,
+          "stop_loss": 19.2,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 24636646
+        },
+        {
+          "id": "2329",
+          "name": "華泰",
+          "price": 30.85,
+          "rsi": 33.6,
+          "rsi10": 39.1,
+          "ret_20d": -16.6,
+          "signal": "SELL",
+          "ma5": 32.47,
+          "ma10": 32.71,
+          "ma20": 32.75,
+          "ma60": 38.94,
+          "cv_sharpe": -7.92,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -208,
+            "投信": 71,
+            "自營": 17,
+            "合計": -120,
+            "近5日": 65,
+            "近5日外資": -161,
+            "近5日投信": 219,
+            "連買日": 0,
+            "投信連買日": 4,
+            "集中度": 1.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 37.1,
+          "target_mid": 46.3,
+          "target_long": 40.1,
+          "atr14": 1.97,
+          "stop_loss": 26.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 35011141
+        },
+        {
+          "id": "6271",
+          "name": "同欣電",
+          "price": 203.5,
+          "rsi": 48.2,
+          "rsi10": 50.7,
+          "ret_20d": -4.9,
+          "signal": "HOLD",
+          "ma5": 209.7,
+          "ma10": 206.75,
+          "ma20": 197.88,
+          "ma60": 213.32,
+          "cv_sharpe": 3.42,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -780,
+            "投信": 593,
+            "自營": -12,
+            "合計": -199,
+            "近5日": -583,
+            "近5日外資": -1420,
+            "近5日投信": 805,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -3.6,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 236.4,
+          "target_mid": 232.3,
+          "target_long": 237.8,
+          "atr14": 16.03,
+          "stop_loss": 171.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 576254002
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 6
+    },
+    "光學": {
+      "avg_ret_20d": -25.25,
+      "avg_rsi": 39.6,
+      "avg_sharpe": -2.04,
+      "stocks": [
+        {
+          "id": "3008",
+          "name": "大立光",
+          "price": 4290.0,
+          "rsi": 47.1,
+          "rsi10": 45.4,
+          "ret_20d": -19.4,
+          "signal": "SELL",
+          "ma5": 4340.0,
+          "ma10": 4411.0,
+          "ma20": 4372.75,
+          "ma60": 5512.42,
+          "cv_sharpe": -7.24,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -93,
+            "投信": 116,
+            "自營": -1,
+            "合計": 22,
+            "近5日": 449,
+            "近5日外資": 218,
+            "近5日投信": 250,
+            "連買日": 3,
+            "投信連買日": 2,
+            "集中度": 6.7,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 5220.8,
+          "target_mid": 4083.5,
+          "target_long": 4817.7,
+          "atr14": 392.73,
+          "stop_loss": 3504.5,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 279,
+                "pct": 29.2
+              },
+              {
+                "name": "美林",
+                "lots": 111,
+                "pct": 11.6
+              },
+              {
+                "name": "兆豐證券",
+                "lots": 61,
+                "pct": 6.4
+              },
+              {
+                "name": "凱基-信義",
+                "lots": 57,
+                "pct": 6.0
+              },
+              {
+                "name": "美商高盛",
+                "lots": 57,
+                "pct": 6.0
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基-市政",
+                "lots": -127,
+                "pct": 15.5
+              },
+              {
+                "name": "永豐金-豐原",
+                "lots": -100,
+                "pct": 12.2
+              },
+              {
+                "name": "香港上海匯豐",
+                "lots": -78,
+                "pct": 9.5
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -75,
+                "pct": 9.1
+              },
+              {
+                "name": "凱基-三多",
+                "lots": -71,
+                "pct": 8.7
+              }
+            ],
+            "net_concentration": 134,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 48.6,
+            "label": "籌碼中性",
+            "net_lots": 134,
+            "top5_buy_lots": 565,
+            "top1_broker": "台灣摩根士丹利",
+            "top1_lots": 279,
+            "concentration": 0.592
+          },
+          "trade_value": 4842200220
+        },
+        {
+          "id": "3406",
+          "name": "玉晶光",
+          "price": 686.0,
+          "rsi": 32.1,
+          "rsi10": 38.2,
+          "ret_20d": -31.1,
+          "signal": "HOLD",
+          "ma5": 736.2,
+          "ma10": 758.5,
+          "ma20": 777.35,
+          "ma60": 935.65,
+          "cv_sharpe": 3.15,
+          "cv_win_rate": 0.75,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 55,
+            "投信": 0,
+            "自營": -16,
+            "合計": 39,
+            "近5日": -165,
+            "近5日外資": -81,
+            "近5日投信": 9,
+            "連買日": 3,
+            "投信連買日": 0,
+            "集中度": -0.7,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 967.7,
+          "target_mid": 583.1,
+          "target_long": 756.4,
+          "atr14": 79.74,
+          "stop_loss": 526.5,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 468,
+                "pct": 37.5
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 245,
+                "pct": 19.6
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 232,
+                "pct": 18.6
+              },
+              {
+                "name": "元大-豐原",
+                "lots": 50,
+                "pct": 4.0
+              },
+              {
+                "name": "群益金鼎-南京",
+                "lots": 30,
+                "pct": 2.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "元大證券",
+                "lots": -434,
+                "pct": 23.0
+              },
+              {
+                "name": "美林",
+                "lots": -241,
+                "pct": 12.8
+              },
+              {
+                "name": "花旗環球",
+                "lots": -180,
+                "pct": 9.6
+              },
+              {
+                "name": "群益金鼎-內湖",
+                "lots": -165,
+                "pct": 8.8
+              },
+              {
+                "name": "摩根大通",
+                "lots": -137,
+                "pct": 7.3
+              }
+            ],
+            "net_concentration": -634,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 55.6,
+            "label": "主力買盤偏多",
+            "net_lots": -634,
+            "top5_buy_lots": 1025,
+            "top1_broker": "美商高盛",
+            "top1_lots": 468,
+            "concentration": 0.821
+          },
+          "trade_value": 1729484890
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 1
+    },
+    "IC設計": {
+      "avg_ret_20d": -11.84,
+      "avg_rsi": 41.5,
+      "avg_sharpe": -6.64,
+      "stocks": [
+        {
+          "id": "2454",
+          "name": "聯發科",
+          "price": 3605.0,
+          "rsi": 34.2,
+          "rsi10": 42.6,
+          "ret_20d": -9.6,
+          "signal": "HOLD",
+          "ma5": 3790.0,
+          "ma10": 3841.5,
+          "ma20": 3820.5,
+          "ma60": 4215.5,
+          "cv_sharpe": -8.26,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -1253,
+            "投信": -819,
+            "自營": -19,
+            "合計": -2091,
+            "近5日": -2778,
+            "近5日外資": -1904,
+            "近5日投信": -1054,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -5.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 4209.2,
+          "target_mid": 3682.1,
+          "target_long": 4189.3,
+          "atr14": 274.07,
+          "stop_loss": 3056.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 29369008515
+        },
+        {
+          "id": "3034",
+          "name": "聯詠",
+          "price": 439.0,
+          "rsi": 40.1,
+          "rsi10": 40.2,
+          "ret_20d": -8.7,
+          "signal": "HOLD",
+          "ma5": 446.6,
+          "ma10": 448.3,
+          "ma20": 446.55,
+          "ma60": 514.24,
+          "cv_sharpe": -11.37,
+          "cv_win_rate": 0.07,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -111,
+            "投信": -1,
+            "自營": 13,
+            "合計": -99,
+            "近5日": 1075,
+            "近5日外資": 1176,
+            "近5日投信": -170,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 12.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 473.2,
+          "target_mid": 574.4,
+          "target_long": 523.7,
+          "atr14": 21.27,
+          "stop_loss": 396.5,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 607239287
+        },
+        {
+          "id": "4966",
+          "name": "譜瑞-KY",
+          "price": 373.5,
+          "rsi": 41.5,
+          "rsi10": 41.9,
+          "ret_20d": -9.5,
+          "signal": "HOLD",
+          "ma5": 380.0,
+          "ma10": 383.5,
+          "ma20": 382.6,
+          "ma60": 475.23,
+          "cv_sharpe": -7.78,
+          "cv_win_rate": 0.22,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 4,
+            "投信": 6,
+            "自營": -4,
+            "合計": 6,
+            "近5日": -5,
+            "近5日外資": -16,
+            "近5日投信": 22,
+            "連買日": 2,
+            "投信連買日": 4,
+            "集中度": -0.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 412.5,
+          "target_mid": 491.9,
+          "target_long": 448.2,
+          "atr14": 22.11,
+          "stop_loss": 329.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "國泰-敦南",
+                "lots": 167,
+                "pct": 38.2
+              },
+              {
+                "name": "美商高盛",
+                "lots": 150,
+                "pct": 34.3
+              },
+              {
+                "name": "凱基",
+                "lots": 24,
+                "pct": 5.5
+              },
+              {
+                "name": "富邦-北港",
+                "lots": 16,
+                "pct": 3.7
+              },
+              {
+                "name": "玉山-景美",
+                "lots": 15,
+                "pct": 3.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -54,
+                "pct": 16.6
+              },
+              {
+                "name": "富邦證券",
+                "lots": -45,
+                "pct": 13.8
+              },
+              {
+                "name": "元大-大同",
+                "lots": -41,
+                "pct": 12.6
+              },
+              {
+                "name": "港商野村",
+                "lots": -31,
+                "pct": 9.5
+              },
+              {
+                "name": "富邦-仁愛",
+                "lots": -29,
+                "pct": 8.9
+              }
+            ],
+            "net_concentration": 112,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 59.8,
+            "label": "主力買盤偏多",
+            "net_lots": 112,
+            "top5_buy_lots": 372,
+            "top1_broker": "國泰-敦南",
+            "top1_lots": 167,
+            "concentration": 0.851
+          },
+          "trade_value": 84931659
+        },
+        {
+          "id": "4919",
+          "name": "新唐",
+          "price": 101.0,
+          "rsi": 53.8,
+          "rsi10": 51.7,
+          "ret_20d": -5.6,
+          "signal": "HOLD",
+          "ma5": 103.9,
+          "ma10": 98.14,
+          "ma20": 94.75,
+          "ma60": 117.97,
+          "cv_sharpe": -4.19,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -530,
+            "投信": -2,
+            "自營": -21,
+            "合計": -553,
+            "近5日": 145,
+            "近5日外資": -213,
+            "近5日投信": -2,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 0.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 112.3,
+          "target_mid": 117.4,
+          "target_long": 111.3,
+          "atr14": 8.74,
+          "stop_loss": 83.5,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "凱基-文心",
+                "lots": 500,
+                "pct": 16.5
+              },
+              {
+                "name": "港商野村",
+                "lots": 485,
+                "pct": 16.0
+              },
+              {
+                "name": "美商高盛",
+                "lots": 416,
+                "pct": 13.8
+              },
+              {
+                "name": "富邦-板橋",
+                "lots": 302,
+                "pct": 10.0
+              },
+              {
+                "name": "元大證券",
+                "lots": 300,
+                "pct": 9.9
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -564,
+                "pct": 21.9
+              },
+              {
+                "name": "元大-館前",
+                "lots": -502,
+                "pct": 19.5
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -426,
+                "pct": 16.5
+              },
+              {
+                "name": "摩根大通",
+                "lots": -304,
+                "pct": 11.8
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -242,
+                "pct": 9.4
+              }
+            ],
+            "net_concentration": 445,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 49.1,
+            "label": "籌碼中性",
+            "net_lots": 445,
+            "top5_buy_lots": 2003,
+            "top1_broker": "凱基-文心",
+            "top1_lots": 500,
+            "concentration": 0.663
+          },
+          "trade_value": 1124139797
+        },
+        {
+          "id": "2388",
+          "name": "威盛",
+          "price": 49.55,
+          "rsi": 50.1,
+          "rsi10": 46.2,
+          "ret_20d": -12.5,
+          "signal": "HOLD",
+          "ma5": 50.23,
+          "ma10": 49.13,
+          "ma20": 49.5,
+          "ma60": 61.25,
+          "cv_sharpe": -3.13,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -254,
+            "投信": 253,
+            "自營": -13,
+            "合計": -14,
+            "近5日": 428,
+            "近5日外資": -812,
+            "近5日投信": 1282,
+            "連買日": 0,
+            "投信連買日": 5,
+            "集中度": 5.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 56.8,
+          "target_mid": 74.3,
+          "target_long": 66.4,
+          "atr14": 3.2,
+          "stop_loss": 43.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "統一",
+                "lots": 525,
+                "pct": 25.5
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 504,
+                "pct": 24.5
+              },
+              {
+                "name": "群益金鼎",
+                "lots": 251,
+                "pct": 12.2
+              },
+              {
+                "name": "兆豐證券",
+                "lots": 247,
+                "pct": 12.0
+              },
+              {
+                "name": "凱基",
+                "lots": 240,
+                "pct": 11.6
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -494,
+                "pct": 29.8
+              },
+              {
+                "name": "美林",
+                "lots": -438,
+                "pct": 26.4
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -233,
+                "pct": 14.1
+              },
+              {
+                "name": "美商高盛",
+                "lots": -151,
+                "pct": 9.1
+              },
+              {
+                "name": "統一-彰化",
+                "lots": -123,
+                "pct": 7.4
+              }
+            ],
+            "net_concentration": 405,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 58.0,
+            "label": "主力買盤偏多",
+            "net_lots": 405,
+            "top5_buy_lots": 1767,
+            "top1_broker": "統一",
+            "top1_lots": 525,
+            "concentration": 0.857
+          },
+          "trade_value": 49050635
+        },
+        {
+          "id": "2379",
+          "name": "瑞昱",
+          "price": 711.0,
+          "rsi": 48.0,
+          "rsi10": 47.1,
+          "ret_20d": -6.8,
+          "signal": "HOLD",
+          "ma5": 706.4,
+          "ma10": 721.2,
+          "ma20": 716.45,
+          "ma60": 740.63,
+          "cv_sharpe": -2.77,
+          "cv_win_rate": 0.39,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -368,
+            "投信": 188,
+            "自營": -19,
+            "合計": -199,
+            "近5日": 500,
+            "近5日外資": 120,
+            "近5日投信": 273,
+            "連買日": 0,
+            "投信連買日": 3,
+            "集中度": 3.3,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 766.5,
+          "target_mid": 675.1,
+          "target_long": 777.7,
+          "atr14": 38.34,
+          "stop_loss": 634.3,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 1484857377
+        },
+        {
+          "id": "6415",
+          "name": "矽力-KY",
+          "price": 306.5,
+          "rsi": 33.2,
+          "rsi10": 37.7,
+          "ret_20d": -34.4,
+          "signal": "HOLD",
+          "ma5": 325.8,
+          "ma10": 331.2,
+          "ma20": 339.2,
+          "ma60": 410.73,
+          "cv_sharpe": -10.77,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 38,
+            "投信": 3,
+            "自營": -2,
+            "合計": 39,
+            "近5日": 1966,
+            "近5日外資": 1977,
+            "近5日投信": 2,
+            "連買日": 1,
+            "投信連買日": 2,
+            "集中度": 12.0,
+            "土洋同買": true
+          },
+          "chip_tier": "strong",
+          "target_short": 424.2,
+          "target_mid": 459.8,
+          "target_long": 427.4,
+          "atr14": 29.69,
+          "stop_loss": 247.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 1402,
+                "pct": 38.2
+              },
+              {
+                "name": "美林",
+                "lots": 697,
+                "pct": 19.0
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 682,
+                "pct": 18.6
+              },
+              {
+                "name": "中國信託-新竹",
+                "lots": 254,
+                "pct": 6.9
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 243,
+                "pct": 6.6
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "群益金鼎",
+                "lots": -1682,
+                "pct": 41.2
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": -535,
+                "pct": 13.1
+              },
+              {
+                "name": "華南永昌",
+                "lots": -328,
+                "pct": 8.0
+              },
+              {
+                "name": "凱基-信義",
+                "lots": -260,
+                "pct": 6.4
+              },
+              {
+                "name": "摩根大通",
+                "lots": -238,
+                "pct": 5.8
+              }
+            ],
+            "net_concentration": -415,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 59.2,
+            "label": "主力買盤偏多",
+            "net_lots": -415,
+            "top5_buy_lots": 3278,
+            "top1_broker": "美商高盛",
+            "top1_lots": 1402,
+            "concentration": 0.894
+          },
+          "trade_value": 766403556
+        },
+        {
+          "id": "5269",
+          "name": "祥碩",
+          "price": 1100.0,
+          "rsi": 38.4,
+          "rsi10": 42.2,
+          "ret_20d": -7.9,
+          "signal": "HOLD",
+          "ma5": 1142.0,
+          "ma10": 1145.0,
+          "ma20": 1130.5,
+          "ma60": 1326.17,
+          "cv_sharpe": -3.95,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -28,
+            "投信": -1,
+            "自營": -16,
+            "合計": -45,
+            "近5日": 133,
+            "近5日外資": 119,
+            "近5日投信": 28,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 7.8,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 1215.2,
+          "target_mid": 1650.0,
+          "target_long": 1391.9,
+          "atr14": 68.73,
+          "stop_loss": 962.5,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 330106700
+        },
+        {
+          "id": "2458",
+          "name": "義隆",
+          "price": 105.0,
+          "rsi": 40.7,
+          "rsi10": 39.9,
+          "ret_20d": -10.3,
+          "signal": "HOLD",
+          "ma5": 106.1,
+          "ma10": 106.75,
+          "ma20": 109.45,
+          "ma60": 122.68,
+          "cv_sharpe": -4.57,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -76,
+            "投信": -13,
+            "自營": 5,
+            "合計": -84,
+            "近5日": -208,
+            "近5日外資": -512,
+            "近5日投信": 267,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -3.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 119.9,
+          "target_mid": 128.3,
+          "target_long": 122.5,
+          "atr14": 4.81,
+          "stop_loss": 95.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 49656915
+        },
+        {
+          "id": "3014",
+          "name": "聯陽",
+          "price": 120.0,
+          "rsi": 35.3,
+          "rsi10": 42.0,
+          "ret_20d": -13.0,
+          "signal": "HOLD",
+          "ma5": 125.0,
+          "ma10": 125.35,
+          "ma20": 124.88,
+          "ma60": 134.16,
+          "cv_sharpe": -9.59,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -379,
+            "投信": -2,
+            "自營": -3,
+            "合計": -384,
+            "近5日": -396,
+            "近5日外資": -378,
+            "近5日投信": -16,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -9.7,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 135.3,
+          "target_mid": 134.5,
+          "target_long": 134.5,
+          "atr14": 5.88,
+          "stop_loss": 108.2,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 115240440
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 0
+    },
+    "車用電子": {
+      "avg_ret_20d": -8.95,
+      "avg_rsi": 54.6,
+      "avg_sharpe": -3.88,
+      "stocks": [
+        {
+          "id": "3552",
+          "name": "同致",
+          "price": 27.9,
+          "rsi": 40.5,
+          "rsi10": 39.2,
+          "ret_20d": -12.4,
+          "signal": "HOLD",
+          "ma5": 28.3,
+          "ma10": 28.66,
+          "ma20": 28.89,
+          "ma60": 36.37,
+          "cv_sharpe": -3.77,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 0,
+            "投信": 0,
+            "自營": 0,
+            "合計": 0,
+            "近5日": 36,
+            "近5日外資": 36,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 9.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 31.5,
+          "target_mid": 41.8,
+          "target_long": 30.9,
+          "atr14": 1.52,
+          "stop_loss": 24.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 1208740
+        },
+        {
+          "id": "1533",
+          "name": "車王電",
+          "price": 23.3,
+          "rsi": 70.8,
+          "rsi10": 54.9,
+          "ret_20d": -5.9,
+          "signal": "HOLD",
+          "ma5": 22.32,
+          "ma10": 21.9,
+          "ma20": 22.39,
+          "ma60": 26.77,
+          "cv_sharpe": -4.29,
+          "cv_win_rate": 0.22,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -10,
+            "投信": 0,
+            "自營": -1,
+            "合計": -11,
+            "近5日": -27,
+            "近5日外資": -25,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -11.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 24.6,
+          "target_mid": 35.0,
+          "target_long": 29.2,
+          "atr14": 1.0,
+          "stop_loss": 21.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "富邦-台北",
+                "lots": 18,
+                "pct": 18.6
+              },
+              {
+                "name": "元大-大天母",
+                "lots": 15,
+                "pct": 15.5
+              },
+              {
+                "name": "台新-新營",
+                "lots": 13,
+                "pct": 13.4
+              },
+              {
+                "name": "新光",
+                "lots": 9,
+                "pct": 9.3
+              },
+              {
+                "name": "華南永昌-南京",
+                "lots": 7,
+                "pct": 7.2
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -20,
+                "pct": 24.1
+              },
+              {
+                "name": "元大-中和",
+                "lots": -10,
+                "pct": 12.0
+              },
+              {
+                "name": "統一-新台中",
+                "lots": -8,
+                "pct": 9.6
+              },
+              {
+                "name": "富邦-和美",
+                "lots": -6,
+                "pct": 7.2
+              },
+              {
+                "name": "富邦-建國",
+                "lots": -6,
+                "pct": 7.2
+              }
+            ],
+            "net_concentration": 14,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 47.1,
+            "label": "籌碼中性",
+            "net_lots": 14,
+            "top5_buy_lots": 62,
+            "top1_broker": "富邦-台北",
+            "top1_lots": 18,
+            "concentration": 0.639
+          },
+          "trade_value": 1295527
+        },
+        {
+          "id": "2497",
+          "name": "怡利電",
+          "price": 33.5,
+          "rsi": 52.4,
+          "rsi10": 49.3,
+          "ret_20d": -8.6,
+          "signal": "HOLD",
+          "ma5": 33.78,
+          "ma10": 32.66,
+          "ma20": 32.62,
+          "ma60": 39.16,
+          "cv_sharpe": -3.59,
+          "cv_win_rate": 0.28,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -161,
+            "投信": 0,
+            "自營": -6,
+            "合計": -167,
+            "近5日": -404,
+            "近5日外資": -385,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -8.6,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 36.7,
+          "target_mid": 50.2,
+          "target_long": 42.4,
+          "atr14": 1.66,
+          "stop_loss": 30.2,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "摩根大通",
+                "lots": 198,
+                "pct": 34.0
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 73,
+                "pct": 12.5
+              },
+              {
+                "name": "國泰-敦南",
+                "lots": 59,
+                "pct": 10.1
+              },
+              {
+                "name": "永豐金-桃園",
+                "lots": 35,
+                "pct": 6.0
+              },
+              {
+                "name": "華南永昌-豐原",
+                "lots": 26,
+                "pct": 4.5
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -529,
+                "pct": 55.1
+              },
+              {
+                "name": "元大-敦南",
+                "lots": -50,
+                "pct": 5.2
+              },
+              {
+                "name": "群益金鼎-敦南",
+                "lots": -49,
+                "pct": 5.1
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -45,
+                "pct": 4.7
+              },
+              {
+                "name": "第一金-華江",
+                "lots": -44,
+                "pct": 4.6
+              }
+            ],
+            "net_concentration": -378,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 50.5,
+            "label": "籌碼中性",
+            "net_lots": -378,
+            "top5_buy_lots": 391,
+            "top1_broker": "摩根大通",
+            "top1_lots": 198,
+            "concentration": 0.672
+          },
+          "trade_value": 23589963
+        }
+      ],
+      "hot_count": 1,
+      "buy_count": 0,
+      "qualified_count": 0
+    },
+    "綠能環保": {
+      "avg_ret_20d": -10.14,
+      "avg_rsi": 36.5,
+      "avg_sharpe": -7.12,
+      "stocks": [
+        {
+          "id": "5292",
+          "name": "華懋",
+          "price": 199.5,
+          "rsi": 36.5,
+          "rsi10": 40.7,
+          "ret_20d": -10.1,
+          "signal": "HOLD",
+          "ma5": 202.3,
+          "ma10": 204.25,
+          "ma20": 202.93,
+          "ma60": 221.75,
+          "cv_sharpe": -7.12,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -4,
+            "投信": 0,
+            "自營": -1,
+            "合計": -5,
+            "近5日": 0,
+            "近5日外資": 5,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 0.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 218.3,
+          "target_mid": 230.0,
+          "target_long": 229.9,
+          "atr14": 9.25,
+          "stop_loss": 181.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 2975942
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 0
+    },
+    "CoPoS封裝": {
+      "avg_ret_20d": -18.28,
+      "avg_rsi": 40.7,
+      "avg_sharpe": -0.51,
+      "stocks": [
+        {
+          "id": "6789",
+          "name": "采鈺",
+          "price": 326.0,
+          "rsi": 41.1,
+          "rsi10": 43.5,
+          "ret_20d": -17.4,
+          "signal": "HOLD",
+          "ma5": 338.8,
+          "ma10": 339.25,
+          "ma20": 339.7,
+          "ma60": 407.07,
+          "cv_sharpe": 7.86,
+          "cv_win_rate": 0.78,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -34,
+            "投信": 2,
+            "自營": -7,
+            "合計": -39,
+            "近5日": 249,
+            "近5日外資": 265,
+            "近5日投信": 4,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": 7.9,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 392.3,
+          "target_mid": 489.0,
+          "target_long": 443.6,
+          "atr14": 25.19,
+          "stop_loss": 275.6,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 185980066
+        },
+        {
+          "id": "3535",
+          "name": "晶彩科",
+          "price": 54.1,
+          "rsi": 30.4,
+          "rsi10": 35.6,
+          "ret_20d": -28.1,
+          "signal": "HOLD",
+          "ma5": 57.32,
+          "ma10": 58.32,
+          "ma20": 60.76,
+          "ma60": 78.14,
+          "cv_sharpe": 4.59,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -24,
+            "投信": 0,
+            "自營": -7,
+            "合計": -31,
+            "近5日": -37,
+            "近5日外資": 1,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 74.4,
+          "target_mid": 81.2,
+          "target_long": 74.3,
+          "atr14": 4.57,
+          "stop_loss": 45.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 16144089
+        },
+        {
+          "id": "3680",
+          "name": "家登",
+          "price": 365.0,
+          "rsi": 44.2,
+          "rsi10": 45.1,
+          "ret_20d": -16.2,
+          "signal": "HOLD",
+          "ma5": 377.1,
+          "ma10": 374.0,
+          "ma20": 364.02,
+          "ma60": 462.41,
+          "cv_sharpe": -7.54,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -71,
+            "投信": 0,
+            "自營": 2,
+            "合計": -69,
+            "近5日": -111,
+            "近5日外資": -129,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -4.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 419.2,
+          "target_mid": 547.5,
+          "target_long": 478.9,
+          "atr14": 27.28,
+          "stop_loss": 310.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 183640990
+        },
+        {
+          "id": "6664",
+          "name": "群翊",
+          "price": 262.5,
+          "rsi": 42.9,
+          "rsi10": 46.2,
+          "ret_20d": -9.9,
+          "signal": "HOLD",
+          "ma5": 273.3,
+          "ma10": 272.1,
+          "ma20": 260.1,
+          "ma60": 312.28,
+          "cv_sharpe": 2.77,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -20,
+            "投信": -1,
+            "自營": 0,
+            "合計": -21,
+            "近5日": -137,
+            "近5日外資": -133,
+            "近5日投信": -2,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -11.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 305.8,
+          "target_mid": 332.3,
+          "target_long": 316.4,
+          "atr14": 17.28,
+          "stop_loss": 227.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 31934175
+        },
+        {
+          "id": "2467",
+          "name": "志聖",
+          "price": 272.0,
+          "rsi": 56.6,
+          "rsi10": 47.5,
+          "ret_20d": -15.7,
+          "signal": "BUY",
+          "ma5": 267.9,
+          "ma10": 264.1,
+          "ma20": 260.35,
+          "ma60": 411.92,
+          "cv_sharpe": 0.85,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -69,
+            "投信": 4,
+            "自營": -31,
+            "合計": -96,
+            "近5日": -237,
+            "近5日外資": -273,
+            "近5日投信": 12,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": -4.6,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 309.6,
+          "target_mid": 408.0,
+          "target_long": 358.3,
+          "atr14": 23.7,
+          "stop_loss": 224.6,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 113,
+                "pct": 22.2
+              },
+              {
+                "name": "摩根大通",
+                "lots": 76,
+                "pct": 14.9
+              },
+              {
+                "name": "台新",
+                "lots": 60,
+                "pct": 11.8
+              },
+              {
+                "name": "兆豐證券",
+                "lots": 35,
+                "pct": 6.9
+              },
+              {
+                "name": "港商野村",
+                "lots": 30,
+                "pct": 5.9
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美商高盛",
+                "lots": -149,
+                "pct": 22.6
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -141,
+                "pct": 21.4
+              },
+              {
+                "name": "元大證券",
+                "lots": -121,
+                "pct": 18.4
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -74,
+                "pct": 11.2
+              },
+              {
+                "name": "永豐金-新竹",
+                "lots": -36,
+                "pct": 5.5
+              }
+            ],
+            "net_concentration": -148,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 46.5,
+            "label": "籌碼中性",
+            "net_lots": -148,
+            "top5_buy_lots": 314,
+            "top1_broker": "台灣摩根士丹利",
+            "top1_lots": 113,
+            "concentration": 0.616
+          },
+          "trade_value": 503814448
+        },
+        {
+          "id": "7734",
+          "name": "印能科技",
+          "price": 1600.0,
+          "rsi": 50.8,
+          "rsi10": 47.9,
+          "ret_20d": -13.3,
+          "signal": "HOLD",
+          "ma5": 1631.0,
+          "ma10": 1602.5,
+          "ma20": 1554.0,
+          "ma60": 2122.08,
+          "cv_sharpe": -1.89,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -4,
+            "投信": 0,
+            "自營": 7,
+            "合計": 3,
+            "近5日": -113,
+            "近5日外資": -88,
+            "近5日投信": -50,
+            "連買日": 1,
+            "投信連買日": 0,
+            "集中度": -11.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1850.8,
+          "target_mid": 2400.0,
+          "target_long": 2160.0,
+          "atr14": 143.06,
+          "stop_loss": 1313.9,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台新",
+                "lots": 46,
+                "pct": 26.0
+              },
+              {
+                "name": "台灣企銀-太平",
+                "lots": 29,
+                "pct": 16.4
+              },
+              {
+                "name": "康和",
+                "lots": 17,
+                "pct": 9.6
+              },
+              {
+                "name": "凱基-高雄",
+                "lots": 16,
+                "pct": 9.0
+              },
+              {
+                "name": "元大-大安",
+                "lots": 12,
+                "pct": 6.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基",
+                "lots": -46,
+                "pct": 24.6
+              },
+              {
+                "name": "臺銀",
+                "lots": -20,
+                "pct": 10.7
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -20,
+                "pct": 10.7
+              },
+              {
+                "name": "美林",
+                "lots": -16,
+                "pct": 8.6
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -14,
+                "pct": 7.5
+              }
+            ],
+            "net_concentration": -10,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 50.2,
+            "label": "籌碼中性",
+            "net_lots": -10,
+            "top5_buy_lots": 120,
+            "top1_broker": "台新",
+            "top1_lots": 46,
+            "concentration": 0.678
+          },
+          "trade_value": 217419200
+        },
+        {
+          "id": "5443",
+          "name": "均豪",
+          "price": 74.6,
+          "rsi": 44.5,
+          "rsi10": 44.8,
+          "ret_20d": -15.8,
+          "signal": "HOLD",
+          "ma5": 76.7,
+          "ma10": 76.27,
+          "ma20": 75.47,
+          "ma60": 93.82,
+          "cv_sharpe": -4.17,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 22,
+            "投信": 0,
+            "自營": -9,
+            "合計": 13,
+            "近5日": 256,
+            "近5日外資": 272,
+            "近5日投信": 0,
+            "連買日": 2,
+            "投信連買日": 0,
+            "集中度": 9.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 87.9,
+          "target_mid": 111.9,
+          "target_long": 99.3,
+          "atr14": 5.23,
+          "stop_loss": 64.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 163,
+                "pct": 31.5
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 72,
+                "pct": 13.9
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 43,
+                "pct": 8.3
+              },
+              {
+                "name": "美商高盛",
+                "lots": 37,
+                "pct": 7.2
+              },
+              {
+                "name": "永豐金-員林",
+                "lots": 30,
+                "pct": 5.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "玉山-新竹",
+                "lots": -103,
+                "pct": 21.5
+              },
+              {
+                "name": "永豐金-台南",
+                "lots": -76,
+                "pct": 15.9
+              },
+              {
+                "name": "新光-桃園",
+                "lots": -64,
+                "pct": 13.4
+              },
+              {
+                "name": "台新-新莊",
+                "lots": -35,
+                "pct": 7.3
+              },
+              {
+                "name": "元大-中和",
+                "lots": -30,
+                "pct": 6.3
+              }
+            ],
+            "net_concentration": 38,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 51.4,
+            "label": "籌碼中性",
+            "net_lots": 38,
+            "top5_buy_lots": 345,
+            "top1_broker": "台灣摩根士丹利",
+            "top1_lots": 163,
+            "concentration": 0.667
+          },
+          "trade_value": 41102810
+        },
+        {
+          "id": "6640",
+          "name": "均華",
+          "price": 680.0,
+          "rsi": 37.2,
+          "rsi10": 42.5,
+          "ret_20d": -19.0,
+          "signal": "HOLD",
+          "ma5": 733.4,
+          "ma10": 720.5,
+          "ma20": 701.55,
+          "ma60": 906.55,
+          "cv_sharpe": 1.91,
+          "cv_win_rate": 0.61,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -1,
+            "投信": 0,
+            "自營": -1,
+            "合計": -2,
+            "近5日": 0,
+            "近5日外資": 5,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 0.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 836.6,
+          "target_mid": 1020.0,
+          "target_long": 928.9,
+          "atr14": 59.01,
+          "stop_loss": 562.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 53275960
+        },
+        {
+          "id": "6187",
+          "name": "萬潤",
+          "price": 740.0,
+          "rsi": 41.1,
+          "rsi10": 41.3,
+          "ret_20d": -27.1,
+          "signal": "HOLD",
+          "ma5": 778.0,
+          "ma10": 771.2,
+          "ma20": 771.75,
+          "ma60": 1107.22,
+          "cv_sharpe": -5.44,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -173,
+            "投信": 153,
+            "自營": -6,
+            "合計": -26,
+            "近5日": -137,
+            "近5日外資": -344,
+            "近5日投信": 290,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -1.6,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 946.6,
+          "target_mid": 1110.0,
+          "target_long": 1018.1,
+          "atr14": 78.95,
+          "stop_loss": 582.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 891691860
+        },
+        {
+          "id": "3131",
+          "name": "弘塑",
+          "price": 1445.0,
+          "rsi": 36.3,
+          "rsi10": 41.9,
+          "ret_20d": -18.1,
+          "signal": "HOLD",
+          "ma5": 1545.0,
+          "ma10": 1565.0,
+          "ma20": 1534.5,
+          "ma60": 1966.42,
+          "cv_sharpe": -11.54,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 80,
+            "投信": -100,
+            "自營": 0,
+            "合計": -20,
+            "近5日": -68,
+            "近5日外資": 45,
+            "近5日投信": -107,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -6.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1797.4,
+          "target_mid": 2167.5,
+          "target_long": 1947.9,
+          "atr14": 132.96,
+          "stop_loss": 1179.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 397822950
+        },
+        {
+          "id": "3583",
+          "name": "辛耘",
+          "price": 401.0,
+          "rsi": 32.9,
+          "rsi10": 39.4,
+          "ret_20d": -20.6,
+          "signal": "HOLD",
+          "ma5": 436.9,
+          "ma10": 434.25,
+          "ma20": 428.07,
+          "ma60": 570.93,
+          "cv_sharpe": -0.55,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -97,
+            "投信": 0,
+            "自營": -4,
+            "合計": -101,
+            "近5日": -285,
+            "近5日外資": -278,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -7.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 508.4,
+          "target_mid": 601.5,
+          "target_long": 538.4,
+          "atr14": 34.56,
+          "stop_loss": 331.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 319517201
+        },
+        {
+          "id": "3711",
+          "name": "日月光投控",
+          "price": 527.0,
+          "rsi": 37.2,
+          "rsi10": 43.7,
+          "ret_20d": -14.6,
+          "signal": "HOLD",
+          "ma5": 554.8,
+          "ma10": 549.7,
+          "ma20": 538.0,
+          "ma60": 622.82,
+          "cv_sharpe": 1.9,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -709,
+            "投信": -500,
+            "自營": 3,
+            "合計": -1206,
+            "近5日": -918,
+            "近5日外資": -5172,
+            "近5日投信": 4452,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 614.6,
+          "target_mid": 779.1,
+          "target_long": 708.6,
+          "atr14": 38.5,
+          "stop_loss": 450.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 5769894282
+        },
+        {
+          "id": "2449",
+          "name": "京元電子",
+          "price": 176.5,
+          "rsi": 34.5,
+          "rsi10": 39.6,
+          "ret_20d": -23.6,
+          "signal": "HOLD",
+          "ma5": 188.8,
+          "ma10": 190.5,
+          "ma20": 186.53,
+          "ma60": 244.34,
+          "cv_sharpe": -1.83,
+          "cv_win_rate": 0.39,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 643,
+            "投信": -549,
+            "自營": 105,
+            "合計": 199,
+            "近5日": -5014,
+            "近5日外資": -5490,
+            "近5日投信": 413,
+            "連買日": 2,
+            "投信連買日": 0,
+            "集中度": -4.0,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 219.5,
+          "target_mid": 252.4,
+          "target_long": 232.0,
+          "atr14": 15.55,
+          "stop_loss": 145.4,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "摩根大通",
+                "lots": 4319,
+                "pct": 26.7
+              },
+              {
+                "name": "富邦證券",
+                "lots": 2509,
+                "pct": 15.5
+              },
+              {
+                "name": "美商高盛",
+                "lots": 1945,
+                "pct": 12.0
+              },
+              {
+                "name": "中國信託",
+                "lots": 1108,
+                "pct": 6.8
+              },
+              {
+                "name": "元大證券",
+                "lots": 1076,
+                "pct": 6.6
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美林",
+                "lots": -10074,
+                "pct": 56.6
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": -2102,
+                "pct": 11.8
+              },
+              {
+                "name": "法銀巴黎",
+                "lots": -1327,
+                "pct": 7.5
+              },
+              {
+                "name": "玉山證券",
+                "lots": -945,
+                "pct": 5.3
+              },
+              {
+                "name": "國泰證券",
+                "lots": -541,
+                "pct": 3.0
+              }
+            ],
+            "net_concentration": -1592,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 44.0,
+            "label": "主力出貨偏多",
+            "net_lots": -1592,
+            "top5_buy_lots": 10957,
+            "top1_broker": "摩根大通",
+            "top1_lots": 4319,
+            "concentration": 0.677
+          },
+          "trade_value": 2851079336
+        },
+        {
+          "id": "6239",
+          "name": "力成",
+          "price": 202.0,
+          "rsi": 40.1,
+          "rsi10": 43.0,
+          "ret_20d": -16.5,
+          "signal": "HOLD",
+          "ma5": 209.9,
+          "ma10": 211.25,
+          "ma20": 212.1,
+          "ma60": 251.83,
+          "cv_sharpe": 5.92,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 447,
+            "投信": 4,
+            "自營": -147,
+            "合計": 304,
+            "近5日": 4054,
+            "近5日外資": 5070,
+            "近5日投信": -1178,
+            "連買日": 3,
+            "投信連買日": 1,
+            "集中度": 14.1,
+            "土洋同買": false
+          },
+          "chip_tier": "strong",
+          "target_short": 245.1,
+          "target_mid": 303.0,
+          "target_long": 264.9,
+          "atr14": 15.79,
+          "stop_loss": 170.4,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 2360,
+                "pct": 43.3
+              },
+              {
+                "name": "美林",
+                "lots": 1109,
+                "pct": 20.4
+              },
+              {
+                "name": "摩根大通",
+                "lots": 692,
+                "pct": 12.7
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 574,
+                "pct": 10.5
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 148,
+                "pct": 2.7
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基",
+                "lots": -1208,
+                "pct": 24.7
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -993,
+                "pct": 20.3
+              },
+              {
+                "name": "康和",
+                "lots": -801,
+                "pct": 16.4
+              },
+              {
+                "name": "凱基-站前",
+                "lots": -345,
+                "pct": 7.1
+              },
+              {
+                "name": "台新",
+                "lots": -309,
+                "pct": 6.3
+              }
+            ],
+            "net_concentration": 553,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 64.4,
+            "label": "主力買盤偏多",
+            "net_lots": 553,
+            "top5_buy_lots": 4883,
+            "top1_broker": "美商高盛",
+            "top1_lots": 2360,
+            "concentration": 0.897
+          },
+          "trade_value": 826417956
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 1,
+      "qualified_count": 7
+    },
+    "ABF載板": {
+      "avg_ret_20d": -32.39,
+      "avg_rsi": 32.3,
+      "avg_sharpe": 2.79,
+      "stocks": [
+        {
+          "id": "3037",
+          "name": "欣興",
+          "price": 670.0,
+          "rsi": 37.8,
+          "rsi10": 42.6,
+          "ret_20d": -22.5,
+          "signal": "HOLD",
+          "ma5": 734.2,
+          "ma10": 721.0,
+          "ma20": 684.1,
+          "ma60": 935.13,
+          "cv_sharpe": 9.45,
+          "cv_win_rate": 0.75,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 208,
+            "投信": -2432,
+            "自營": 5,
+            "合計": -2219,
+            "近5日": -5948,
+            "近5日外資": 1005,
+            "近5日投信": -6941,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -3.7,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 853.2,
+          "target_mid": 1005.0,
+          "target_long": 921.0,
+          "atr14": 71.28,
+          "stop_loss": 527.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 23327905900
+        },
+        {
+          "id": "8046",
+          "name": "南電",
+          "price": 649.0,
+          "rsi": 30.8,
+          "rsi10": 35.2,
+          "ret_20d": -39.9,
+          "signal": "HOLD",
+          "ma5": 704.8,
+          "ma10": 724.0,
+          "ma20": 751.75,
+          "ma60": 1070.17,
+          "cv_sharpe": -4.92,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 633,
+            "投信": -934,
+            "自營": 18,
+            "合計": -283,
+            "近5日": -929,
+            "近5日外資": 5969,
+            "近5日投信": -7047,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -1.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 946.3,
+          "target_mid": 973.5,
+          "target_long": 916.1,
+          "atr14": 80.67,
+          "stop_loss": 487.7,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 9129176672
+        },
+        {
+          "id": "3189",
+          "name": "景碩",
+          "price": 483.0,
+          "rsi": 28.4,
+          "rsi10": 34.3,
+          "ret_20d": -34.8,
+          "signal": "HOLD",
+          "ma5": 540.0,
+          "ma10": 552.4,
+          "ma20": 552.52,
+          "ma60": 795.59,
+          "cv_sharpe": 3.85,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 598,
+            "投信": -81,
+            "自營": 19,
+            "合計": 536,
+            "近5日": 6929,
+            "近5日外資": 8088,
+            "近5日投信": -936,
+            "連買日": 1,
+            "投信連買日": 0,
+            "集中度": 6.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 672.9,
+          "target_mid": 724.5,
+          "target_long": 675.5,
+          "atr14": 58.83,
+          "stop_loss": 365.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 4956,
+                "pct": 50.9
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 1408,
+                "pct": 14.5
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 874,
+                "pct": 9.0
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 782,
+                "pct": 8.0
+              },
+              {
+                "name": "摩根大通",
+                "lots": 710,
+                "pct": 7.3
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "元大證券",
+                "lots": -2209,
+                "pct": 18.2
+              },
+              {
+                "name": "凱基",
+                "lots": -1999,
+                "pct": 16.5
+              },
+              {
+                "name": "國泰證券",
+                "lots": -1913,
+                "pct": 15.8
+              },
+              {
+                "name": "富邦證券",
+                "lots": -1546,
+                "pct": 12.8
+              },
+              {
+                "name": "華南永昌",
+                "lots": -1389,
+                "pct": 11.5
+              }
+            ],
+            "net_concentration": -2375,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 54.6,
+            "label": "籌碼中性",
+            "net_lots": -2375,
+            "top5_buy_lots": 8730,
+            "top1_broker": "美商高盛",
+            "top1_lots": 4956,
+            "concentration": 0.896
+          },
+          "trade_value": 9052089438
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 2
+    },
+    "銅箔/CCL": {
+      "avg_ret_20d": -24.02,
+      "avg_rsi": 38.0,
+      "avg_sharpe": 3.55,
+      "stocks": [
+        {
+          "id": "8358",
+          "name": "金居",
+          "price": 280.0,
+          "rsi": 38.7,
+          "rsi10": 42.0,
+          "ret_20d": -27.9,
+          "signal": "BUY",
+          "ma5": 304.5,
+          "ma10": 296.75,
+          "ma20": 297.57,
+          "ma60": 409.86,
+          "cv_sharpe": 5.26,
+          "cv_win_rate": 0.42,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -323,
+            "投信": -3,
+            "自營": -176,
+            "合計": -502,
+            "近5日": -6402,
+            "近5日外資": -7612,
+            "近5日投信": 2044,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -8.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 376.0,
+          "target_mid": 420.0,
+          "target_long": 388.8,
+          "atr14": 30.52,
+          "stop_loss": 219.0,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "康和",
+                "lots": 264,
+                "pct": 13.0
+              },
+              {
+                "name": "國票-博愛",
+                "lots": 225,
+                "pct": 11.1
+              },
+              {
+                "name": "國泰-敦南",
+                "lots": 224,
+                "pct": 11.0
+              },
+              {
+                "name": "兆豐證券",
+                "lots": 201,
+                "pct": 9.9
+              },
+              {
+                "name": "富邦證券",
+                "lots": 185,
+                "pct": 9.1
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -2731,
+                "pct": 33.2
+              },
+              {
+                "name": "美商高盛",
+                "lots": -1936,
+                "pct": 23.6
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -924,
+                "pct": 11.2
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -427,
+                "pct": 5.2
+              },
+              {
+                "name": "群益金鼎",
+                "lots": -409,
+                "pct": 5.0
+              }
+            ],
+            "net_concentration": -6188,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 22.2,
+            "label": "主力大幅出脫",
+            "net_lots": -6188,
+            "top5_buy_lots": 1099,
+            "top1_broker": "康和",
+            "top1_lots": 264,
+            "concentration": 0.541
+          },
+          "trade_value": 2811700640
+        },
+        {
+          "id": "2383",
+          "name": "台光電",
+          "price": 3915.0,
+          "rsi": 43.1,
+          "rsi10": 47.8,
+          "ret_20d": -13.0,
+          "signal": "HOLD",
+          "ma5": 4197.0,
+          "ma10": 4054.5,
+          "ma20": 3771.75,
+          "ma60": 4606.5,
+          "cv_sharpe": 1.7,
+          "cv_win_rate": 0.28,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 10,
+            "投信": 55,
+            "自營": 0,
+            "合計": 65,
+            "近5日": -384,
+            "近5日外資": -1951,
+            "近5日投信": 1612,
+            "連買日": 1,
+            "投信連買日": 5,
+            "集中度": -1.5,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 4719.5,
+          "target_mid": 5872.5,
+          "target_long": 5328.7,
+          "atr14": 361.84,
+          "stop_loss": 3191.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "元大證券",
+                "lots": 365,
+                "pct": 15.5
+              },
+              {
+                "name": "港商野村",
+                "lots": 330,
+                "pct": 14.0
+              },
+              {
+                "name": "國泰證券",
+                "lots": 265,
+                "pct": 11.2
+              },
+              {
+                "name": "花旗環球",
+                "lots": 225,
+                "pct": 9.5
+              },
+              {
+                "name": "永豐金-匯立",
+                "lots": 208,
+                "pct": 8.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美商高盛",
+                "lots": -918,
+                "pct": 33.6
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -556,
+                "pct": 20.3
+              },
+              {
+                "name": "美林",
+                "lots": -244,
+                "pct": 8.9
+              },
+              {
+                "name": "摩根大通",
+                "lots": -217,
+                "pct": 7.9
+              },
+              {
+                "name": "港商麥格理",
+                "lots": -203,
+                "pct": 7.4
+              }
+            ],
+            "net_concentration": -377,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 43.0,
+            "label": "主力出貨偏多",
+            "net_lots": -377,
+            "top5_buy_lots": 1393,
+            "top1_broker": "元大證券",
+            "top1_lots": 365,
+            "concentration": 0.591
+          },
+          "trade_value": 11901345525
+        },
+        {
+          "id": "6213",
+          "name": "聯茂",
+          "price": 524.0,
+          "rsi": 55.8,
+          "rsi10": 53.0,
+          "ret_20d": -9.7,
+          "signal": "HOLD",
+          "ma5": 543.8,
+          "ma10": 500.6,
+          "ma20": 468.65,
+          "ma60": 592.93,
+          "cv_sharpe": 8.02,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 557,
+            "投信": -4,
+            "自營": 29,
+            "合計": 582,
+            "近5日": 9204,
+            "近5日外資": 5855,
+            "近5日投信": 3123,
+            "連買日": 1,
+            "投信連買日": 0,
+            "集中度": 7.4,
+            "土洋同買": true
+          },
+          "chip_tier": "strong",
+          "target_short": 598.9,
+          "target_mid": 786.0,
+          "target_long": 706.7,
+          "atr14": 50.11,
+          "stop_loss": 423.8,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 2948,
+                "pct": 24.8
+              },
+              {
+                "name": "凱基",
+                "lots": 1975,
+                "pct": 16.6
+              },
+              {
+                "name": "統一",
+                "lots": 1600,
+                "pct": 13.5
+              },
+              {
+                "name": "摩根大通",
+                "lots": 1449,
+                "pct": 12.2
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 991,
+                "pct": 8.3
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "富邦證券",
+                "lots": -2700,
+                "pct": 35.1
+              },
+              {
+                "name": "元大證券",
+                "lots": -811,
+                "pct": 10.5
+              },
+              {
+                "name": "美林",
+                "lots": -803,
+                "pct": 10.4
+              },
+              {
+                "name": "富邦-新店",
+                "lots": -582,
+                "pct": 7.6
+              },
+              {
+                "name": "元大-崇德",
+                "lots": -410,
+                "pct": 5.3
+              }
+            ],
+            "net_concentration": 4179,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 69.3,
+            "label": "主力買盤偏多",
+            "net_lots": 4179,
+            "top5_buy_lots": 8963,
+            "top1_broker": "台灣摩根士丹利",
+            "top1_lots": 2948,
+            "concentration": 0.755
+          },
+          "trade_value": 1701873924
+        },
+        {
+          "id": "2368",
+          "name": "金像電",
+          "price": 744.0,
+          "rsi": 26.3,
+          "rsi10": 36.8,
+          "ret_20d": -29.1,
+          "signal": "HOLD",
+          "ma5": 827.8,
+          "ma10": 899.3,
+          "ma20": 884.25,
+          "ma60": 1022.27,
+          "cv_sharpe": 4.94,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 852,
+            "投信": -1429,
+            "自營": -5,
+            "合計": -582,
+            "近5日": -4171,
+            "近5日外資": 7214,
+            "近5日投信": -11907,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -6.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1075.9,
+          "target_mid": 1116.0,
+          "target_long": 1025.6,
+          "atr14": 85.31,
+          "stop_loss": 573.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 10242435960
+        },
+        {
+          "id": "6274",
+          "name": "台燿",
+          "price": 651.0,
+          "rsi": 25.7,
+          "rsi10": 32.6,
+          "ret_20d": -38.6,
+          "signal": "HOLD",
+          "ma5": 756.0,
+          "ma10": 773.9,
+          "ma20": 779.8,
+          "ma60": 1205.52,
+          "cv_sharpe": -1.29,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 3180,
+            "投信": -435,
+            "自營": -212,
+            "合計": 2533,
+            "近5日": 687,
+            "近5日外資": 4171,
+            "近5日投信": -3258,
+            "連買日": 1,
+            "投信連買日": 0,
+            "集中度": 0.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 962.9,
+          "target_mid": 976.5,
+          "target_long": 903.0,
+          "atr14": 85.09,
+          "stop_loss": 480.8,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 2490,
+                "pct": 42.5
+              },
+              {
+                "name": "摩根大通",
+                "lots": 1034,
+                "pct": 17.7
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 644,
+                "pct": 11.0
+              },
+              {
+                "name": "中國信託",
+                "lots": 339,
+                "pct": 5.8
+              },
+              {
+                "name": "法銀巴黎",
+                "lots": 334,
+                "pct": 5.7
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "國泰證券",
+                "lots": -1343,
+                "pct": 25.3
+              },
+              {
+                "name": "凱基",
+                "lots": -1074,
+                "pct": 20.3
+              },
+              {
+                "name": "群益金鼎",
+                "lots": -940,
+                "pct": 17.7
+              },
+              {
+                "name": "香港上海匯豐",
+                "lots": -422,
+                "pct": 8.0
+              },
+              {
+                "name": "台新-城東",
+                "lots": -287,
+                "pct": 5.4
+              }
+            ],
+            "net_concentration": 555,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 61.8,
+            "label": "主力買盤偏多",
+            "net_lots": 555,
+            "top5_buy_lots": 4841,
+            "top1_broker": "美商高盛",
+            "top1_lots": 2490,
+            "concentration": 0.827
+          },
+          "trade_value": 9398289747
+        },
+        {
+          "id": "6672",
+          "name": "騰輝電子-KY",
+          "price": 387.5,
+          "rsi": 34.4,
+          "rsi10": 41.2,
+          "ret_20d": -26.2,
+          "signal": "HOLD",
+          "ma5": 423.9,
+          "ma10": 418.4,
+          "ma20": 414.8,
+          "ma60": 443.11,
+          "cv_sharpe": 0.95,
+          "cv_win_rate": 0.44,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -114,
+            "投信": 0,
+            "自營": -40,
+            "合計": -154,
+            "近5日": -366,
+            "近5日外資": -285,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -0.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 503.7,
+          "target_mid": 450.6,
+          "target_long": 482.5,
+          "atr14": 42.56,
+          "stop_loss": 302.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 2393640588
+        },
+        {
+          "id": "1303",
+          "name": "南亞",
+          "price": 239.0,
+          "rsi": 41.8,
+          "rsi10": 44.7,
+          "ret_20d": -23.6,
+          "signal": "HOLD",
+          "ma5": 249.4,
+          "ma10": 251.2,
+          "ma20": 251.72,
+          "ma60": 267.71,
+          "cv_sharpe": 5.25,
+          "cv_win_rate": 0.44,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 4808,
+            "投信": 1105,
+            "自營": -302,
+            "合計": 5611,
+            "近5日": 243,
+            "近5日外資": 5640,
+            "近5日投信": -6330,
+            "連買日": 1,
+            "投信連買日": 1,
+            "集中度": 0.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 299.3,
+          "target_mid": 358.5,
+          "target_long": 320.2,
+          "atr14": 22.91,
+          "stop_loss": 193.2,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 2081,
+                "pct": 18.4
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 1726,
+                "pct": 15.3
+              },
+              {
+                "name": "凱基",
+                "lots": 1403,
+                "pct": 12.4
+              },
+              {
+                "name": "花旗環球",
+                "lots": 1204,
+                "pct": 10.7
+              },
+              {
+                "name": "中國信託",
+                "lots": 1031,
+                "pct": 9.1
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "元大證券",
+                "lots": -3543,
+                "pct": 24.9
+              },
+              {
+                "name": "統一",
+                "lots": -1807,
+                "pct": 12.7
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -1438,
+                "pct": 10.1
+              },
+              {
+                "name": "港商野村",
+                "lots": -1390,
+                "pct": 9.8
+              },
+              {
+                "name": "香港上海匯豐",
+                "lots": -893,
+                "pct": 6.3
+              }
+            ],
+            "net_concentration": -2957,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 35.9,
+            "label": "主力出貨偏多",
+            "net_lots": -2957,
+            "top5_buy_lots": 7445,
+            "top1_broker": "新加坡商瑞銀",
+            "top1_lots": 2081,
+            "concentration": 0.66
+          },
+          "trade_value": 18248242003
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 1,
+      "qualified_count": 5
+    },
+    "PCB": {
+      "avg_ret_20d": -4.82,
+      "avg_rsi": 46.0,
+      "avg_sharpe": -2.33,
+      "stocks": [
+        {
+          "id": "4958",
+          "name": "臻鼎-KY",
+          "price": 354.5,
+          "rsi": 34.4,
+          "rsi10": 41.3,
+          "ret_20d": -23.1,
+          "signal": "HOLD",
+          "ma5": 383.6,
+          "ma10": 381.65,
+          "ma20": 375.68,
+          "ma60": 462.4,
+          "cv_sharpe": -12.14,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -332,
+            "投信": -55,
+            "自營": 220,
+            "合計": -167,
+            "近5日": -4019,
+            "近5日外資": -873,
+            "近5日投信": -3267,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -5.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 447.6,
+          "target_mid": 531.8,
+          "target_long": 486.6,
+          "atr14": 33.03,
+          "stop_loss": 288.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 4384830706
+        },
+        {
+          "id": "6269",
+          "name": "台郡",
+          "price": 57.0,
+          "rsi": 30.1,
+          "rsi10": 38.1,
+          "ret_20d": -28.3,
+          "signal": "HOLD",
+          "ma5": 60.86,
+          "ma10": 62.86,
+          "ma20": 65.01,
+          "ma60": 68.25,
+          "cv_sharpe": -4.59,
+          "cv_win_rate": 0.17,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -730,
+            "投信": 0,
+            "自營": -147,
+            "合計": -877,
+            "近5日": -1826,
+            "近5日外資": -1334,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -6.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 77.8,
+          "target_mid": 62.1,
+          "target_long": 65.7,
+          "atr14": 5.42,
+          "stop_loss": 46.2,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 224800989
+        },
+        {
+          "id": "2313",
+          "name": "華通",
+          "price": 214.5,
+          "rsi": 53.3,
+          "rsi10": 55.8,
+          "ret_20d": 11.4,
+          "signal": "HOLD",
+          "ma5": 221.6,
+          "ma10": 211.15,
+          "ma20": 193.82,
+          "ma60": 211.74,
+          "cv_sharpe": -2.02,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -1230,
+            "投信": -5,
+            "自營": -213,
+            "合計": -1448,
+            "近5日": 2924,
+            "近5日外資": -6661,
+            "近5日投信": 10500,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 2.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 246.6,
+          "target_mid": 224.4,
+          "target_long": 250.6,
+          "atr14": 16.69,
+          "stop_loss": 181.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "中國信託",
+                "lots": 5525,
+                "pct": 30.1
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 4065,
+                "pct": 22.1
+              },
+              {
+                "name": "永豐金證券",
+                "lots": 2134,
+                "pct": 11.6
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 1406,
+                "pct": 7.7
+              },
+              {
+                "name": "國泰證券",
+                "lots": 1367,
+                "pct": 7.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美商高盛",
+                "lots": -5669,
+                "pct": 28.0
+              },
+              {
+                "name": "凱基-信義",
+                "lots": -3278,
+                "pct": 16.2
+              },
+              {
+                "name": "港商野村",
+                "lots": -2768,
+                "pct": 13.7
+              },
+              {
+                "name": "富邦證券",
+                "lots": -1600,
+                "pct": 7.9
+              },
+              {
+                "name": "港商麥格理",
+                "lots": -1465,
+                "pct": 7.2
+              }
+            ],
+            "net_concentration": -1854,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 47.7,
+            "label": "籌碼中性",
+            "net_lots": -1854,
+            "top5_buy_lots": 14497,
+            "top1_broker": "中國信託",
+            "top1_lots": 5525,
+            "concentration": 0.789
+          },
+          "trade_value": 1680240705
+        },
+        {
+          "id": "2367",
+          "name": "燿華",
+          "price": 39.15,
+          "rsi": 45.6,
+          "rsi10": 50.7,
+          "ret_20d": -1.0,
+          "signal": "HOLD",
+          "ma5": 41.5,
+          "ma10": 39.96,
+          "ma20": 37.28,
+          "ma60": 40.77,
+          "cv_sharpe": 0.16,
+          "cv_win_rate": 0.44,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -2508,
+            "投信": 1,
+            "自營": -368,
+            "合計": -2875,
+            "近5日": -5711,
+            "近5日外資": -5713,
+            "近5日投信": 2,
+            "連買日": 0,
+            "投信連買日": 2,
+            "集中度": -2.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 46.6,
+          "target_mid": 45.6,
+          "target_long": 43.8,
+          "atr14": 3.1,
+          "stop_loss": 33.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 807164163
+        },
+        {
+          "id": "5469",
+          "name": "瀚宇博",
+          "price": 69.7,
+          "rsi": 48.2,
+          "rsi10": 48.1,
+          "ret_20d": -8.9,
+          "signal": "HOLD",
+          "ma5": 69.94,
+          "ma10": 70.65,
+          "ma20": 70.62,
+          "ma60": 73.84,
+          "cv_sharpe": -7.14,
+          "cv_win_rate": 0.22,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -273,
+            "投信": 1,
+            "自營": -8,
+            "合計": -280,
+            "近5日": -125,
+            "近5日外資": -122,
+            "近5日投信": 1,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": -1.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 77.3,
+          "target_mid": 73.3,
+          "target_long": 76.4,
+          "atr14": 4.23,
+          "stop_loss": 61.2,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 88660909
+        },
+        {
+          "id": "3044",
+          "name": "健鼎",
+          "price": 534.0,
+          "rsi": 63.5,
+          "rsi10": 57.3,
+          "ret_20d": 2.7,
+          "signal": "BUY",
+          "ma5": 509.5,
+          "ma10": 508.6,
+          "ma20": 488.48,
+          "ma60": 516.26,
+          "cv_sharpe": 2.63,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -737,
+            "投信": 1137,
+            "自營": 22,
+            "合計": 422,
+            "近5日": 629,
+            "近5日外資": -77,
+            "近5日投信": 661,
+            "連買日": 1,
+            "投信連買日": 1,
+            "集中度": 3.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 566.5,
+          "target_mid": 610.4,
+          "target_long": 609.5,
+          "atr14": 37.72,
+          "stop_loss": 458.6,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "凱基-城中",
+                "lots": 2486,
+                "pct": 45.8
+              },
+              {
+                "name": "台新",
+                "lots": 807,
+                "pct": 14.9
+              },
+              {
+                "name": "富邦證券",
+                "lots": 658,
+                "pct": 12.1
+              },
+              {
+                "name": "美商高盛",
+                "lots": 443,
+                "pct": 8.2
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 325,
+                "pct": 6.0
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "永豐金-匯立",
+                "lots": -813,
+                "pct": 19.7
+              },
+              {
+                "name": "永豐金-桃園",
+                "lots": -468,
+                "pct": 11.3
+              },
+              {
+                "name": "美林",
+                "lots": -415,
+                "pct": 10.0
+              },
+              {
+                "name": "國泰證券",
+                "lots": -357,
+                "pct": 8.6
+              },
+              {
+                "name": "花旗環球",
+                "lots": -322,
+                "pct": 7.8
+              }
+            ],
+            "net_concentration": 1301,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 67.1,
+            "label": "主力買盤偏多",
+            "net_lots": 1301,
+            "top5_buy_lots": 4719,
+            "top1_broker": "凱基-城中",
+            "top1_lots": 2486,
+            "concentration": 0.869
+          },
+          "trade_value": 4867544034
+        },
+        {
+          "id": "3715",
+          "name": "定穎投控",
+          "price": 148.0,
+          "rsi": 46.9,
+          "rsi10": 52.5,
+          "ret_20d": 13.4,
+          "signal": "HOLD",
+          "ma5": 154.0,
+          "ma10": 153.25,
+          "ma20": 142.75,
+          "ma60": 131.39,
+          "cv_sharpe": 6.8,
+          "cv_win_rate": 0.92,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -854,
+            "投信": 1,
+            "自營": -124,
+            "合計": -977,
+            "近5日": 1370,
+            "近5日外資": 1431,
+            "近5日投信": 1,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": 1.0,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 171.9,
+          "target_mid": 160.2,
+          "target_long": 164.6,
+          "atr14": 13.36,
+          "stop_loss": 121.3,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 3927230172
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 1,
+      "qualified_count": 2
+    },
+    "AI ASIC/IP": {
+      "avg_ret_20d": 0.13,
+      "avg_rsi": 53.2,
+      "avg_sharpe": 0.94,
+      "stocks": [
+        {
+          "id": "2330",
+          "name": "台積電",
+          "price": 2120.0,
+          "rsi": 29.2,
+          "rsi10": 39.4,
+          "ret_20d": -11.5,
+          "signal": "HOLD",
+          "ma5": 2193.0,
+          "ma10": 2216.0,
+          "ma20": 2196.0,
+          "ma60": 2346.33,
+          "cv_sharpe": -0.44,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -3792,
+            "投信": 151,
+            "自營": 110,
+            "合計": -3531,
+            "近5日": -29094,
+            "近5日外資": -26592,
+            "近5日投信": -3857,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": -18.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 2393.8,
+          "target_mid": 2825.4,
+          "target_long": 2639.9,
+          "atr14": 80.99,
+          "stop_loss": 1958.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 64099645840
+        },
+        {
+          "id": "3443",
+          "name": "創意",
+          "price": 6695.0,
+          "rsi": 65.3,
+          "rsi10": 55.0,
+          "ret_20d": -15.1,
+          "signal": "BUY",
+          "ma5": 6579.0,
+          "ma10": 6150.0,
+          "ma20": 6329.0,
+          "ma60": 7113.83,
+          "cv_sharpe": 11.31,
+          "cv_win_rate": 0.83,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -160,
+            "投信": 303,
+            "自營": -1,
+            "合計": 142,
+            "近5日": 788,
+            "近5日外資": -154,
+            "近5日投信": 914,
+            "連買日": 1,
+            "投信連買日": 2,
+            "集中度": 5.5,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 8275.3,
+          "target_mid": 6461.9,
+          "target_long": 7721.2,
+          "atr14": 593.74,
+          "stop_loss": 5507.5,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美林",
+                "lots": 980,
+                "pct": 45.9
+              },
+              {
+                "name": "元大證券",
+                "lots": 207,
+                "pct": 9.7
+              },
+              {
+                "name": "國票-安和",
+                "lots": 184,
+                "pct": 8.6
+              },
+              {
+                "name": "統一",
+                "lots": 157,
+                "pct": 7.3
+              },
+              {
+                "name": "國票-敦北法人",
+                "lots": 137,
+                "pct": 6.4
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -790,
+                "pct": 42.7
+              },
+              {
+                "name": "香港上海匯豐",
+                "lots": -156,
+                "pct": 8.4
+              },
+              {
+                "name": "台新-五權西",
+                "lots": -151,
+                "pct": 8.2
+              },
+              {
+                "name": "美商高盛",
+                "lots": -149,
+                "pct": 8.1
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -103,
+                "pct": 5.6
+              }
+            ],
+            "net_concentration": 288,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 59.9,
+            "label": "主力買盤偏多",
+            "net_lots": 288,
+            "top5_buy_lots": 1665,
+            "top1_broker": "美林",
+            "top1_lots": 980,
+            "concentration": 0.779
+          },
+          "trade_value": 18988372390
+        },
+        {
+          "id": "3661",
+          "name": "世芯-KY",
+          "price": 4050.0,
+          "rsi": 51.7,
+          "rsi10": 54.5,
+          "ret_20d": 11.0,
+          "signal": "HOLD",
+          "ma5": 4141.0,
+          "ma10": 4014.5,
+          "ma20": 3848.25,
+          "ma60": 3713.25,
+          "cv_sharpe": 3.58,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -318,
+            "投信": 48,
+            "自營": -20,
+            "合計": -290,
+            "近5日": 304,
+            "近5日外資": -499,
+            "近5日投信": 780,
+            "連買日": 0,
+            "投信連買日": 5,
+            "集中度": 1.5,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 4398.3,
+          "target_mid": 4587.5,
+          "target_long": 4820.7,
+          "atr14": 328.34,
+          "stop_loss": 3393.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "港商麥格理",
+                "lots": 420,
+                "pct": 25.7
+              },
+              {
+                "name": "元大證券",
+                "lots": 323,
+                "pct": 19.8
+              },
+              {
+                "name": "統一",
+                "lots": 150,
+                "pct": 9.2
+              },
+              {
+                "name": "美林",
+                "lots": 129,
+                "pct": 7.9
+              },
+              {
+                "name": "永豐金證券",
+                "lots": 100,
+                "pct": 6.1
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -369,
+                "pct": 28.0
+              },
+              {
+                "name": "摩根大通",
+                "lots": -333,
+                "pct": 25.2
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": -144,
+                "pct": 10.9
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -99,
+                "pct": 7.5
+              },
+              {
+                "name": "國泰-敦南",
+                "lots": -72,
+                "pct": 5.5
+              }
+            ],
+            "net_concentration": 313,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 51.7,
+            "label": "籌碼中性",
+            "net_lots": 313,
+            "top5_buy_lots": 1122,
+            "top1_broker": "港商麥格理",
+            "top1_lots": 420,
+            "concentration": 0.688
+          },
+          "trade_value": 12218744700
+        },
+        {
+          "id": "3529",
+          "name": "力旺",
+          "price": 3115.0,
+          "rsi": 88.8,
+          "rsi10": 75.8,
+          "ret_20d": 37.5,
+          "signal": "HOLD",
+          "ma5": 2774.0,
+          "ma10": 2418.0,
+          "ma20": 2241.25,
+          "ma60": 2552.17,
+          "cv_sharpe": -4.67,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 354,
+            "投信": -29,
+            "自營": 44,
+            "合計": 369,
+            "近5日": 2080,
+            "近5日外資": 849,
+            "近5日投信": 1093,
+            "連買日": 2,
+            "投信連買日": 0,
+            "集中度": 20.2,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 2986.7,
+          "target_mid": 2889.2,
+          "target_long": 3372.8,
+          "atr14": 213.7,
+          "stop_loss": 2687.6,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美林",
+                "lots": 565,
+                "pct": 26.5
+              },
+              {
+                "name": "元大證券",
+                "lots": 334,
+                "pct": 15.7
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 140,
+                "pct": 6.6
+              },
+              {
+                "name": "大和國泰",
+                "lots": 130,
+                "pct": 6.1
+              },
+              {
+                "name": "康和",
+                "lots": 121,
+                "pct": 5.7
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "富邦證券",
+                "lots": -600,
+                "pct": 42.6
+              },
+              {
+                "name": "美商高盛",
+                "lots": -150,
+                "pct": 10.6
+              },
+              {
+                "name": "中國信託",
+                "lots": -127,
+                "pct": 9.0
+              },
+              {
+                "name": "合庫證券",
+                "lots": -117,
+                "pct": 8.3
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -116,
+                "pct": 8.2
+              }
+            ],
+            "net_concentration": 724,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 50.7,
+            "label": "籌碼中性",
+            "net_lots": 724,
+            "top5_buy_lots": 1290,
+            "top1_broker": "美林",
+            "top1_lots": 565,
+            "concentration": 0.605
+          },
+          "trade_value": 4403915355
+        },
+        {
+          "id": "6643",
+          "name": "M31",
+          "price": 313.0,
+          "rsi": 31.0,
+          "rsi10": 38.6,
+          "ret_20d": -21.3,
+          "signal": "HOLD",
+          "ma5": 344.6,
+          "ma10": 338.3,
+          "ma20": 348.12,
+          "ma60": 414.77,
+          "cv_sharpe": -5.11,
+          "cv_win_rate": 0.25,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -153,
+            "投信": 0,
+            "自營": -7,
+            "合計": -160,
+            "近5日": -178,
+            "近5日外資": -158,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -7.9,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 403.9,
+          "target_mid": 469.5,
+          "target_long": 431.3,
+          "atr14": 27.73,
+          "stop_loss": 257.5,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 188302365
+        }
+      ],
+      "hot_count": 1,
+      "buy_count": 1,
+      "qualified_count": 2
+    },
+    "AI 散熱": {
+      "avg_ret_20d": -21.5,
+      "avg_rsi": 42.9,
+      "avg_sharpe": 1.23,
+      "stocks": [
+        {
+          "id": "3017",
+          "name": "奇鋐",
+          "price": 2545.0,
+          "rsi": 35.9,
+          "rsi10": 43.2,
+          "ret_20d": -16.3,
+          "signal": "HOLD",
+          "ma5": 2726.0,
+          "ma10": 2798.0,
+          "ma20": 2694.0,
+          "ma60": 3046.75,
+          "cv_sharpe": 8.31,
+          "cv_win_rate": 0.83,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -71,
+            "投信": -16,
+            "自營": -7,
+            "合計": -94,
+            "近5日": 726,
+            "近5日外資": 329,
+            "近5日投信": 199,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 4.8,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 3153.3,
+          "target_mid": 3738.8,
+          "target_long": 3430.5,
+          "atr14": 235.62,
+          "stop_loss": 2073.8,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 6300287475
+        },
+        {
+          "id": "3324",
+          "name": "雙鴻",
+          "price": 885.0,
+          "rsi": 48.4,
+          "rsi10": 44.2,
+          "ret_20d": -31.9,
+          "signal": "HOLD",
+          "ma5": 902.2,
+          "ma10": 885.4,
+          "ma20": 910.25,
+          "ma60": 1247.92,
+          "cv_sharpe": -5.58,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 366,
+            "投信": 0,
+            "自營": 9,
+            "合計": 375,
+            "近5日": 80,
+            "近5日外資": 583,
+            "近5日投信": -627,
+            "連買日": 1,
+            "投信連買日": 0,
+            "集中度": 0.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1122.8,
+          "target_mid": 1327.5,
+          "target_long": 1180.0,
+          "atr14": 88.37,
+          "stop_loss": 708.3,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 617,
+                "pct": 39.9
+              },
+              {
+                "name": "摩根大通",
+                "lots": 178,
+                "pct": 11.5
+              },
+              {
+                "name": "國泰證券",
+                "lots": 112,
+                "pct": 7.2
+              },
+              {
+                "name": "元大-松江",
+                "lots": 98,
+                "pct": 6.3
+              },
+              {
+                "name": "元大證券",
+                "lots": 92,
+                "pct": 6.0
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "凱基-站前",
+                "lots": -519,
+                "pct": 38.3
+              },
+              {
+                "name": "港商麥格理",
+                "lots": -91,
+                "pct": 6.7
+              },
+              {
+                "name": "美林",
+                "lots": -88,
+                "pct": 6.5
+              },
+              {
+                "name": "凱基",
+                "lots": -87,
+                "pct": 6.4
+              },
+              {
+                "name": "群益金鼎-北高雄",
+                "lots": -72,
+                "pct": 5.3
+              }
+            ],
+            "net_concentration": 190,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 55.6,
+            "label": "主力買盤偏多",
+            "net_lots": 190,
+            "top5_buy_lots": 1097,
+            "top1_broker": "新加坡商瑞銀",
+            "top1_lots": 617,
+            "concentration": 0.71
+          },
+          "trade_value": 3612574425
+        },
+        {
+          "id": "3653",
+          "name": "健策",
+          "price": 4640.0,
+          "rsi": 40.9,
+          "rsi10": 44.3,
+          "ret_20d": -25.5,
+          "signal": "HOLD",
+          "ma5": 4925.0,
+          "ma10": 4976.5,
+          "ma20": 4708.0,
+          "ma60": 5775.17,
+          "cv_sharpe": 5.65,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -64,
+            "投信": -4,
+            "自營": 6,
+            "合計": -62,
+            "近5日": 359,
+            "近5日外資": 157,
+            "近5日投信": 3,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 13.9,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 5837.8,
+          "target_mid": 5583.6,
+          "target_long": 5813.8,
+          "atr14": 496.82,
+          "stop_loss": 3646.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 2213150080
+        },
+        {
+          "id": "8210",
+          "name": "勤誠",
+          "price": 439.5,
+          "rsi": 29.9,
+          "rsi10": 34.2,
+          "ret_20d": -27.6,
+          "signal": "HOLD",
+          "ma5": 467.5,
+          "ma10": 478.75,
+          "ma20": 490.23,
+          "ma60": 697.67,
+          "cv_sharpe": 5.75,
+          "cv_win_rate": 0.75,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 22,
+            "投信": 0,
+            "自營": 2,
+            "合計": 24,
+            "近5日": 118,
+            "近5日外資": 227,
+            "近5日投信": -95,
+            "連買日": 1,
+            "投信連買日": 0,
+            "集中度": 3.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 589.6,
+          "target_mid": 659.2,
+          "target_long": 577.7,
+          "atr14": 35.18,
+          "stop_loss": 369.1,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 145,
+                "pct": 33.3
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 108,
+                "pct": 24.8
+              },
+              {
+                "name": "富邦-永和",
+                "lots": 31,
+                "pct": 7.1
+              },
+              {
+                "name": "美林",
+                "lots": 27,
+                "pct": 6.2
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 21,
+                "pct": 4.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "國泰證券",
+                "lots": -123,
+                "pct": 26.1
+              },
+              {
+                "name": "永豐金證券",
+                "lots": -98,
+                "pct": 20.8
+              },
+              {
+                "name": "統一",
+                "lots": -65,
+                "pct": 13.8
+              },
+              {
+                "name": "摩根大通",
+                "lots": -39,
+                "pct": 8.3
+              },
+              {
+                "name": "凱基-台北",
+                "lots": -38,
+                "pct": 8.1
+              }
+            ],
+            "net_concentration": -37,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 54.9,
+            "label": "籌碼中性",
+            "net_lots": -37,
+            "top5_buy_lots": 332,
+            "top1_broker": "美商高盛",
+            "top1_lots": 145,
+            "concentration": 0.763
+          },
+          "trade_value": 176900948
+        },
+        {
+          "id": "8996",
+          "name": "高力",
+          "price": 1220.0,
+          "rsi": 57.8,
+          "rsi10": 53.1,
+          "ret_20d": -16.4,
+          "signal": "HOLD",
+          "ma5": 1252.0,
+          "ma10": 1147.7,
+          "ma20": 1128.3,
+          "ma60": 1369.52,
+          "cv_sharpe": -0.45,
+          "cv_win_rate": 0.56,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -193,
+            "投信": -7,
+            "自營": -16,
+            "合計": -216,
+            "近5日": 2245,
+            "近5日外資": 435,
+            "近5日投信": 1665,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 12.8,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 1493.3,
+          "target_mid": 1667.1,
+          "target_long": 1599.9,
+          "atr14": 115.31,
+          "stop_loss": 989.4,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "永豐金證券",
+                "lots": 576,
+                "pct": 20.8
+              },
+              {
+                "name": "國泰證券",
+                "lots": 375,
+                "pct": 13.5
+              },
+              {
+                "name": "美商高盛",
+                "lots": 311,
+                "pct": 11.2
+              },
+              {
+                "name": "美林",
+                "lots": 262,
+                "pct": 9.5
+              },
+              {
+                "name": "元大證券",
+                "lots": 216,
+                "pct": 7.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "國票-敦北法人",
+                "lots": -446,
+                "pct": 19.4
+              },
+              {
+                "name": "統一-城中",
+                "lots": -434,
+                "pct": 18.9
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -265,
+                "pct": 11.6
+              },
+              {
+                "name": "凱基-站前",
+                "lots": -190,
+                "pct": 8.3
+              },
+              {
+                "name": "摩根大通",
+                "lots": -159,
+                "pct": 6.9
+              }
+            ],
+            "net_concentration": 475,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 49.1,
+            "label": "籌碼中性",
+            "net_lots": 475,
+            "top5_buy_lots": 1740,
+            "top1_broker": "永豐金證券",
+            "top1_lots": 576,
+            "concentration": 0.628
+          },
+          "trade_value": 806926300
+        },
+        {
+          "id": "2421",
+          "name": "建準",
+          "price": 122.0,
+          "rsi": 44.4,
+          "rsi10": 44.3,
+          "ret_20d": -11.3,
+          "signal": "SELL",
+          "ma5": 123.5,
+          "ma10": 124.35,
+          "ma20": 124.38,
+          "ma60": 146.64,
+          "cv_sharpe": -6.32,
+          "cv_win_rate": 0.28,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -86,
+            "投信": -27,
+            "自營": 12,
+            "合計": -101,
+            "近5日": -492,
+            "近5日外資": -453,
+            "近5日投信": -34,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -12.3,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 135.7,
+          "target_mid": 177.8,
+          "target_long": 153.0,
+          "atr14": 7.56,
+          "stop_loss": 106.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 87506086
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 3
+    },
+    "AI 電源": {
+      "avg_ret_20d": -12.78,
+      "avg_rsi": 41.4,
+      "avg_sharpe": -0.17,
+      "stocks": [
+        {
+          "id": "2308",
+          "name": "台達電",
+          "price": 1040.0,
+          "rsi": 32.5,
+          "rsi10": 39.2,
+          "ret_20d": -19.7,
+          "signal": "HOLD",
+          "ma5": 1126.0,
+          "ma10": 1133.0,
+          "ma20": 1103.75,
+          "ma60": 1461.5,
+          "cv_sharpe": 3.74,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -520,
+            "投信": -283,
+            "自營": 50,
+            "合計": -753,
+            "近5日": 405,
+            "近5日外資": 1016,
+            "近5日投信": -582,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 0.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 1281.6,
+          "target_mid": 1560.0,
+          "target_long": 1421.1,
+          "atr14": 91.98,
+          "stop_loss": 856.0,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 11493930240
+        },
+        {
+          "id": "2301",
+          "name": "光寶科",
+          "price": 208.0,
+          "rsi": 47.1,
+          "rsi10": 47.5,
+          "ret_20d": -13.0,
+          "signal": "HOLD",
+          "ma5": 214.4,
+          "ma10": 210.1,
+          "ma20": 206.8,
+          "ma60": 246.42,
+          "cv_sharpe": 1.34,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 347,
+            "投信": -29,
+            "自營": -91,
+            "合計": 227,
+            "近5日": 4229,
+            "近5日外資": 134,
+            "近5日投信": 4141,
+            "連買日": 3,
+            "投信連買日": 0,
+            "集中度": 5.2,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 235.8,
+          "target_mid": 275.3,
+          "target_long": 258.2,
+          "atr14": 16.01,
+          "stop_loss": 176.0,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "元大-土城永寧",
+                "lots": 3308,
+                "pct": 24.6
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 1931,
+                "pct": 14.3
+              },
+              {
+                "name": "港商野村",
+                "lots": 1734,
+                "pct": 12.9
+              },
+              {
+                "name": "摩根大通",
+                "lots": 1050,
+                "pct": 7.8
+              },
+              {
+                "name": "花旗環球",
+                "lots": 910,
+                "pct": 6.8
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "美商高盛",
+                "lots": -4238,
+                "pct": 34.4
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": -3491,
+                "pct": 28.3
+              },
+              {
+                "name": "凱基",
+                "lots": -767,
+                "pct": 6.2
+              },
+              {
+                "name": "元大證券",
+                "lots": -744,
+                "pct": 6.0
+              },
+              {
+                "name": "宏遠證券",
+                "lots": -600,
+                "pct": 4.9
+              }
+            ],
+            "net_concentration": 1152,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 54.0,
+            "label": "籌碼中性",
+            "net_lots": 1152,
+            "top5_buy_lots": 8933,
+            "top1_broker": "元大-土城永寧",
+            "top1_lots": 3308,
+            "concentration": 0.663
+          },
+          "trade_value": 1527111248
+        },
+        {
+          "id": "6412",
+          "name": "群電",
+          "price": 51.5,
+          "rsi": 44.7,
+          "rsi10": 43.9,
+          "ret_20d": -5.7,
+          "signal": "HOLD",
+          "ma5": 53.52,
+          "ma10": 52.21,
+          "ma20": 51.82,
+          "ma60": 64.38,
+          "cv_sharpe": -5.58,
+          "cv_win_rate": 0.33,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 0,
+            "投信": -106,
+            "自營": -2,
+            "合計": -108,
+            "近5日": -1635,
+            "近5日外資": -1024,
+            "近5日投信": -565,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -12.1,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 56.1,
+          "target_mid": 66.0,
+          "target_long": 60.5,
+          "atr14": 2.79,
+          "stop_loss": 45.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 43783086
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 1
+    },
+    "被動元件": {
+      "avg_ret_20d": -18.35,
+      "avg_rsi": 41.7,
+      "avg_sharpe": -2.31,
+      "stocks": [
+        {
+          "id": "2327",
+          "name": "國巨",
+          "price": 356.0,
+          "rsi": 42.3,
+          "rsi10": 43.8,
+          "ret_20d": -16.1,
+          "signal": "HOLD",
+          "ma5": 371.6,
+          "ma10": 367.55,
+          "ma20": 357.95,
+          "ma60": 479.37,
+          "cv_sharpe": -4.13,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -349,
+            "投信": 7,
+            "自營": -77,
+            "合計": -419,
+            "近5日": 2486,
+            "近5日外資": 2668,
+            "近5日投信": -409,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": 1.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 422.6,
+          "target_mid": 534.0,
+          "target_long": 469.4,
+          "atr14": 31.3,
+          "stop_loss": 293.4,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 8979664612
+        },
+        {
+          "id": "2492",
+          "name": "華新科",
+          "price": 228.5,
+          "rsi": 41.4,
+          "rsi10": 43.6,
+          "ret_20d": -20.7,
+          "signal": "HOLD",
+          "ma5": 245.2,
+          "ma10": 237.1,
+          "ma20": 232.05,
+          "ma60": 307.46,
+          "cv_sharpe": -3.76,
+          "cv_win_rate": 0.42,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -862,
+            "投信": 0,
+            "自營": 178,
+            "合計": -684,
+            "近5日": -7868,
+            "近5日外資": -8628,
+            "近5日投信": 2,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": -7.8,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 288.8,
+          "target_mid": 342.8,
+          "target_long": 304.5,
+          "atr14": 24.21,
+          "stop_loss": 180.1,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 4130862759
+        },
+        {
+          "id": "2478",
+          "name": "大毅",
+          "price": 84.2,
+          "rsi": 41.3,
+          "rsi10": 43.6,
+          "ret_20d": -18.3,
+          "signal": "HOLD",
+          "ma5": 88.16,
+          "ma10": 88.01,
+          "ma20": 87.12,
+          "ma60": 108.25,
+          "cv_sharpe": 0.95,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -16,
+            "投信": 0,
+            "自營": -5,
+            "合計": -21,
+            "近5日": 278,
+            "近5日外資": 295,
+            "近5日投信": 0,
+            "連買日": 0,
+            "投信連買日": 0,
+            "集中度": 3.7,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 103.1,
+          "target_mid": 126.3,
+          "target_long": 109.4,
+          "atr14": 7.28,
+          "stop_loss": 69.6,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 72689776
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 1
+    },
+    "測試設備": {
+      "avg_ret_20d": -24.45,
+      "avg_rsi": 35.6,
+      "avg_sharpe": 1.25,
+      "stocks": [
+        {
+          "id": "2360",
+          "name": "致茂",
+          "price": 1125.0,
+          "rsi": 38.5,
+          "rsi10": 41.4,
+          "ret_20d": -17.9,
+          "signal": "HOLD",
+          "ma5": 1213.0,
+          "ma10": 1194.5,
+          "ma20": 1160.45,
+          "ma60": 1723.15,
+          "cv_sharpe": 1.33,
+          "cv_win_rate": 0.5,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 32,
+            "投信": 7,
+            "自營": -58,
+            "合計": -19,
+            "近5日": 1224,
+            "近5日外資": 668,
+            "近5日投信": 610,
+            "連買日": 0,
+            "投信連買日": 5,
+            "集中度": 6.6,
+            "土洋同買": true
+          },
+          "chip_tier": "neutral",
+          "target_short": 1449.2,
+          "target_mid": 1687.5,
+          "target_long": 1539.6,
+          "atr14": 117.11,
+          "stop_loss": 890.8,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 2370460500
+        },
+        {
+          "id": "7769",
+          "name": "鴻勁",
+          "price": 2990.0,
+          "rsi": 32.6,
+          "rsi10": 36.3,
+          "ret_20d": -31.0,
+          "signal": "HOLD",
+          "ma5": 3203.0,
+          "ma10": 3253.5,
+          "ma20": 3338.25,
+          "ma60": 4750.92,
+          "cv_sharpe": 1.16,
+          "cv_win_rate": 0.67,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": -138,
+            "投信": 175,
+            "自營": -51,
+            "合計": -14,
+            "近5日": -148,
+            "近5日外資": -166,
+            "近5日投信": 121,
+            "連買日": 0,
+            "投信連買日": 1,
+            "集中度": -3.4,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 4048.6,
+          "target_mid": 4485.0,
+          "target_long": 4113.2,
+          "atr14": 313.53,
+          "stop_loss": 2362.9,
+          "broker": null,
+          "main_force": null,
+          "trade_value": 2846058410
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 2
+    },
+    "顯示": {
+      "avg_ret_20d": -7.48,
+      "avg_rsi": 59.6,
+      "avg_sharpe": -8.44,
+      "stocks": [
+        {
+          "id": "8069",
+          "name": "元太",
+          "price": 135.0,
+          "rsi": 65.8,
+          "rsi10": 55.2,
+          "ret_20d": -6.9,
+          "signal": "HOLD",
+          "ma5": 127.3,
+          "ma10": 126.25,
+          "ma20": 129.65,
+          "ma60": 141.62,
+          "cv_sharpe": -6.3,
+          "cv_win_rate": 0.17,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 3125,
+            "投信": -2,
+            "自營": -94,
+            "合計": 3029,
+            "近5日": 8962,
+            "近5日外資": 7975,
+            "近5日投信": 220,
+            "連買日": 2,
+            "投信連買日": 0,
+            "集中度": 16.8,
+            "土洋同買": true
+          },
+          "chip_tier": "strong",
+          "target_short": 145.0,
+          "target_mid": 142.8,
+          "target_long": 148.3,
+          "atr14": 8.66,
+          "stop_loss": 117.7,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 3194,
+                "pct": 27.6
+              },
+              {
+                "name": "台灣摩根士丹利",
+                "lots": 2902,
+                "pct": 25.0
+              },
+              {
+                "name": "新加坡商瑞銀",
+                "lots": 1580,
+                "pct": 13.6
+              },
+              {
+                "name": "港商麥格理",
+                "lots": 772,
+                "pct": 6.7
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 720,
+                "pct": 6.2
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "國票-敦北法人",
+                "lots": -1854,
+                "pct": 23.5
+              },
+              {
+                "name": "港商野村",
+                "lots": -1628,
+                "pct": 20.6
+              },
+              {
+                "name": "美林",
+                "lots": -1483,
+                "pct": 18.8
+              },
+              {
+                "name": "統一",
+                "lots": -976,
+                "pct": 12.4
+              },
+              {
+                "name": "華南永昌",
+                "lots": -491,
+                "pct": 6.2
+              }
+            ],
+            "net_concentration": 3701,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 69.4,
+            "label": "主力買盤偏多",
+            "net_lots": 3701,
+            "top5_buy_lots": 9168,
+            "top1_broker": "美商高盛",
+            "top1_lots": 3194,
+            "concentration": 0.791
+          },
+          "trade_value": 1860631560
+        },
+        {
+          "id": "6176",
+          "name": "瑞儀",
+          "price": 74.2,
+          "rsi": 53.5,
+          "rsi10": 45.0,
+          "ret_20d": -8.1,
+          "signal": "HOLD",
+          "ma5": 72.94,
+          "ma10": 73.84,
+          "ma20": 75.7,
+          "ma60": 84.72,
+          "cv_sharpe": -10.58,
+          "cv_win_rate": 0.0,
+          "news": [],
+          "chip": {
+            "date": "2026-12-09",
+            "外資": 547,
+            "投信": 1,
+            "自營": 4,
+            "合計": 552,
+            "近5日": 71,
+            "近5日外資": 90,
+            "近5日投信": 0,
+            "連買日": 2,
+            "投信連買日": 1,
+            "集中度": 1.2,
+            "土洋同買": false
+          },
+          "chip_tier": "neutral",
+          "target_short": 81.8,
+          "target_mid": 94.5,
+          "target_long": 86.3,
+          "atr14": 2.79,
+          "stop_loss": 68.6,
+          "broker": {
+            "top_buyers": [
+              {
+                "name": "美商高盛",
+                "lots": 532,
+                "pct": 43.8
+              },
+              {
+                "name": "凱基-台北",
+                "lots": 171,
+                "pct": 14.1
+              },
+              {
+                "name": "華南永昌-南京",
+                "lots": 69,
+                "pct": 5.7
+              },
+              {
+                "name": "玉山-高雄",
+                "lots": 68,
+                "pct": 5.6
+              },
+              {
+                "name": "中農",
+                "lots": 62,
+                "pct": 5.1
+              }
+            ],
+            "top_sellers": [
+              {
+                "name": "摩根大通",
+                "lots": -537,
+                "pct": 44.5
+              },
+              {
+                "name": "群益金鼎-開元",
+                "lots": -103,
+                "pct": 8.5
+              },
+              {
+                "name": "元大-大天母",
+                "lots": -88,
+                "pct": 7.3
+              },
+              {
+                "name": "國票-新莊",
+                "lots": -77,
+                "pct": 6.4
+              },
+              {
+                "name": "凱基-市府",
+                "lots": -50,
+                "pct": 4.1
+              }
+            ],
+            "net_concentration": 6,
+            "source": "fubon",
+            "error": null
+          },
+          "main_force": {
+            "score": 57.0,
+            "label": "主力買盤偏多",
+            "net_lots": 6,
+            "top5_buy_lots": 902,
+            "top1_broker": "美商高盛",
+            "top1_lots": 532,
+            "concentration": 0.743
+          },
+          "trade_value": 116122703
+        }
+      ],
+      "hot_count": 0,
+      "buy_count": 0,
+      "qualified_count": 0
+    }
+  },
+  "strong_sectors": [],
+  "weak_sectors": [
+    "光通訊",
+    "記憶體",
+    "AI伺服器",
+    "封測",
+    "光學",
+    "IC設計",
+    "車用電子",
+    "綠能環保",
+    "CoPoS封裝",
+    "ABF載板",
+    "銅箔/CCL",
+    "PCB",
+    "AI 散熱",
+    "AI 電源",
+    "被動元件",
+    "測試設備",
+    "顯示"
+  ],
+  "qualified": [
+    {
+      "sector": "記憶體",
+      "id": "2344",
+      "name": "華邦電",
+      "price": 109.0,
+      "rsi": 40.4,
+      "cv_sharpe": 6.08,
+      "bias_ma10": -3.7,
+      "sector_strong": false
+    },
+    {
+      "sector": "銅箔/CCL",
+      "id": "8358",
+      "name": "金居",
+      "price": 280.0,
+      "rsi": 38.7,
+      "cv_sharpe": 5.26,
+      "bias_ma10": -5.6,
+      "sector_strong": false
+    }
+  ],
+  "dual_filter": [
+    {
+      "sector": "記憶體",
+      "id": "2344",
+      "name": "華邦電",
+      "price": 109.0,
+      "rsi": 40.4,
+      "cv_sharpe": 6.08,
+      "bias_ma10": -3.7,
+      "sector_strong": false,
+      "passes_bias": true,
+      "passes_all": true
+    },
+    {
+      "sector": "CoPoS封裝",
+      "id": "2467",
+      "name": "志聖",
+      "price": 272.0,
+      "rsi": 56.6,
+      "cv_sharpe": 0.85,
+      "bias_ma10": 3.0,
+      "sector_strong": false,
+      "passes_bias": false,
+      "passes_all": false
+    },
+    {
+      "sector": "銅箔/CCL",
+      "id": "8358",
+      "name": "金居",
+      "price": 280.0,
+      "rsi": 38.7,
+      "cv_sharpe": 5.26,
+      "bias_ma10": -5.6,
+      "sector_strong": false,
+      "passes_bias": true,
+      "passes_all": true
+    },
+    {
+      "sector": "PCB",
+      "id": "3044",
+      "name": "健鼎",
+      "price": 534.0,
+      "rsi": 63.5,
+      "cv_sharpe": 2.63,
+      "bias_ma10": 5.0,
+      "sector_strong": false,
+      "passes_bias": false,
+      "passes_all": false
+    },
+    {
+      "sector": "AI ASIC/IP",
+      "id": "3443",
+      "name": "創意",
+      "price": 6695.0,
+      "rsi": 65.3,
+      "cv_sharpe": 11.31,
+      "bias_ma10": 8.9,
+      "sector_strong": false,
+      "passes_bias": false,
+      "passes_all": false
+    }
+  ],
+  "alerts": [
+    {
+      "sector": "車用電子",
+      "id": "1533",
+      "name": "車王電",
+      "type": "RSI過熱",
+      "detail": "RSI=70.8"
+    },
+    {
+      "sector": "AI ASIC/IP",
+      "id": "3529",
+      "name": "力旺",
+      "type": "RSI過熱",
+      "detail": "RSI=88.8"
+    }
+  ],
+  "chart_path": "daily_reports/20261209/01_sector_strength.png",
+  "failed_sectors": [],
+  "partial_sectors": {},
+  "scan_coverage": 100,
+  "positions": {
+    "taiex_bull": false,
+    "taiex_close": 38633.29,
+    "taiex_ma60": 44305.37,
+    "gate_buys": [],
+    "new_entries": [],
+    "new_exits": [],
+    "holding": [
+      {
+        "id": "2379",
+        "name": "瑞昱",
+        "signal_date": "20261015",
+        "signal_price": 764.0,
+        "status": "holding",
+        "phase": 1,
+        "entry_date": "20261016",
+        "entry_price": 778.0,
+        "high_watermark": 778.0,
+        "days_since_high": 0
+      }
+    ]
+  }
+}
