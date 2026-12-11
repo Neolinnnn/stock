@@ -1,19 +1,6 @@
 {
-  "updated": "20261210",
-  "open": [
-    {
-      "id": "2379",
-      "name": "瑞昱",
-      "signal_date": "20261015",
-      "signal_price": 764.0,
-      "status": "holding",
-      "phase": 1,
-      "entry_date": "20261016",
-      "entry_price": 778.0,
-      "high_watermark": 778.0,
-      "days_since_high": 0
-    }
-  ],
+  "updated": "20261211",
+  "open": [],
   "closed": [
     {
       "id": "3535",
@@ -333,6 +320,22 @@
       "exit_date": "20261119",
       "exit_price": 2100.0,
       "return_pct": -16.33,
+      "exit_reason": "SL"
+    },
+    {
+      "id": "2379",
+      "name": "瑞昱",
+      "signal_date": "20261015",
+      "signal_price": 764.0,
+      "status": "holding",
+      "phase": 1,
+      "entry_date": "20261016",
+      "entry_price": 778.0,
+      "high_watermark": 778.0,
+      "days_since_high": 0,
+      "exit_date": "20261211",
+      "exit_price": 643.0,
+      "return_pct": -17.35,
       "exit_reason": "SL"
     }
   ]
