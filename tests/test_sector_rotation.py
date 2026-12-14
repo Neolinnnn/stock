@@ -1,6 +1,10 @@
 import json
 from pathlib import Path
 
+import pytest
+
+import sector_rotation_backtest as rotation
+
 from sector_rotation_backtest import load_daily_signals, score_sectors
 
 
@@ -185,14 +189,66 @@ def test_load_prices_cached_calls_fetch_when_missing(tmp_path):
     assert list(out['close']) == [100.0]
 
 
-def test_load_prices_cached_returns_empty_on_fetch_failure(tmp_path):
+def test_load_prices_cached_raises_on_fetch_failure(tmp_path):
     def fake_fetch(stock_id, start, end):
         raise RuntimeError('API down')
 
-    out = load_prices_cached(cache_dir=tmp_path, stock_id='2330',
-                             start='20250415', end='20250415',
-                             fetch_fn=fake_fetch)
-    assert out.empty
+    with pytest.raises(RuntimeError):
+        load_prices_cached(cache_dir=tmp_path, stock_id='2330',
+                           start='20250415', end='20250415',
+                           fetch_fn=fake_fetch)
+
+
+def _fake_repo(tmp_path, monkeypatch, fetch):
+    """建立只有兩天訊號的假 repo，main() 的輸入輸出都落在 tmp_path。"""
+    docs = tmp_path / 'docs'
+    (docs / 'backtest').mkdir(parents=True)
+    day = {
+        'sectors': [{'sector': 'A', 'ret20': 10.0, 'rsi': 60, 'hot': 1, 'buy': 1}],
+        'stocks':  [{'id': '2330', 'name': '台積電', 'sector': 'A',
+                     'ret20': 5.0, 'chipTotal': 1}],
+    }
+    for d in ('20250415', '20250416'):
+        (docs / f'{d}.json').write_text(json.dumps(day), encoding='utf-8')
+    out = docs / 'backtest' / 'results.json'
+    out.write_text('OLD', encoding='utf-8')
+    monkeypatch.setattr(rotation, '__file__', str(tmp_path / 'scripts' / 'x.py'))
+    monkeypatch.setattr(rotation, 'fetch_prices_finmind', fetch)
+    return out
+
+
+def _ok_prices(stock_id, start, end):
+    return pd.DataFrame({'date': ['2025-04-15', '2025-04-16'], 'close': [100.0, 101.0]})
+
+
+def test_main_writes_results_when_all_prices_fetched(tmp_path, monkeypatch):
+    out = _fake_repo(tmp_path, monkeypatch, _ok_prices)
+    rotation.main()
+    assert json.loads(out.read_text(encoding='utf-8'))['ranking']
+
+
+@pytest.mark.parametrize('broken_id', ['2330', 'TAIEX'])
+def test_main_keeps_old_results_when_fetch_raises(tmp_path, monkeypatch, broken_id):
+    def fetch(stock_id, start, end):
+        if stock_id == broken_id:
+            raise RuntimeError('Requests reach the upper limit.')
+        return _ok_prices(stock_id, start, end)
+
+    out = _fake_repo(tmp_path, monkeypatch, fetch)
+    with pytest.raises(RuntimeError):
+        rotation.main()
+    assert out.read_text(encoding='utf-8') == 'OLD'
+
+
+def test_main_keeps_old_results_when_taiex_empty(tmp_path, monkeypatch):
+    def fetch(stock_id, start, end):
+        return pd.DataFrame() if stock_id == 'TAIEX' else _ok_prices(stock_id, start, end)
+
+    out = _fake_repo(tmp_path, monkeypatch, fetch)
+    with pytest.raises(SystemExit) as exc:
+        rotation.main()
+    assert exc.value.code != 0
+    assert out.read_text(encoding='utf-8') == 'OLD'
 
 
 from sector_rotation_backtest import simulate_strategy

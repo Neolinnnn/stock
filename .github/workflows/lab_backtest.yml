@@ -5,6 +5,8 @@ name: 策略實驗室回測更新
 #   領頭羊突破（backtest_breakout_lab.py → docs/breakout_lab.json）
 #   全追蹤池分年比較（backtest_condition_universe.py → docs/condition_universe.json）
 # 並同步今日掃描「領頭羊突破」區塊的回測數字（breakout_scan.load_backtest_ref）。
+# 族群輪動回測（sector_rotation_backtest.py → docs/backtest/results.json，約 104 次呼叫）也在此跑：
+# 原本接在週五日掃描後，額度常已用盡而發佈缺價的假績效。抓不齊即中止保留舊檔，整個 run 標為失敗。
 # 排在週六上午：無日掃描、FinMind 額度未被占用。全部重抓約 430 次呼叫，接近單一 token
 # 每小時上限（600）；股價、籌碼、公司行動皆走 datafeed.finmind_fetch，額度用盡自動換 token
 # （2026-10-11 第二次執行即因只用第一組 token、額度用盡而中止）。
@@ -20,6 +22,7 @@ on:
       - 'scripts/backtest_entry_lab.py'
       - 'scripts/backtest_breakout_lab.py'
       - 'scripts/backtest_condition_universe.py'
+      - 'scripts/sector_rotation_backtest.py'
       - 'scripts/price_adjust.py'
       - 'scripts/benchmark.py'
       - '.github/workflows/lab_backtest.yml'
@@ -64,12 +67,21 @@ jobs:
           python scripts/backtest_condition_universe.py
           PYTHONPATH=scripts python -c "import json, breakout_scan as b; p = b.ROOT / 'docs' / 'breakout.json'; d = json.loads(p.read_text(encoding='utf-8')); d['backtest_ref'] = b.load_backtest_ref(); p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding='utf-8'); print('breakout.json backtest_ref', d['backtest_ref'])"
 
+      - name: Run sector rotation backtest
+        id: rotation
+        # 失敗不擋上面三份回測發佈，最後一步再讓 run 失敗
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
+        run: python scripts/sector_rotation_backtest.py
+
       - name: Commit
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/entry_lab.json docs/breakout_lab.json docs/condition_universe.json docs/breakout.json
+          git add docs/entry_lab.json docs/breakout_lab.json docs/condition_universe.json docs/breakout.json docs/backtest/results.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -98,3 +110,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy_pages.yml --ref main
+
+      - name: Report sector rotation failure
+        if: steps.rotation.outcome == 'failure'
+        run: |
+          echo "::error::族群輪動回測失敗，results.json 沿用上一版"
+          exit 1

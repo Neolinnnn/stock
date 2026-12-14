@@ -107,22 +107,22 @@ def load_prices_cached(
     end: str,
     fetch_fn,
 ) -> pd.DataFrame:
-    """讀本地 cache CSV；若無則呼叫 fetch_fn 抓取並寫入。失敗回空 DataFrame。"""
+    """讀本地 cache CSV；若無則呼叫 fetch_fn 抓取並寫入。查無資料回空 DataFrame。
+
+    抓取失敗（例如 FinMind 額度超限）直接拋出：缺價的回測會算出假績效，
+    寧可中止、保留上一版結果。
+    """
     cache_dir.mkdir(parents=True, exist_ok=True)
     path = _cache_path_for(cache_dir, stock_id)
     if path.exists():
         return pd.read_csv(path)
     if fetch_fn is None:
         return pd.DataFrame(columns=['date', 'close'])
-    try:
-        df = fetch_fn(stock_id, start, end)
-        if df is None or df.empty:
-            return pd.DataFrame(columns=['date', 'close'])
-        df.to_csv(path, index=False)
-        return df
-    except Exception as e:
-        print(f'[warn] fetch failed for {stock_id}: {e}')
+    df = fetch_fn(stock_id, start, end)
+    if df is None or df.empty:
         return pd.DataFrame(columns=['date', 'close'])
+    df.to_csv(path, index=False)
+    return df
 
 
 def fetch_prices_finmind(stock_id: str, start: str, end: str) -> pd.DataFrame:
@@ -483,6 +483,8 @@ def main():
         cache_dir=cache, stock_id='TAIEX', start=start, end=end,
         fetch_fn=fetch_prices_finmind,
     )
+    if taiex.empty:
+        raise SystemExit('抓不到加權指數，中止不覆蓋 results.json')
 
     print('[4/4] 跑 16 variants + benchmarks...')
     results = build_results(

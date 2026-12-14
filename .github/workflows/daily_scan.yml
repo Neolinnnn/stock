@@ -252,14 +252,6 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python scripts/weekly_summary.py
 
-      - name: Run sector rotation backtest (最後交易日)
-        if: needs.check.outputs.weekly == 'true'
-        continue-on-error: true
-        env:
-          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
-          FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
-        run: python scripts/sector_rotation_backtest.py
-
       - name: Build multi-agent analysis (agents)
         continue-on-error: true
         env:
