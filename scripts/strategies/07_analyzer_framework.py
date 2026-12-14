@@ -21,7 +21,7 @@ from backtest import (
     calc_next_trading_day,
     get_sorted_trading_days,
 )
-from finmind_client import get_dataloader
+from datafeed import finmind_fetch
 
 # ── 股票池 ────────────────────────────────────────────────────────────────────
 SECTORS = {
@@ -127,14 +127,14 @@ def generate_signals_b(
     規則B：規則A + 三大法人過濾。
       條件5：(外資買進股 - 外資賣出股) + (投信買進股 - 投信賣出股) > 0
 
-    inst_df 欄位：date（YYYY-MM-DD）、name、buy（股）、sell（股）
-    inst_df 為空時直接回傳規則A 結果。
+    inst_df 欄位：date（YYYY-MM-DD）、name（FinMind 英文代碼）、buy（股）、sell（股）
+    inst_df 為空（抓取失敗或查無資料）時無從判定，回傳空清單。
     """
     signals_a = generate_signals_a(stock_id, df, stock_name)
     if not signals_a or inst_df.empty:
-        return signals_a
+        return []
 
-    filt = inst_df[inst_df['name'].isin(['外資及陸資', '投信'])].copy()
+    filt = inst_df[inst_df['name'].isin(['Foreign_Investor', 'Investment_Trust'])].copy()
     filt['net'] = filt['buy'] - filt['sell']
     daily_net = filt.groupby('date')['net'].sum()
     net_by_date = {str(d).replace('-', ''): float(v) for d, v in daily_net.items()}
@@ -144,7 +144,7 @@ def generate_signals_b(
 
 # ── 資料抓取 ──────────────────────────────────────────────────────────────────
 
-def fetch_ohlc(dl, stock_ids: list[str], start: str, end: str) -> dict:
+def fetch_ohlc(stock_ids: list[str], start: str, end: str) -> dict:
     """
     回傳 {stock_id: {date_str(YYYYMMDD): {'open','high','low','close','volume'}}}
     start/end 格式：'YYYY-MM-DD'
@@ -153,7 +153,8 @@ def fetch_ohlc(dl, stock_ids: list[str], start: str, end: str) -> dict:
     price_data: dict[str, dict] = {}
     for sid in stock_ids:
         try:
-            raw = dl.taiwan_stock_daily(stock_id=sid, start_date=start, end_date=end)
+            raw = finmind_fetch('taiwan_stock_daily', stock_id=sid,
+                                start_date=start, end_date=end)
             if raw is None or raw.empty:
                 price_data[sid] = {}
                 continue
@@ -174,16 +175,15 @@ def fetch_ohlc(dl, stock_ids: list[str], start: str, end: str) -> dict:
     return price_data
 
 
-def fetch_institutional(dl, stock_ids: list[str], start: str, end: str) -> dict:
+def fetch_institutional(stock_ids: list[str], start: str, end: str) -> dict:
     """
     回傳 {stock_id: DataFrame}，df 含 date(YYYY-MM-DD), name, buy, sell
     """
     result: dict[str, pd.DataFrame] = {}
     for sid in stock_ids:
         try:
-            df = dl.taiwan_stock_institutional_investors(
-                stock_id=sid, start_date=start, end_date=end
-            )
+            df = finmind_fetch('taiwan_stock_institutional_investors',
+                               stock_id=sid, start_date=start, end_date=end)
             result[sid] = df if (df is not None and not df.empty) else pd.DataFrame()
         except Exception as e:
             print(f'    ⚠️  {sid} 法人資料失敗：{e}')
@@ -333,26 +333,36 @@ def scan_daily(no_institutional: bool = False) -> tuple[list[dict], list[dict], 
     掃描最新交易日觸發的訊號，供每日自動化呼叫。
     回傳 (signals_a, signals_b, date_str)，date_str 為 YYYYMMDD；
     無資料時回傳 ([], [], '')。
+
+    signals_a 的 chip_missing 表示該股訊號日沒有法人資料（規則B 未判定）。
     """
     today     = dt_date.today()
     start_str = (today - timedelta(days=70)).strftime('%Y-%m-%d')  # MA20 預熱 buffer
     end_str   = today.strftime('%Y-%m-%d')
 
-    dl         = get_dataloader()
-    price_data = fetch_ohlc(dl, ALL_STOCK_IDS, start_str, end_str)
+    price_data = fetch_ohlc(ALL_STOCK_IDS, start_str, end_str)
 
     trading_days = get_sorted_trading_days(price_data)
     if not trading_days:
         return [], [], ''
     latest = trading_days[-1]  # YYYYMMDD
 
-    inst_data = None
-    if not no_institutional:
-        inst_data = fetch_institutional(dl, ALL_STOCK_IDS, start_str, end_str)
-
-    signals_a, signals_b = collect_all_signals(price_data, inst_data, cutoff=latest)
+    signals_a, _ = collect_all_signals(price_data, cutoff=latest)
     signals_a = [s for s in signals_a if s['date'] == latest]
+
+    # 法人資料只用來過濾規則A，僅抓觸發的個股，避免浪費 FinMind 額度
+    inst_data = {}
+    if not no_institutional:
+        inst_data = fetch_institutional(
+            [s['stock_id'] for s in signals_a], start_str, end_str)
+
+    _, signals_b = collect_all_signals(price_data, inst_data, cutoff=latest)
     signals_b = [s for s in signals_b if s['date'] == latest]
+
+    for sig in signals_a:
+        inst_df = inst_data.get(sig['stock_id'], pd.DataFrame())
+        sig['chip_missing'] = inst_df.empty or latest not in {
+            str(d).replace('-', '') for d in inst_df['date']}
 
     # 加入族群欄位
     sector_of = {sid: sec for sec, stocks in SECTORS.items() for sid in stocks}
@@ -388,10 +398,8 @@ def main() -> None:
     print(f'  規則B：規則A + 三大法人買超')
     print(f'{"="*60}')
 
-    dl = get_dataloader()
-
     print(f'\n【Step 1】抓取 OHLCV（{len(ALL_STOCK_IDS)} 檔，{start_str} ~ {end_str}）')
-    price_data   = fetch_ohlc(dl, ALL_STOCK_IDS, start_str, end_str)
+    price_data   = fetch_ohlc(ALL_STOCK_IDS, start_str, end_str)
     trading_days = get_sorted_trading_days(price_data)
     trading_days_bt = [d for d in trading_days if d >= cutoff_ym]
     print(f'  回測交易日：{len(trading_days_bt)} 天')
@@ -399,7 +407,7 @@ def main() -> None:
     inst_data = None
     if not args.no_institutional:
         print(f'\n【Step 2】抓取三大法人買賣超')
-        inst_data = fetch_institutional(dl, ALL_STOCK_IDS, start_str, end_str)
+        inst_data = fetch_institutional(ALL_STOCK_IDS, start_str, end_str)
 
     print(f'\n【Step 3】產生訊號')
     signals_a, signals_b = collect_all_signals(price_data, inst_data, cutoff=cutoff_ym)

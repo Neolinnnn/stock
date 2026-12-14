@@ -4,6 +4,9 @@ import importlib.util
 import pandas as pd
 import pytest
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+import datafeed
+
 _mod_path = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'strategies', '07_analyzer_framework.py')
 _spec = importlib.util.spec_from_file_location('analyzer_framework', _mod_path)
 _mod  = importlib.util.module_from_spec(_spec)
@@ -143,8 +146,8 @@ def test_generate_signals_b_filters_when_net_sell():
     last_date_iso = df.iloc[-1]['date']   # YYYY-MM-DD
 
     inst_df = pd.DataFrame([
-        {'date': last_date_iso, 'name': '外資及陸資', 'buy': 0,   'sell': 5000},
-        {'date': last_date_iso, 'name': '投信',       'buy': 0,   'sell': 1000},
+        {'date': last_date_iso, 'name': 'Foreign_Investor', 'buy': 0,   'sell': 5000},
+        {'date': last_date_iso, 'name': 'Investment_Trust',       'buy': 0,   'sell': 1000},
     ])
     sigs_a = generate_signals_a('1234', df, '多頭股')
     sigs_b = generate_signals_b('1234', df, inst_df, '多頭股')
@@ -162,17 +165,140 @@ def test_generate_signals_b_keeps_when_net_buy():
     last_date_iso = df.iloc[-1]['date']
 
     inst_df = pd.DataFrame([
-        {'date': last_date_iso, 'name': '外資及陸資', 'buy': 8000, 'sell': 2000},
-        {'date': last_date_iso, 'name': '投信',       'buy': 1000, 'sell': 0},
+        {'date': last_date_iso, 'name': 'Foreign_Investor', 'buy': 8000, 'sell': 2000},
+        {'date': last_date_iso, 'name': 'Investment_Trust',       'buy': 1000, 'sell': 0},
     ])
     sigs_a = generate_signals_a('1234', df, '多頭股')
     sigs_b = generate_signals_b('1234', df, inst_df, '多頭股')
     assert len(sigs_b) == len(sigs_a), '法人買超應保留所有訊號'
 
 
-def test_generate_signals_b_empty_inst_equals_rule_a():
-    """inst_df 為空時，規則B 結果等同規則A。"""
-    df = compute_ma_indicators(_make_uptrend_df(60))
-    sigs_a = generate_signals_a('1234', df, '多頭股')
-    sigs_b = generate_signals_b('1234', df, pd.DataFrame(), '多頭股')
-    assert len(sigs_b) == len(sigs_a)
+def test_generate_signals_b_empty_inst_is_excluded():
+    """法人資料抓不到時無從判定，不可放行到規則B。"""
+    df = _make_uptrend_df(60)
+    df.loc[df.index[-1], 'volume'] = 500   # 縮量，讓規則A 觸發
+    df = compute_ma_indicators(df)
+    assert generate_signals_a('1234', df, '多頭股')
+    assert generate_signals_b('1234', df, pd.DataFrame(), '多頭股') == []
+
+
+# ── scan_daily：法人資料缺漏 ─────────────────────────────────────────────────
+
+QUOTA_ERR = 'FinMind API unexpected response: Requests reach the upper limit.'
+
+
+def _daily_raw() -> pd.DataFrame:
+    """FinMind 欄名的日線；最後一根縮量，符合規則A。"""
+    df = _make_uptrend_df(60).rename(
+        columns={'high': 'max', 'low': 'min', 'volume': 'Trading_Volume'})
+    df.loc[df.index[-1], 'Trading_Volume'] = 500
+    return df
+
+
+def _inst(date_iso: str, net: int) -> pd.DataFrame:
+    return pd.DataFrame([{'date': date_iso, 'name': 'Investment_Trust',
+                          'buy': max(net, 0), 'sell': max(-net, 0)}])
+
+
+def _scan(monkeypatch, chip_by_id: dict, tokens=('t0',)):
+    """以假 DataLoader 執行 scan_daily；chip_by_id 的值為 fn(token_idx)。"""
+    chip_calls = []
+
+    class FakeLoader:
+        def taiwan_stock_daily(self, stock_id, start_date, end_date):
+            return _daily_raw()
+
+        def taiwan_stock_institutional_investors(self, stock_id, start_date, end_date):
+            chip_calls.append(stock_id)
+            return chip_by_id[stock_id](datafeed._finmind_token_idx)
+
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', list(tokens))
+    monkeypatch.setattr(datafeed, '_finmind_token_idx', 0)
+    monkeypatch.setattr(datafeed, 'make_dataloader', FakeLoader)
+    monkeypatch.setattr(datafeed.time, 'sleep', lambda s: None)
+    monkeypatch.setattr(_mod, 'get_dataloader', FakeLoader, raising=False)
+    monkeypatch.setattr(_mod, 'ALL_STOCK_IDS', list(chip_by_id))
+    a, b, date_str = _mod.scan_daily()
+    return {s['stock_id']: s for s in a}, {s['stock_id'] for s in b}, chip_calls
+
+
+LAST_DAY = _daily_raw()['date'].iloc[-1]
+
+
+def _quota_exhausted(token_idx):
+    raise Exception(QUOTA_ERR)
+
+
+def test_scan_daily_flags_and_excludes_missing_chip(monkeypatch):
+    a, b, _ = _scan(monkeypatch, {
+        '2497': _quota_exhausted,
+        '4906': lambda i: _inst(LAST_DAY, 1000),
+        '2455': lambda i: _inst(LAST_DAY, -1000),
+    })
+    assert set(a) == {'2497', '4906', '2455'}
+    assert b == {'4906'}
+    assert [a[s]['chip_missing'] for s in ('2497', '4906', '2455')] == [True, False, False]
+
+
+def test_scan_daily_flags_chip_without_signal_date(monkeypatch):
+    """有回資料但缺訊號日那天，同樣算缺漏。"""
+    a, b, _ = _scan(monkeypatch, {'2497': lambda i: _inst('2025-01-02', 1000)})
+    assert b == set()
+    assert a['2497']['chip_missing'] is True
+
+
+def test_scan_daily_rotates_token_when_quota_exhausted(monkeypatch):
+    def chip(token_idx):
+        if token_idx == 0:
+            raise Exception(QUOTA_ERR)
+        return _inst(LAST_DAY, 1000)
+
+    a, b, _ = _scan(monkeypatch, {'2497': chip}, tokens=('t0', 't1'))
+    assert b == {'2497'}
+    assert a['2497']['chip_missing'] is False
+
+
+def test_scan_daily_fetches_chip_only_for_rule_a(monkeypatch):
+    """法人資料只用來過濾規則A，沒觸發的個股不浪費額度。"""
+    flat = _daily_raw().assign(Trading_Volume=1000)   # 不縮量 → 不觸發
+    seen = []
+
+    class FakeLoader:
+        def taiwan_stock_daily(self, stock_id, start_date, end_date):
+            return _daily_raw() if stock_id == '4906' else flat
+
+        def taiwan_stock_institutional_investors(self, stock_id, start_date, end_date):
+            seen.append(stock_id)
+            return _inst(LAST_DAY, 1000)
+
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t0'])
+    monkeypatch.setattr(datafeed, 'make_dataloader', FakeLoader)
+    monkeypatch.setattr(_mod, 'get_dataloader', FakeLoader, raising=False)
+    monkeypatch.setattr(_mod, 'ALL_STOCK_IDS', ['4906', '2497'])
+    _mod.scan_daily()
+    assert seen == ['4906']
+
+
+# ── Notion 標示 ──────────────────────────────────────────────────────────────
+
+def test_notion_page_marks_missing_chip(monkeypatch):
+    import notion_upload
+    pages = []
+
+    class FakeNotion:
+        class pages:
+            @staticmethod
+            def create(**kw):
+                pages.append(kw)
+                return {'id': 'x'}
+
+    monkeypatch.setattr(notion_upload, 'get_notion_client', lambda: FakeNotion)
+    sig = {'stock_id': '2497', 'stock_name': '怡利電', 'signal_close': 33.4,
+           'sector': '車用電子', 'chip_missing': True}
+    notion_upload.upload_analyzer_daily([sig], [], '20261214')
+
+    text = [b[b['type']]['rich_text'][0]['text']['content']
+            for b in pages[0]['children'] if b['type'] != 'divider']
+    assert any(line.startswith('？ 2497') for line in text)
+    assert not any(line.startswith('✅ 2497') for line in text)
+    assert '法人資料缺漏、未判定：1 檔' in text

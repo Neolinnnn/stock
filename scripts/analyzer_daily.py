@@ -13,7 +13,7 @@ _spec    = importlib.util.spec_from_file_location('analyzer_framework', _fw_path
 _fw      = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_fw)
 
-from notion_upload import upload_analyzer_daily
+from notion_upload import chip_mark, upload_analyzer_daily
 
 
 def main() -> None:
@@ -29,9 +29,9 @@ def main() -> None:
 
     print(f'  掃描日期：{date_str}')
     print(f'  規則A（純技術）觸發：{len(signals_a)} 檔')
+    b_ids = {s['stock_id'] for s in signals_b}
     for sig in signals_a:
-        b_mark = '✅' if any(s['stock_id'] == sig['stock_id'] for s in signals_b) else '○'
-        print(f'    {b_mark} {sig["stock_id"]} {sig["stock_name"]}'
+        print(f'    {chip_mark(sig, b_ids)} {sig["stock_id"]} {sig["stock_name"]}'
               f'（{sig.get("sector","")}）@ {sig["signal_close"]:.1f}')
 
     print(f'  規則B（+法人過濾）觸發：{len(signals_b)} 檔')

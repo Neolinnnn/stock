@@ -434,6 +434,13 @@ def upload_backtest_results(results: dict) -> str:
 
 # ── Analyzer Framework 每日掃描 ───────────────────────────────────────────────
 
+def chip_mark(sig: dict, b_ids: set) -> str:
+    """規則A 個股的法人過濾標記：✅ 通過、○ 未通過、？ 法人資料缺漏。"""
+    if sig['stock_id'] in b_ids:
+        return '✅'
+    return '？' if sig.get('chip_missing') else '○'
+
+
 def upload_analyzer_daily(
     signals_a: list,
     signals_b: list,
@@ -460,6 +467,9 @@ def upload_analyzer_daily(
     blocks.append(_h2(f"掃描日期：{date_disp}"))
     blocks.append(_p(f"規則A（純技術）觸發：{len(signals_a)} 檔"))
     blocks.append(_p(f"規則B（+法人買超）觸發：{len(signals_b)} 檔"))
+    missing = sum(1 for s in signals_a if s.get('chip_missing'))
+    if missing:
+        blocks.append(_p(f"法人資料缺漏、未判定：{missing} 檔"))
     blocks.append(_p("條件：MA5>MA20 | 偏離度<5% | 縮量<vol_ma20×0.8 | 收盤回踩 MA5±3%"))
     blocks.append(_div())
 
@@ -480,12 +490,12 @@ def upload_analyzer_daily(
     blocks.append(_h2(f"規則A — 純技術（{len(signals_a)} 檔）"))
     if signals_a:
         for sig in sorted(signals_a, key=lambda s: s.get('sector', '')):
-            tag = '✅' if sig['stock_id'] in b_ids else '○'
+            tag = chip_mark(sig, b_ids)
             blocks.append(_li(
                 f"{tag} {sig['stock_id']} {sig['stock_name']}"
                 f"（{sig.get('sector', '')}）　收盤 {sig['signal_close']:.1f}"
             ))
-        blocks.append(_p("✅ = 同時通過法人過濾（規則B）　○ = 僅技術面觸發"))
+        blocks.append(_p("✅ = 同時通過法人過濾（規則B）　○ = 僅技術面觸發　？ = 法人資料缺漏"))
     else:
         blocks.append(_p("今日無觸發"))
 
