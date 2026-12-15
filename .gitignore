@@ -13,3 +13,6 @@ price_cache/
 
 # 回測快取（可由 FinMind 重新下載，不進版控）
 backtest_cache/
+
+# 每日族群強度圖：無任何程式／頁面讀取，只佔 git 歷史（每天約 100KB）
+daily_reports/*/01_sector_strength.png
