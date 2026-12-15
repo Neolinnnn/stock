@@ -214,6 +214,7 @@ def _scan(monkeypatch, chip_by_id: dict, tokens=('t0',)):
 
     monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', list(tokens))
     monkeypatch.setattr(datafeed, '_finmind_token_idx', 0)
+    monkeypatch.setattr(datafeed, '_finmind_tripped', None)
     monkeypatch.setattr(datafeed, 'make_dataloader', FakeLoader)
     monkeypatch.setattr(datafeed.time, 'sleep', lambda s: None)
     monkeypatch.setattr(_mod, 'get_dataloader', FakeLoader, raising=False)
@@ -229,9 +230,13 @@ def _quota_exhausted(token_idx):
     raise Exception(QUOTA_ERR)
 
 
+def _fetch_failed(token_idx):
+    raise ConnectionError('timeout')
+
+
 def test_scan_daily_flags_and_excludes_missing_chip(monkeypatch):
     a, b, _ = _scan(monkeypatch, {
-        '2497': _quota_exhausted,
+        '2497': _fetch_failed,
         '4906': lambda i: _inst(LAST_DAY, 1000),
         '2455': lambda i: _inst(LAST_DAY, -1000),
     })
@@ -245,6 +250,17 @@ def test_scan_daily_flags_chip_without_signal_date(monkeypatch):
     a, b, _ = _scan(monkeypatch, {'2497': lambda i: _inst('2025-01-02', 1000)})
     assert b == set()
     assert a['2497']['chip_missing'] is True
+
+
+def test_scan_daily_quota_trips_breaker_for_rest(monkeypatch):
+    """唯一 token 額度滿即熔斷：後續個股不再打 FinMind，一律標缺漏、排除於規則B。"""
+    a, b, calls = _scan(monkeypatch, {
+        '2497': _quota_exhausted,
+        '4906': lambda i: _inst(LAST_DAY, 1000),
+    })
+    assert calls == ['2497']
+    assert b == set()
+    assert a['4906']['chip_missing'] is True
 
 
 def test_scan_daily_rotates_token_when_quota_exhausted(monkeypatch):
@@ -272,6 +288,7 @@ def test_scan_daily_fetches_chip_only_for_rule_a(monkeypatch):
             return _inst(LAST_DAY, 1000)
 
     monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t0'])
+    monkeypatch.setattr(datafeed, '_finmind_tripped', None)
     monkeypatch.setattr(datafeed, 'make_dataloader', FakeLoader)
     monkeypatch.setattr(_mod, 'get_dataloader', FakeLoader, raising=False)
     monkeypatch.setattr(_mod, 'ALL_STOCK_IDS', ['4906', '2497'])

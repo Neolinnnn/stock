@@ -17,6 +17,9 @@ def _tmp_cache(tmp_path, monkeypatch):
     # 每個測試重置 token 狀態
     monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', [], raising=False)
     monkeypatch.setattr(datafeed, '_finmind_token_idx', 0, raising=False)
+    monkeypatch.setattr(datafeed, '_finmind_tripped', None, raising=False)
+    monkeypatch.setattr(datafeed, '_dl_local', __import__('threading').local(), raising=False)
+    monkeypatch.setattr(datafeed.time, 'sleep', lambda *a: None)
     yield
 
 
@@ -87,3 +90,90 @@ def test_finmind_fetch_rotates_token_on_quota(monkeypatch):
 
     assert datafeed.finmind_fetch('some_method') == 'ok'
     assert calls['n'] == 2   # 第一次失敗、換 token 後第二次成功
+
+
+def _counting_dl(monkeypatch, err):
+    """make_dataloader 回傳每次呼叫都拋 err 的假 loader，回傳呼叫計數 dict。"""
+    calls = {'n': 0}
+
+    class _FakeDL:
+        def some_method(self, **kw):
+            calls['n'] += 1
+            raise err
+
+    monkeypatch.setattr(datafeed, 'make_dataloader', lambda: _FakeDL())
+    return calls
+
+
+def test_ip_banned_trips_breaker_without_retry(monkeypatch):
+    """IP 被封：不重試、立即熔斷，後續呼叫不再打 FinMind。"""
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t1', 't2'], raising=False)
+    calls = _counting_dl(monkeypatch, RuntimeError('FinMind API unexpected response: ip banned'))
+
+    with pytest.raises(datafeed.FinMindUnavailable):
+        datafeed.finmind_fetch('some_method')
+    assert calls['n'] == 1
+
+    with pytest.raises(datafeed.FinMindUnavailable):
+        datafeed.finmind_fetch('some_method')
+    assert calls['n'] == 1   # 熔斷後不再呼叫
+
+
+def test_all_tokens_quota_trips_breaker(monkeypatch):
+    """每組 token 都額度滿：各打一次（不重試）後熔斷。"""
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t1', 't2'], raising=False)
+    calls = _counting_dl(monkeypatch, RuntimeError('Requests reach the upper limit.'))
+
+    with pytest.raises(datafeed.FinMindUnavailable):
+        datafeed.finmind_fetch('some_method')
+    assert calls['n'] == 2
+    with pytest.raises(datafeed.FinMindUnavailable):
+        datafeed.finmind_fetch('some_method')
+    assert calls['n'] == 2
+
+
+def test_keyerror_data_does_not_trip(monkeypatch):
+    """KeyError('data') 可能只是單檔異常：照舊拋出，不熔斷。"""
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t1', 't2'], raising=False)
+    _counting_dl(monkeypatch, KeyError('data'))
+
+    with pytest.raises(KeyError):
+        datafeed.finmind_fetch('some_method')
+    assert datafeed._finmind_tripped is None
+
+
+def test_other_errors_still_retry(monkeypatch):
+    """一般暫時性錯誤維持重試（1 + 2 次），且不熔斷。"""
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t1'], raising=False)
+    calls = _counting_dl(monkeypatch, ConnectionError('timeout'))
+
+    with pytest.raises(ConnectionError):
+        datafeed.finmind_fetch('some_method')
+    assert calls['n'] == 3
+    assert datafeed._finmind_tripped is None
+
+
+def test_make_dataloader_logs_in_once_per_token(monkeypatch):
+    """同一執行緒、同一 token 只建一個 DataLoader、只 login 一次；換 token 才新建。"""
+    import sys
+    import types
+
+    logins = []
+
+    class _DL:
+        def login_by_token(self, api_token):
+            logins.append(api_token)
+
+    fake_data = types.ModuleType('FinMind.data')
+    fake_data.DataLoader = _DL
+    monkeypatch.setitem(sys.modules, 'FinMind', types.ModuleType('FinMind'))
+    monkeypatch.setitem(sys.modules, 'FinMind.data', fake_data)
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t1', 't2'], raising=False)
+
+    a = datafeed.make_dataloader()
+    b = datafeed.make_dataloader()
+    assert a is b
+    monkeypatch.setattr(datafeed, '_finmind_token_idx', 1, raising=False)
+    c = datafeed.make_dataloader()
+    assert c is not a
+    assert logins == ['t1', 't2']
