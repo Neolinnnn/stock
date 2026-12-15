@@ -74,7 +74,7 @@ Apps Script（gas/dispatch.gs，交易日 20:15～20:45）
 | `docs/` | GitHub Pages 靜態網站與其 JSON |
 | `data/` | 集保快照（`holders/`）、全市場行情快取 |
 | `paper_trading/` | 模擬交易狀態與報告 |
-| `backtest_results*.json` | 每週回測原始結果，`build_backtest_docs.py` 的輸入 |
+| `backtest_results/` | 每週回測 18 份原始結果，`build_backtest_docs.py` 的輸入 |
 | `gas/` | Google Apps Script 排程觸發 |
 | `tests/` | pytest |
 | `回測數據/`、`notes/` | 研究筆記與一次性回測報告 |

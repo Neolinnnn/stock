@@ -1,5 +1,5 @@
 """
-將 backtest_results*.json 整合為 docs/backtest_summary.json，
+將 backtest_results/backtest_results*.json 整合為 docs/backtest_summary.json，
 backtest_results*_al.json（只用今日行動清單進場）整合為 docs/backtest_summary_al.json，
 並用 indicators/stock_analyzer 對所有持倉中的股票補充趨勢分析。
 
@@ -229,7 +229,7 @@ def _signal_tags(sid: str, date: str, action_list: bool) -> dict:
 
 
 def _process_period(fname: str, label: str, action_list: bool = False) -> dict | None:
-    path = ROOT / fname
+    path = ROOT / 'backtest_results' / fname
     if not path.exists():
         return None
     with open(path, encoding='utf-8') as f:
