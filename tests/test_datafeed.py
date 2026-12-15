@@ -177,3 +177,26 @@ def test_make_dataloader_logs_in_once_per_token(monkeypatch):
     c = datafeed.make_dataloader()
     assert c is not a
     assert logins == ['t1', 't2']
+
+
+def test_quota_breaker_tries_each_token_despite_concurrent_rotation(monkeypatch):
+    """別的執行緒在兩次嘗試之間把 token 轉回已試過的那組：仍要試到未試過的 token，不可誤熔斷。"""
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['t0', 't1', 't2'], raising=False)
+    used = []
+
+    class _DL:
+        def __init__(self):
+            self.idx = datafeed._finmind_token_idx
+
+        def some_method(self, **kw):
+            used.append(self.idx)
+            if self.idx == 2:
+                return 'ok'
+            # 模擬其他執行緒：額度滿後把全域 index 轉回 0
+            datafeed._finmind_token_idx = 0 if self.idx == 1 else 1
+            raise RuntimeError('Requests reach the upper limit.')
+
+    monkeypatch.setattr(datafeed, 'make_dataloader', _DL)
+    assert datafeed.finmind_fetch('some_method') == 'ok'
+    assert used == [0, 1, 2]
+    assert datafeed._finmind_tripped is None

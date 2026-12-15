@@ -111,6 +111,7 @@ _dl_local = threading.local()
 # 每個 workflow step 是獨立行程，下一步會重新嘗試一次。
 _finmind_tripped = None
 _trip_lock = threading.Lock()
+_token_lock = threading.Lock()   # 保護 _finmind_token_idx 的讀取與輪替
 
 
 class FinMindUnavailable(RuntimeError):
@@ -157,8 +158,21 @@ def finmind_fetch(method_name: str, **kwargs):
     n = max(1, len(_FINMIND_TOKENS))
     last_err = None
     all_hard_quota = True   # 每組都明確回「額度滿」（不含 KeyError('data') 這種曖昧訊號）
-    for attempt in range(n):
-        dl = make_dataloader()
+    # 以本次呼叫實際試過的 token 判定「全部額度滿」：daily_scan 多執行緒共用
+    # _finmind_token_idx，別的執行緒可能在兩次嘗試之間把它轉走，單純數次數
+    # 會重複打同一組、漏掉仍可用的 token，進而誤觸熔斷。
+    tried = set()
+    while True:
+        with _token_lock:
+            if _finmind_token_idx in tried:
+                untried = [i for i in range(n) if i not in tried]
+                if not untried:
+                    break
+                _finmind_token_idx = untried[0]
+            cur = _finmind_token_idx
+            # 在鎖內取 loader，確保拿到的就是 cur 這組 token
+            dl = make_dataloader()
+        tried.add(cur)
         method = getattr(dl, method_name)
         try:
             return retry(method, max_retries=2, base_delay=2.0, **kwargs)
@@ -171,9 +185,11 @@ def finmind_fetch(method_name: str, **kwargs):
                 raise
             if isinstance(e, KeyError):
                 all_hard_quota = False
-            if len(_FINMIND_TOKENS) > 1:
-                _finmind_token_idx = (_finmind_token_idx + 1) % len(_FINMIND_TOKENS)
-                print(f'  [FinMind] 額度已滿，切換至 token[{_finmind_token_idx}]')
+            if n > 1:
+                with _token_lock:
+                    if _finmind_token_idx == cur:   # 別的執行緒已轉走就不再轉
+                        _finmind_token_idx = (cur + 1) % n
+                        print(f'  [FinMind] 額度已滿，切換至 token[{_finmind_token_idx}]')
     # KeyError('data') 也可能只是單檔異常，不足以讓整個行程停用 FinMind
     if not all_hard_quota:
         raise last_err
