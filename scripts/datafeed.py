@@ -13,6 +13,7 @@ yfinance 備援」整併於此，作為全專案唯一的取數入口，避免�
 """
 import os
 import json
+import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -36,6 +37,34 @@ def _is_permanent(e) -> bool:
     return any(k in s for k in _PERMANENT_ERR)
 
 
+# 額度滿／IP 被封時，同一組 token 立刻重試結果一定一樣，只會多燒請求。
+# 額度滿交給 finmind_fetch 換 token；IP 被封則觸發熔斷（見 finmind_fetch）。
+# 前例：2026-12-15 額度滿後逐檔重試，打了 1,443 次（平常約 650 次）並被封 IP，
+# daily_scan 步驟從 8 分鐘拖到 25 分鐘。
+_QUOTA_ERR = ('upper limit', 'quota')
+_BANNED_ERR = ('ip banned',)
+
+
+def _is_quota(e) -> bool:
+    s = str(e).lower()
+    # KeyError('data') = FinMind 回傳無 data 欄位，通常是限流的另一種表現
+    return (any(k in s for k in _QUOTA_ERR)
+            or (isinstance(e, KeyError) and str(e) == "'data'"))
+
+
+def _is_banned(e) -> bool:
+    s = str(e).lower()
+    return any(k in s for k in _BANNED_ERR)
+
+
+def _no_retry(e) -> bool:
+    """重試也不會變、且只會多燒請求的錯誤。KeyError('data') 不在此列，
+    因它也可能是暫時性異常，維持原本的重試行為。"""
+    if isinstance(e, KeyError):
+        return _is_permanent(e) or _is_banned(e)
+    return _is_permanent(e) or _is_quota(e) or _is_banned(e)
+
+
 def retry(fn, *args, max_retries: int = 3, base_delay: float = 3.0, **kwargs):
     """對 fn(*args, **kwargs) 執行最多 max_retries 次重試，
     每次等待 base_delay * 2^attempt 秒（指數退避）。
@@ -46,7 +75,7 @@ def retry(fn, *args, max_retries: int = 3, base_delay: float = 3.0, **kwargs):
         try:
             return fn(*args, **kwargs)
         except Exception as e:
-            if attempt == max_retries or _is_permanent(e):
+            if attempt == max_retries or _no_retry(e):
                 raise
             wait = base_delay * (2 ** attempt)
             print(f'    [retry {attempt+1}/{max_retries}] {fn.__name__ if hasattr(fn,"__name__") else "call"} 失敗，{wait:.0f}s 後重試…（{e}）')
@@ -72,43 +101,101 @@ def collect_tokens():
         print(f'[FinMind] 載入 {len(tokens)} 組 token')
 
 
+# DataLoader 快取：每次新建都會 login_by_token，多打一次 user_info 請求，
+# 且無法重用 HTTP 連線。以「執行緒 × token」為單位快取——daily_scan 以
+# ThreadPoolExecutor 並行抓取，requests.Session 不保證跨執行緒安全，故不跨執行緒共用。
+_dl_local = threading.local()
+
+# 熔斷：IP 被封、或所有 token 額度皆滿時設定原因字串，本行程內後續呼叫一律
+# 直接拋出 FinMindUnavailable，不再打 FinMind（呼叫端既有的快取／yfinance 備援照常接手）。
+# 每個 workflow step 是獨立行程，下一步會重新嘗試一次。
+_finmind_tripped = None
+_trip_lock = threading.Lock()
+_token_lock = threading.Lock()   # 保護 _finmind_token_idx 的讀取與輪替
+
+
+class FinMindUnavailable(RuntimeError):
+    """FinMind 已熔斷（IP 被封或額度耗盡），本行程不再呼叫。"""
+
+
+def _trip(reason: str):
+    global _finmind_tripped
+    with _trip_lock:
+        if _finmind_tripped is None:
+            _finmind_tripped = reason
+            print(f'  [FinMind] ⛔ 熔斷：{reason}；本行程後續請求改走快取／備援')
+
+
 def make_dataloader():
     collect_tokens()
-    from FinMind.data import DataLoader
-    dl = DataLoader()
     if not _FINMIND_TOKENS:
-        return dl
+        from FinMind.data import DataLoader
+        return DataLoader()
     token = _FINMIND_TOKENS[_finmind_token_idx % len(_FINMIND_TOKENS)]
-    try:
-        dl.login_by_token(api_token=token)
-    except Exception:
-        pass
+    cache = getattr(_dl_local, 'loaders', None)
+    if cache is None:
+        cache = _dl_local.loaders = {}
+    dl = cache.get(token)
+    if dl is None:
+        from FinMind.data import DataLoader
+        dl = DataLoader()
+        try:
+            dl.login_by_token(api_token=token)
+        except Exception:
+            pass
+        cache[token] = dl
     return dl
 
 
 def finmind_fetch(method_name: str, **kwargs):
-    """呼叫 FinMind DataLoader 方法；額度超限時自動輪替 token。"""
+    """呼叫 FinMind DataLoader 方法；額度超限時自動輪替 token。
+
+    IP 被封或所有 token 額度皆滿時熔斷，之後的呼叫直接拋 FinMindUnavailable。"""
     global _finmind_token_idx
+    if _finmind_tripped:
+        raise FinMindUnavailable(_finmind_tripped)
     collect_tokens()
     n = max(1, len(_FINMIND_TOKENS))
     last_err = None
-    for attempt in range(n):
-        dl = make_dataloader()
+    all_hard_quota = True   # 每組都明確回「額度滿」（不含 KeyError('data') 這種曖昧訊號）
+    # 以本次呼叫實際試過的 token 判定「全部額度滿」：daily_scan 多執行緒共用
+    # _finmind_token_idx，別的執行緒可能在兩次嘗試之間把它轉走，單純數次數
+    # 會重複打同一組、漏掉仍可用的 token，進而誤觸熔斷。
+    tried = set()
+    while True:
+        with _token_lock:
+            if _finmind_token_idx in tried:
+                untried = [i for i in range(n) if i not in tried]
+                if not untried:
+                    break
+                _finmind_token_idx = untried[0]
+            cur = _finmind_token_idx
+            # 在鎖內取 loader，確保拿到的就是 cur 這組 token
+            dl = make_dataloader()
+        tried.add(cur)
         method = getattr(dl, method_name)
         try:
             return retry(method, max_retries=2, base_delay=2.0, **kwargs)
         except Exception as e:
             last_err = e
-            err_s = str(e).lower()
-            # KeyError('data') = FinMind 回傳無 data 欄位，通常是限流的另一種表現
-            is_quota = ('upper limit' in err_s or 'quota' in err_s or
-                        (isinstance(e, KeyError) and str(e) == "'data'"))
-            if is_quota and len(_FINMIND_TOKENS) > 1:
-                _finmind_token_idx = (_finmind_token_idx + 1) % len(_FINMIND_TOKENS)
-                print(f'  [FinMind] 額度已滿，切換至 token[{_finmind_token_idx}]')
-                continue
-            raise
-    raise last_err
+            if _is_banned(e):
+                _trip(f'IP 被封（{e}）')
+                raise FinMindUnavailable(_finmind_tripped) from e
+            if not _is_quota(e):
+                raise
+            if isinstance(e, KeyError):
+                all_hard_quota = False
+            if n > 1:
+                with _token_lock:
+                    if _finmind_token_idx == cur:   # 別的執行緒已轉走就不再轉
+                        _finmind_token_idx = (cur + 1) % n
+                        print(f'  [FinMind] 額度已滿，切換至 token[{_finmind_token_idx}]')
+    # KeyError('data') 也可能只是單檔異常，不足以讓整個行程停用 FinMind
+    if not all_hard_quota:
+        raise last_err
+    # 每組 token 都回額度滿：繼續打只會被封 IP
+    _trip(f'{n} 組 token 額度皆滿（{last_err}）')
+    raise FinMindUnavailable(_finmind_tripped) from last_err
 
 
 class CachedStock:
