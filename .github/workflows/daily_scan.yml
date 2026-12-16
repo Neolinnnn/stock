@@ -269,6 +269,15 @@ jobs:
           # 產生靜態頁：docs/agents/<date>.html（永久網址）+ index.html（指向最新）
           python agents/build_preview.py --docs
 
+      - name: Build 老王框架燈號 (docs/laowang/status.json)
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
+        run: |
+          # 讀本次產出的 docs/stocks/*.json 算個股燈號；大盤另抓 FinMind，抓不到就只算個股
+          python scripts/build_laowang.py || python scripts/build_laowang.py --no-market
+
       - name: Audit static content (健檢報告)
         continue-on-error: true
         run: python scripts/audit_docs.py

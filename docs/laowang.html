@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老王框架 · 非官方學習筆記</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg:#0b0e14; --card:#161a22; --border:#272c37;
+    --text:#e8eaed; --sub:#a8b2c1; --green:#2ecc71;
+    --red:#e74c3c; --yellow:#f1b143; --blue:#4ea1f3;
+    --accent:#3d8bfd; --accent2:#7c5cff; --card-hover:#1b2029;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  header{background:rgba(17,21,29,.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:50;
+    border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  header h1{font-size:17px;font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  header .back{color:var(--sub);text-decoration:none;font-size:13px;}
+  header .back:hover{color:var(--text);}
+  nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+  nav::-webkit-scrollbar{display:none;}
+  nav a{color:var(--sub);text-decoration:none;padding:5px 13px;border-radius:8px;font-size:13px;white-space:nowrap;}
+  nav a:hover{background:var(--card-hover);color:var(--text);}
+  nav a.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+  main{padding:20px 24px;max-width:1100px;margin:0 auto;}
+  section{display:none;} section.on{display:block;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;}
+  .card h2{font-size:15px;margin-bottom:10px;}
+  .card h3{font-size:14px;margin-bottom:6px;}
+  .muted{color:var(--sub);font-size:12px;}
+  .notice{background:#1b2029;border-left:3px solid var(--yellow);padding:12px 14px;border-radius:0 8px 8px 0;margin-bottom:16px;font-size:13px;}
+  .notice p+p{margin-top:4px;}
+  ul.pts{padding-left:18px;} ul.pts li{margin:4px 0;}
+  .tag{display:inline-block;font-size:11px;color:var(--sub);border:1px solid var(--border);border-radius:20px;padding:0 8px;margin-left:6px;vertical-align:middle;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+  .grid .card{margin-bottom:0;}
+  /* 狀態色：沿用台股慣例，紅＝偏多、綠＝偏空 */
+  .st{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap;}
+  .st-bull{background:rgba(231,76,60,.18);color:#ff7b6b;}
+  .st-bull-lite{background:rgba(241,177,67,.15);color:var(--yellow);}
+  .st-neutral{background:#232835;color:var(--sub);}
+  .st-bear-lite{background:rgba(78,161,243,.15);color:var(--blue);}
+  .st-bear{background:rgba(46,204,113,.15);color:var(--green);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;}
+  .chip{cursor:pointer;border:1px solid var(--border);background:#13161d;color:var(--text);border-radius:20px;padding:3px 12px;font-size:12px;}
+  .chip.on{border-color:var(--accent);background:rgba(61,139,253,.15);}
+  .chip b{font-variant-numeric:tabular-nums;margin-left:4px;}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
+  .filters input,.filters select{background:#13161d;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:13px;}
+  .tbl-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+  td,th{padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;font-size:13px;white-space:nowrap;}
+  td.l,th.l{text-align:left;}
+  th{color:var(--sub);font-weight:500;}
+  tr.row{cursor:pointer;} tr.row:hover td{background:var(--card-hover);}
+  tr.detail td{background:#12151c;white-space:normal;text-align:left;}
+  .ok{color:#ff7b6b;} .ng{color:var(--green);} .na{color:#5c6475;}
+  a.sid{color:var(--blue);text-decoration:none;}
+  .mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px;}
+  .mkt .card{margin-bottom:0;}
+  .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .ma-row{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:6px;}
+  .stale{color:var(--yellow);font-size:11px;margin-left:4px;}
+  dl.gl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;}
+  dl.gl dt{font-weight:600;} dl.gl dd{color:var(--sub);}
+  .mist{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;}
+  .mist .d{color:var(--sub);font-variant-numeric:tabular-nums;}
+  footer{max-width:1100px;margin:0 auto;padding:8px 24px 32px;color:var(--sub);font-size:12px;}
+  @media(max-width:640px){
+    header{padding:8px 12px;gap:6px;} header h1{font-size:15px;flex:1;}
+    nav{width:100%;order:3;}
+    main{padding:12px;}
+    .hide-sm{display:none;}
+    dl.gl,.mist{grid-template-columns:1fr;} dl.gl dd{margin-bottom:6px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧭 老王框架</h1>
+  <a class="back" href="./index.html">← 回主站</a>
+  <nav id="tabs">
+    <a href="#today" data-tab="today">今日燈號</a>
+    <a href="#framework" data-tab="framework">框架總覽</a>
+    <a href="#rules" data-tab="rules">判讀規則</a>
+    <a href="#mistakes" data-tab="mistakes">他也會看錯</a>
+    <a href="#glossary" data-tab="glossary">術語</a>
+    <a href="#about" data-tab="about">說明與免責</a>
+  </nav>
+</header>
+
+<main>
+  <div class="notice" id="notice">載入中…</div>
+
+  <section id="sec-today">
+    <div class="mkt" id="market"></div>
+    <div class="card">
+      <h2>觀察股燈號 <span class="muted" id="today-meta"></span></h2>
+      <div class="chips" id="state-chips"></div>
+      <div class="filters">
+        <input id="q" type="search" placeholder="代號或名稱" aria-label="搜尋個股">
+        <select id="sector" aria-label="族群"><option value="">全部族群</option></select>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th class="l">個股</th><th class="l hide-sm">族群</th><th class="l">狀態</th><th>收盤</th>
+            <th title="收盤是否站上">5日</th><th>10日</th><th>月線</th><th>季線</th>
+            <th class="hide-sm">外資</th><th class="hide-sm">投信</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:8px">點一列可看成立的框架條件。○＝收盤站上該線、●＝跌破、—＝資料不足。外資／投信為連買（+）或連賣（−）天數。</p>
+    </div>
+  </section>
+
+  <section id="sec-framework">
+    <div class="card">
+      <h2>五種均線狀態</h2>
+      <div class="tbl-wrap"><table><thead><tr><th class="l">狀態</th><th class="l">條件</th><th class="l">代表</th></tr></thead><tbody id="states"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>不同標的看不同的線</h2>
+      <div class="tbl-wrap"><table><thead><tr><th class="l">標的</th><th class="l">短線</th><th class="l">波段</th></tr></thead><tbody id="lenses"></tbody></table></div>
+      <ul class="pts" id="lens-notes" style="margin-top:10px"></ul>
+    </div>
+    <div class="card">
+      <h2>不同行情的側重</h2>
+      <ul class="pts" id="regimes"></ul>
+    </div>
+  </section>
+
+  <section id="sec-rules"><div class="grid" id="rules"></div></section>
+
+  <section id="sec-mistakes">
+    <div class="card">
+      <h2>他自己承認看錯的案例</h2>
+      <p class="muted" style="margin-bottom:10px">放這頁是為了提醒：框架是語言，不是必勝公式。他自己也強調看錯是必然，所以要停損。</p>
+      <div class="mist" id="mistakes"></div>
+    </div>
+    <div class="card"><h2>這份筆記的限制</h2><ul class="pts" id="limits"></ul></div>
+  </section>
+
+  <section id="sec-glossary"><div class="card"><h2>術語</h2><dl class="gl" id="glossary"></dl></div></section>
+
+  <section id="sec-about">
+    <div class="card"><h2>資料來源</h2><ul class="pts" id="source"></ul></div>
+    <div class="card">
+      <h2>每日燈號怎麼算</h2>
+      <ul class="pts" id="method"></ul>
+    </div>
+    <div class="card"><h2>免責聲明</h2><ul class="pts" id="disclaimer"></ul></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const TONE = {'四海遊龍':'bull','三陽開泰':'bull-lite','均線糾結':'neutral','三生無奈':'bear-lite','四面楚歌':'bear','無資料':'neutral'};
+const ORDER = ['四海遊龍','三陽開泰','均線糾結','三生無奈','四面楚歌','無資料'];
+const stateTag = s => `<span class="st st-${TONE[s] || 'neutral'}">${esc(s)}</span>`;
+const mark = v => v === true ? '<span class="ok">○</span>' : v === false ? '<span class="ng">●</span>' : '<span class="na">—</span>';
+const fmt = v => v == null ? '—' : Number(v).toLocaleString('zh-TW', {maximumFractionDigits: 2});
+const streakTxt = n => !n ? '<span class="na">—</span>' : n > 0 ? `<span class="ok">+${n}</span>` : `<span class="ng">${n}</span>`;
+
+let STATUS = null, FILTER = {state: '', q: '', sector: ''}, OPEN = new Set();
+
+// ── 分頁（以網址 # 切換，可直接分享某一頁）────────────
+function showTab() {
+  const tab = (location.hash || '#today').slice(1);
+  const valid = ['today','framework','rules','mistakes','glossary','about'];
+  const t = valid.includes(tab) ? tab : 'today';
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'sec-' + t));
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === t));
+}
+window.addEventListener('hashchange', showTab);
+
+// ── 靜態框架內容 ────────────────────────────────────
+function renderFramework(f) {
+  $('notice').innerHTML = `<p><b>非官方學習筆記</b>：${esc(f.source.notice)}</p>` +
+    `<p>每日燈號只描述框架中哪些條件成立，不是買賣建議。</p>`;
+  $('states').innerHTML = f.states.map(s =>
+    `<tr><td class="l">${stateTag(s.name)}</td><td class="l" style="white-space:normal">${esc(s.condition)}</td><td class="l" style="white-space:normal">${esc(s.meaning)}</td></tr>`).join('');
+  $('lenses').innerHTML = f.lenses.map(l =>
+    `<tr><td class="l" style="white-space:normal">${esc(l.target)}</td><td class="l">${esc(l.short)}</td><td class="l">${esc(l.swing)}</td></tr>`).join('');
+  $('lens-notes').innerHTML = f.lenses.map(l => `<li><b>${esc(l.target)}</b>：${esc(l.note)}</li>`).join('');
+  $('regimes').innerHTML = f.regimes.map(r => `<li><b>${esc(r.period)}</b>：${esc(r.focus)}</li>`).join('');
+  $('rules').innerHTML = f.rules.map(r =>
+    `<div class="card"><h3>${esc(r.title)}<span class="tag">${esc(r.env)}</span></h3>` +
+    `<ul class="pts">${r.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`).join('');
+  $('mistakes').innerHTML = f.mistakes.map(m => `<div class="d">${esc(m.date)}</div><div>${esc(m.text)}</div>`).join('');
+  $('limits').innerHTML = f.limits.map(x => `<li>${esc(x)}</li>`).join('');
+  $('glossary').innerHTML = f.glossary.map(g => `<dt>${esc(g.term)}</dt><dd>${esc(g.def)}</dd>`).join('');
+  $('source').innerHTML = [f.source.channel, '整理範圍：' + f.source.scope, '整理方式：' + f.source.method, f.source.notice]
+    .map(x => `<li>${esc(x)}</li>`).join('');
+  $('disclaimer').innerHTML = f.disclaimer.map(x => `<li>${esc(x)}</li>`).join('');
+  $('foot').textContent = f.disclaimer[0];
+}
+
+// ── 每日燈號 ────────────────────────────────────────
+function renderMethod(p) {
+  const items = [
+    '資料：本站每日掃描產出的觀察股日 K（約 90 個交易日）；大盤與櫃買指數另抓約 300 個交易日。',
+    '狀態：以收盤價對 5、10、20（月線）、60（季線）日均線判斷；收盤等於均線不算站上也不算跌破。',
+    '個股 K 線只有約 90 日，所以 20 週線（約 100 日）與 60 週線（約 300 日）顯示「無資料」，不用短資料硬算。',
+    `缺口：近 ${p.gap_lookback} 根 K 線內，今天低點高於昨天高點（多方）或今天高點低於昨天低點（空方）；以「之後的收盤」判斷是否封閉。除權息造成的假缺口目前沒有排除。`,
+    `爆大量：近 ${p.vol_lookback} 根內，成交量達前 ${p.vol_base} 日均量 ${p.vol_ratio} 倍以上的最近一天。`,
+    `前高／前低：今天以前 ${p.hl_lookback} 根 K 線的最高與最低價。`,
+    `收盤距均線 ${p.near_pct}% 以內，標示為「壓在均線上」，框架要求隔天再確認。`,
+    '均線類條件句只在「今天剛穿越」那天出現，避免長期空頭的股票每天重複同一句。',
+    '籌碼只顯示外資、投信連買或連賣的天數；框架強調以實際買賣為準，聯動關係不一定成立。',
+  ];
+  $('method').innerHTML = items.map(x => `<li>${esc(x)}</li>`).join('');
+}
+
+function renderMarket(m) {
+  if (!m) { $('market').innerHTML = '<div class="card muted">大盤資料這次沒有取得，只顯示個股。</div>'; return; }
+  $('market').innerHTML = ['TAIEX', 'TPEx'].map(k => {
+    const x = m[k];
+    if (!x || x.error) return `<div class="card"><h3>${esc(x?.label || k)}</h3><div class="muted">無資料</div></div>`;
+    const lines = [['5日','ma5'],['10日','ma10'],['月線','ma20'],['季線','ma60'],['20週','ma100'],['60週','ma300']];
+    return `<div class="card"><h3>${esc(x.label)} ${stateTag(x.state)}</h3>` +
+      `<div class="big">${fmt(x.close)}</div><div class="muted">${esc(x.date)}</div>` +
+      `<div class="ma-row">${lines.map(([n, key]) => `<span>${n} ${mark(x.above?.[key])} <span class="muted">${fmt(x.ma?.[key])}</span></span>`).join('')}</div>` +
+      (x.notes?.length ? `<ul class="pts" style="margin-top:8px;font-size:13px">${x.notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') +
+      `</div>`;
+  }).join('');
+}
+
+function renderChips() {
+  const sum = STATUS.summary || {};
+  const total = STATUS.stocks.length;
+  const chip = (key, label, n) => `<button class="chip ${FILTER.state === key ? 'on' : ''}" data-state="${esc(key)}">${label}<b>${n}</b></button>`;
+  $('state-chips').innerHTML = chip('', '全部', total) +
+    ORDER.filter(s => sum[s]).map(s => chip(s, esc(s), sum[s])).join('');
+  $('state-chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { FILTER.state = b.dataset.state; renderChips(); renderTable(); });
+}
+
+function detailHtml(s) {
+  const bits = [];
+  if (s.notes?.length) bits.push(`<ul class="pts">${s.notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`);
+  else bits.push('<div class="muted">今天沒有新成立的框架條件。</div>');
+  const ma = s.ma || {};
+  bits.push(`<div class="muted" style="margin-top:6px">5日 ${fmt(ma.ma5)}・10日 ${fmt(ma.ma10)}・月線 ${fmt(ma.ma20)}・季線 ${fmt(ma.ma60)}・20週／60週 無資料</div>`);
+  if (s.prior) bits.push(`<div class="muted">近 60 日前高 ${fmt(s.prior.high)}（距 ${s.prior.to_high_pct}%）・前低 ${fmt(s.prior.low)}（距 +${s.prior.to_low_pct}%）</div>`.replace('+-', '-'));
+  if (s.volume_spike) bits.push(`<div class="muted">最近爆量 ${esc(s.volume_spike.date)}（${s.volume_spike.ratio} 倍均量）高 ${fmt(s.volume_spike.high)}／低 ${fmt(s.volume_spike.low)}</div>`);
+  bits.push(`<div style="margin-top:6px"><a class="sid" href="./index.html?stock=${encodeURIComponent(s.id)}">看個股分析 →</a></div>`);
+  return bits.join('');
+}
+
+function renderTable() {
+  const q = FILTER.q.trim().toLowerCase();
+  const rows = STATUS.stocks
+    .filter(s => !FILTER.state || s.state === FILTER.state)
+    .filter(s => !FILTER.sector || s.sector === FILTER.sector)
+    .filter(s => !q || s.id.includes(q) || (s.name || '').toLowerCase().includes(q))
+    .sort((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || a.id.localeCompare(b.id));
+  if (!rows.length) { $('tbody').innerHTML = '<tr><td class="l muted" colspan="10">沒有符合的個股</td></tr>'; return; }
+  $('tbody').innerHTML = rows.map(s => {
+    const open = OPEN.has(s.id);
+    return `<tr class="row" data-id="${esc(s.id)}">` +
+      `<td class="l">${esc(s.id)} ${esc(s.name)}${s.stale ? `<span class="stale" title="資料日 ${esc(s.date)}">舊資料</span>` : ''}</td>` +
+      `<td class="l hide-sm muted">${esc(s.sector)}</td><td class="l">${stateTag(s.state)}</td>` +
+      `<td>${fmt(s.close)}</td><td>${mark(s.above?.ma5)}</td><td>${mark(s.above?.ma10)}</td>` +
+      `<td>${mark(s.above?.ma20)}</td><td>${mark(s.above?.ma60)}</td>` +
+      `<td class="hide-sm">${streakTxt(s.chip?.foreign_streak)}</td><td class="hide-sm">${streakTxt(s.chip?.trust_streak)}</td></tr>` +
+      (open ? `<tr class="detail"><td colspan="10">${detailHtml(s)}</td></tr>` : '');
+  }).join('');
+  $('tbody').querySelectorAll('tr.row').forEach(tr => tr.onclick = () => {
+    const id = tr.dataset.id; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); renderTable();
+  });
+}
+
+function renderToday(st) {
+  STATUS = st;
+  STATUS.stocks = STATUS.stocks || [];
+  $('today-meta').textContent = `資料日 ${st.data_date || '—'}・產生於 ${st.generated_at || '—'}`;
+  renderMarket(st.market);
+  renderMethod(st.params || {});
+  const sectors = [...new Set(STATUS.stocks.map(s => s.sector).filter(Boolean))].sort();
+  $('sector').innerHTML = '<option value="">全部族群</option>' + sectors.map(s => `<option>${esc(s)}</option>`).join('');
+  renderChips(); renderTable();
+}
+
+$('q').addEventListener('input', e => { FILTER.q = e.target.value; renderTable(); });
+$('sector').addEventListener('change', e => { FILTER.sector = e.target.value; renderTable(); });
+
+showTab();
+const bust = '?v=' + Math.floor(Date.now() / 600000);
+fetch('./laowang/framework.json' + bust).then(r => r.json()).then(renderFramework)
+  .catch(() => { $('notice').textContent = '框架內容載入失敗，請稍後重新整理。'; });
+fetch('./laowang/status.json' + bust).then(r => r.json()).then(renderToday)
+  .catch(() => { $('tbody').innerHTML = '<tr><td class="l muted" colspan="10">今日燈號尚未產生或載入失敗。</td></tr>'; });
+</script>
+</body>
+</html>
