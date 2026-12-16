@@ -2549,8 +2549,30 @@ function hybridCard(p){
     </div>${body}</div>`;
 }
 
+// 今日掃描的當日籌碼：上市法人金額＋追蹤股外資、投信各自的買賣超前 5（舊報告沒有 chipSummary 就不顯示）
+function chipSummaryCard(cs){
+  if(!cs) return '';
+  const m = cs.market||{};
+  const amt = v => `<span class="${v>=0?'chip-pos':'chip-neg'}">${sign(v)}${Number(v).toFixed(2)} 億</span>`;
+  const mkt = m.date
+    ? ['外資','投信','自營','合計'].map(k=>`<span style="white-space:nowrap">${k} ${amt(m[k])}</span>`).join('')
+    : '<span style="color:var(--sub)">證交所資料未取得</span>';
+  const list = rs => rs.length ? rs.map(r=>`<span style="white-space:nowrap"><span style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)" onclick="goToStock('${escHtml(r.id)}')" title="點擊查看個股分析">${escHtml(r.name)}</span> ${chip(r.lots)}</span>`).join('、')
+    : '<span style="color:var(--sub)">無</span>';
+  const col = k => { const t=(cs.tracked||{})[k]; if(!t) return '';
+    return `<div><div style="font-weight:700;margin-bottom:2px">${k}<span style="font-weight:400;color:var(--sub);font-size:11px;margin-left:6px">買超 ${t.n_buy} 檔・賣超 ${t.n_sell} 檔</span></div>
+      <div style="line-height:1.8">買超：${list(t.buy)}</div><div style="line-height:1.8">賣超：${list(t.sell)}</div></div>`; };
+  return `<div class="card" style="padding:10px 14px">
+    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px">
+      <span class="card-title" style="margin:0">💰 當日籌碼</span><span style="color:var(--sub)">上市三大法人</span>${mkt}
+    </div>
+    <div class="grid-2" style="gap:8px 16px;margin:8px 0 0;font-size:12px">${col('外資')}${col('投信')}</div>
+    <div style="font-size:11px;color:var(--sub);margin-top:4px">金額為證交所上市三大法人買賣超；排行為追蹤 ${cs.n_tracked} 檔當日買賣超張數的前 5 名</div>
+  </div>`;
+}
+
 function renderDaily(data){
-  const {meta,qualified,sectors,chips,stocks,positions} = data;
+  const {meta,qualified,sectors,chips,stocks,positions,chipSummary} = data;
   const date     = meta['掃描日期']||'—';
   const idx      = meta['加權指數'];
   const chg      = meta['漲跌幅%'];
@@ -2588,6 +2610,7 @@ function renderDaily(data){
   <!-- 今日漲跌熱力圖：需要前一交易日收盤價，非同步載入後填入（見 fillHeatmap） -->
   ${_lwMarketCard(lw, date)}
   <div class="card hm-card" id="sector-heatmap"><div class="hm-head"><div class="card-title">今日漲跌熱力圖</div>載入前一交易日價格…</div></div>
+  ${chipSummaryCard(chipSummary)}
   ${marketTempCard(_MKT_TEMP=marketTemp(positions, qualified))}
   ${hybridCard(positions)}
   ${coverage<100?`<div class="card" style="margin-bottom:8px;border-left:3px solid var(--yellow);padding:8px 14px">

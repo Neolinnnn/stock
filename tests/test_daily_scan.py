@@ -277,3 +277,71 @@ def test_broker_health_line_reports_total_failure():
     assert '0/1 檔成功' in line and '403' in line
     ok = {'A': [{'id': '1', 'broker': {'source': 'histock'}}]}
     assert ds['broker_health_line'](ok) == '🏦 分點抓取：1/1 檔成功'
+
+
+# ── 當日籌碼摘要 ──────────────────────────────────────────────
+# 證交所 BFI82U 2026-12-16 實際回傳（買進、賣出、買賣差額，單位：元）
+_BFI82U_20261216 = {'stat': 'OK', 'date': '20261216', 'data': [
+    ['自營商(自行買賣)', '13,084,969,034', '13,796,667,456', '-711,698,422'],
+    ['自營商(避險)', '6,647,345,249', '2,560,902,614', '4,086,442,635'],
+    ['投信', '36,747,188,250', '35,564,987,025', '1,182,201,225'],
+    ['外資及陸資(不含外資自營商)', '359,428,404,347', '359,372,740,296', '55,664,051'],
+    ['外資自營商', '0', '0', '0'],
+    ['合計', '415,907,906,880', '411,295,297,391', '4,612,609,489']]}
+
+
+def test_market_institutional_parses_twse_and_sums_to_total():
+    m = ds['parse_market_institutional'](_BFI82U_20261216, '20261216')
+    assert m == {'date': '2026-12-16', '外資': 0.56, '投信': 11.82, '自營': 33.75, '合計': 46.13}
+
+
+def test_market_institutional_rejects_wrong_date_missing_row_or_mismatch():
+    parse = ds['parse_market_institutional']
+    assert parse(_BFI82U_20261216, '20261217') == {}          # 不是當日
+    assert parse({'stat': '很抱歉，沒有符合條件的資料'}, '20261216') == {}
+    rows = _BFI82U_20261216['data']
+    missing = {**_BFI82U_20261216, 'data': [r for r in rows if r[0] != '自營商(自行買賣)']}
+    assert parse(missing, '20261216') == {}                  # 少一列
+    altered = {**_BFI82U_20261216, 'data': [r[:3] + ['1,000'] if r[0] == '投信' else r for r in rows]}
+    assert parse(altered, '20261216') == {}                  # 三類相加對不上合計
+
+
+def _chip_stock(sid, foreign, trust, date='2026-12-16'):
+    return {'id': sid, 'name': f'股{sid}',
+            'chip': {'date': date, '外資': foreign, '投信': trust} if date else {}}
+
+
+def _chip_sectors():
+    return {
+        'A': {'stocks': [_chip_stock('1', 500, -30), _chip_stock('2', -800, 40),
+                         _chip_stock('3', 0, 0), _chip_stock('6', 200, -10)]},
+        'B': {'stocks': [_chip_stock('1', 500, -30),                    # 跨族群重複，只算一次
+                         _chip_stock('4', 900, 10, date='2026-12-15'),  # 非當日，不列入
+                         _chip_stock('5', 100, -200, date=None)]},      # 已清空，不列入
+    }
+
+
+def test_chip_summary_ranks_foreign_and_trust_separately():
+    cs = ds['build_chip_summary'](_chip_sectors(), {}, '2026-12-16', top=1)
+    assert cs['n_tracked'] == 4
+    f, t = cs['tracked']['外資'], cs['tracked']['投信']
+    assert f['buy'] == [{'id': '1', 'name': '股1', 'sector': 'A', 'lots': 500}]   # 只取前 1
+    assert [r['id'] for r in f['sell']] == ['2']
+    assert (f['n_buy'], f['n_sell']) == (2, 1)                 # 0 張不算買也不算賣
+    assert [r['id'] for r in t['buy']] == ['2'] and [r['id'] for r in t['sell']] == ['1']
+    assert (t['n_buy'], t['n_sell']) == (1, 2)
+
+
+def test_chip_summary_markdown_shows_market_and_both_rankings():
+    cs = ds['build_chip_summary'](
+        _chip_sectors(), ds['parse_market_institutional'](_BFI82U_20261216, '20261216'), '2026-12-16')
+    md = ''.join(ds['chip_summary_markdown'](cs))
+    assert '外資 +0.56｜投信 +11.82｜自營 +33.75｜合計 +46.13' in md
+    assert '外資買超前 2（張）：股1 +500、股6 +200' in md
+    assert '投信賣超前 2（張）：股1 -30、股6 -10' in md
+    assert '證交所資料未取得' in ''.join(ds['chip_summary_markdown']({**cs, 'market': {}}))
+    assert ds['chip_summary_markdown'](None) == []              # 舊報告不加段落
+    s = ds['build_summary']('20261216', {}, {'A': [_row('1')]}, None)
+    assert '## 當日籌碼' not in ds['summary_to_markdown'](s)
+    s['chip_summary'] = cs
+    assert '## 當日籌碼' in ds['summary_to_markdown'](s)
