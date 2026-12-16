@@ -1,0 +1,54 @@
+name: 訊號實驗室回測（手動）
+
+# 以最新 FinMind 資料重跑 scripts/backtest_signal_lab.py → docs/signal_lab.json。
+# 內容：BUY 訊號變體 × 乖離門檻 × 同時持倉上限 × 名額排序（CV 夏普高→低／低→高），
+# 報酬已扣來回成本，並附等權組合的累計報酬與最大回撤（port_ret / port_dd）。
+# 只手動觸發：約 100 次 FinMind 呼叫，避免與日掃描、週六實驗室回測搶額度。
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: signal-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          # ta==0.5.25 (FinMind dep) fails to build with setuptools>=68
+          pip install "setuptools<68" -q
+          pip install -r requirements.txt
+
+      - name: Run signal lab
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
+        run: python scripts/backtest_signal_lab.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/signal_lab.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "auto: 訊號實驗室回測更新 $(TZ='Asia/Taipei' date '+%Y-%m-%d')"
+          git checkout -- .
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::push 連續失敗 3 次，結果未發佈"
+          exit 1

@@ -44,6 +44,10 @@ PHASE2_TIMEOUT = 25     # Phase 2 未創新高的時間停損（交易日）
 # （8~15 檔皆在 +1.6~+2.6%），因為名額有限時夏普排序會濾掉邊緣候選。
 MAX_CONCURRENT = 12
 
+# 來回交易成本（手續費 0.1425%×2 未折讓＋證交稅 0.3%），與 backtest_signal_lab.COST 同值。
+# 出場記錄另存扣成本後的 net_return_pct；return_pct 維持毛報酬，既有頁面不受影響。
+ROUND_TRIP_COST_PCT = 0.585
+
 
 # ── 進場閘門 ──────────────────────────────────────────────────────────────────
 
@@ -118,9 +122,11 @@ def _step_holding(pos: dict, price: float, ma10: float | None) -> dict | None:
     sl_price      = entry * (1 - PHASE1_SL)
 
     def _close(reason):
+        gross = (price - entry) / entry * 100
         return {
             'exit_price':  round(price, 2),
-            'return_pct':  round((price - entry) / entry * 100, 2),
+            'return_pct':  round(gross, 2),
+            'net_return_pct': round(gross - ROUND_TRIP_COST_PCT, 2),
             'exit_reason': reason,
         }
 
@@ -204,6 +210,7 @@ def update_positions(today: str, scan_lookup: dict, taiex_bull: bool,
             new_exits.append({'id': sid, 'name': pos['name'],
                               'exit_price': exit_rec['exit_price'],
                               'return_pct': exit_rec['return_pct'],
+                              'net_return_pct': exit_rec['net_return_pct'],
                               'exit_reason': exit_rec['exit_reason'],
                               'holding_days': _holding_days(pos.get('entry_date'), today)})
         else:
