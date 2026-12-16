@@ -363,6 +363,14 @@
   #lw-tooltip{position:fixed;z-index:500;background:var(--card);border:1px solid var(--border);border-radius:10px;
     padding:12px 14px;min-width:220px;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;font-size:12px;line-height:1.7;}
   #lw-tooltip.show{display:block;}
+  #sp-laowang .lw-ma{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0;}
+  #sp-laowang .lw-ma div{background:#13161d;border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px;}
+  #sp-laowang .lw-ma b{display:block;font-size:13px;font-variant-numeric:tabular-nums;}
+  #sp-laowang .lw-row{font-size:12px;color:var(--sub);line-height:1.8;}
+  #sp-laowang ul{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.8;}
+  .hm-mode{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .hm-mode button{background:none;border:0;color:var(--sub);font-size:11px;padding:2px 8px;cursor:pointer;}
+  .hm-mode button.on{background:var(--accent);color:#fff;}
   #lw-tooltip .lw-tt-h{font-size:14px;font-weight:700;margin-bottom:4px;}
   #lw-tooltip ul{margin:6px 0 0;padding-left:16px;color:var(--sub);}
   #bt-tooltip .bt-tt-header{font-size:15px;font-weight:700;margin-bottom:2px;}
@@ -882,6 +890,8 @@ async function initStockPage(){
       <div class="quotebar" data-dash="quotebar"></div>
       <div class="grid" data-dash="grid"></div>
     </div>
+    <!-- 老王框架：docs/laowang/status.json 的這檔明細，與個股資料同日才顯示 -->
+    <div id="sp-laowang" class="sp-card" style="display:none;margin-top:10px;"></div>
     <div id="sp-suggest-wrap" class="sp-card" style="display:none;margin-top:10px;">
       <h3>操作建議</h3>
       <div id="sp-suggest" style="font-size:13px;line-height:1.7;color:var(--sub);"></div>
@@ -925,7 +935,7 @@ async function loadStock(sid){
   document.getElementById('stock-dd').classList.remove('show');
   const st = document.getElementById('sp-status');
   st.textContent = '載入中…';
-  ['sp-dash','sp-suggest-wrap'].forEach(id=>document.getElementById(id).style.display='none');
+  ['sp-dash','sp-suggest-wrap','sp-laowang'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById('sp-header').innerHTML='';
   ['fund-revenue','fund-eps','fund-margins'].forEach(id=>{
     const el=document.getElementById(id);
@@ -969,6 +979,7 @@ function spRender(d){
 
   document.getElementById('sp-suggest-wrap').style.display = '';
   spRenderSuggestion(d);
+  _lwStockCard(d);
   loadFundamentals(d.stock_id);
 }
 
@@ -2173,6 +2184,78 @@ function _lwMarketCard(lw, date){
   </div>`;
 }
 
+// 個股分析頁的老王區塊（完整明細在 status.json，只有最新一天）
+let _LW_FULL = null;
+function _lwFull(){
+  if(!_LW_FULL) _LW_FULL = fetchJSON(`./laowang/status.json?v=${Math.floor(Date.now()/600000)}`)
+    .catch(()=>{ _LW_FULL = null; return null; });
+  return _LW_FULL;
+}
+
+let _lwTok = 0;
+async function _lwStockCard(d){
+  const el = document.getElementById('sp-laowang');
+  const sid = String(d.stock_id||d.id||'');
+  const tok = ++_lwTok;
+  const full = await _lwFull();
+  if(tok !== _lwTok || !el) return;   // 等待期間已切到別檔
+  const s = full && (full.stocks||[]).find(x=>x.id===sid);
+  const lastDate = ((d.ohlcv||{}).date||[]).slice(-1)[0] || null;
+  const head = `<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧭 老王框架
+    ${s?`<span class="lw-st lw-${LW_TONE[s.state]||'n'}" style="cursor:default">${escHtml(s.state)}</span>`:''}
+    <a href="./laowang.html#framework" style="margin-left:auto;font-size:12px;font-weight:400;color:var(--accent)">框架說明 →</a></h3>`;
+  if(!s){
+    el.innerHTML = head + `<div class="lw-row">這檔目前沒有老王燈號資料。</div>`;
+    el.style.display = '';
+    return;
+  }
+  if(lastDate && s.date !== lastDate){
+    el.innerHTML = head + `<div class="lw-row" style="color:var(--yellow)">⚠️ 燈號是 ${escHtml(s.date)} 的收盤，這檔個股資料已到 ${escHtml(lastDate)}，等下次燈號更新再看。</div>`;
+    el.style.display = '';
+    return;
+  }
+  const n = v => v==null ? '—' : Number(v).toLocaleString('zh-TW',{maximumFractionDigits:2});
+  const MA = [['ma5','5日'],['ma10','10日'],['ma20','月線'],['ma60','季線'],['ma100','100日'],['ma300','300日']];
+  const ma = MA.filter(([k])=>s.ma && s.ma[k]!=null).map(([k,l])=>{
+    const a = s.above && s.above[k];
+    return `<div>${l}<b>${n(s.ma[k])}</b><span class="${a==null?'flat':a?'up':'dn'}">${a==null?'—':a?'○ 站上':'● 跌破'}</span></div>`;
+  }).join('');
+  const rows = [];
+  const pr = s.prior;
+  if(pr && pr.high!=null) rows.push(`近 60 日前高 ${n(pr.high)}（距 ${pr.to_high_pct>0?'+':''}${n(pr.to_high_pct)}%）・前低 ${n(pr.low)}（距 ${pr.to_low_pct>0?'+':''}${n(pr.to_low_pct)}%）${pr.broke_high?'・<span class="up">今天突破前高</span>':''}${pr.broke_low?'・<span class="dn">今天跌破前低</span>':''}`);
+  const vs = s.volume_spike;
+  if(vs){
+    const pos = {below_low:'<span class="dn">收盤在爆量低點之下</span>', above_high:'<span class="up">收盤在爆量高點之上</span>', inside:'收盤在這根 K 棒區間內'}[vs.position] || '';
+    rows.push(`最近爆量 K 棒 ${escHtml(vs.date)}（量 ${n(vs.ratio)} 倍）高 ${n(vs.high)}／低 ${n(vs.low)}，${pos}`);
+  }
+  const open = (s.gaps||[]).filter(g=>!g.closed).slice(-4).reverse();
+  if(open.length) rows.push('未封閉缺口：' + open.map(g=>`<span class="${g.dir==='up'?'up':'dn'}">${g.dir==='up'?'多方':'空方'}</span> ${escHtml(g.date.slice(5))} ${n(g.bottom)}–${n(g.top)}`).join('、'));
+  const ch = s.chip || {};
+  const stk = v => v==null||v===0 ? '—' : v>0 ? `<span class="up">連買 ${v} 日</span>` : `<span class="dn">連賣 ${-v} 日</span>`;
+  if(ch.foreign_streak!=null || ch.trust_streak!=null) rows.push(`外資 ${stk(ch.foreign_streak)}・投信 ${stk(ch.trust_streak)}`);
+  el.innerHTML = head
+    + `<div class="lw-row">收盤 ${n(s.close)}（${escHtml(s.date)}）${s.large_cap?'・大型權值股，框架短線看月線':''}</div>`
+    + `<div class="lw-ma">${ma}</div>`
+    + rows.map(r=>`<div class="lw-row">${r}</div>`).join('')
+    + ((s.notes||[]).length ? `<ul>${s.notes.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
+    + `<div class="lw-row" style="margin-top:6px;font-size:11px">依公開影片整理的非官方框架，僅供對照，不是買賣建議。</div>`;
+  el.style.display = '';
+}
+
+// 熱力圖的「老王燈號」上色模式
+let _HM_MODE = (()=>{ try{ return localStorage.getItem('hmMode')==='lw' ? 'lw' : 'chg'; }catch{ return 'chg'; } })();
+const LW_HM_COLOR = {'四海遊龍':'rgb(30,150,80)','三陽開泰':'rgb(52,104,78)','均線糾結':'rgb(120,98,42)','三生無奈':'rgb(122,58,52)','四面楚歌':'rgb(180,52,46)'};
+function _hmSetMode(m){
+  _HM_MODE = m;
+  try{ localStorage.setItem('hmMode', m); }catch{}
+  _hmDraw();
+}
+function _hmLw(id){
+  const lw = _HM && LW[_HM.dateStr];
+  const s = lw && lw.stocks && lw.stocks[id];
+  return s && s.s || null;
+}
+
 async function loadDate(dateStr){
   CUR_DATE = dateStr;
   document.getElementById('date-select').value = dateStr;
@@ -2285,7 +2368,11 @@ function _hmTileHtml(r, x, y, w, h){
   const pct = _hmPct(r.chg);
   const tip = `${r.id} ${r.name}｜${r.sectors.join('、')}\n收盤 ${isFinite(r.price) ? r.price.toFixed(2) : '—'}　漲跌 `
     + (r.chg == null ? '—（無前日價或疑似除權／分割）' : pct)
-    + (r.tv > 0 ? `\n成交值 約 ${(r.tv / 1e8).toFixed(1)} 億` : '');
+    + (r.tv > 0 ? `\n成交值 約 ${(r.tv / 1e8).toFixed(1)} 億` : '')
+    + (_hmLw(r.id) ? `\n老王燈號 ${_hmLw(r.id)}` : '');
+  const lwMode = _HM_MODE === 'lw' && LW[_HM.dateStr];
+  const sub = lwMode ? (_hmLw(r.id) || '—') : pct;
+  const bg = lwMode ? (LW_HM_COLOR[_hmLw(r.id)] || '#2a2f3a') : _hmColor(r.chg);
   // 分級顯示：大格「名稱＋漲跌」；小格只放名稱（顏色即漲跌，數字在提示裡）；再小就留白。
   // 手機一屏 100 檔、平均每格僅約 40px，若硬塞兩行字，√成交值造成的大小差會讓半數方塊變空白
   const nl = Math.max(r.name.length, 2);
@@ -2294,13 +2381,13 @@ function _hmTileHtml(r, x, y, w, h){
   const fsName = Math.min(13, h * 0.7, (w - 8) / Math.max(short.length, 2));  // 中文約 1em 寬，左右各留 4px
   let inner = '';
   if(fs >= 9 && h >= fs * 2.6){
-    inner = `<b style="font-size:${fs.toFixed(1)}px">${escHtml(r.name)}</b><span style="font-size:${Math.max(9, fs * 0.82).toFixed(1)}px">${pct}</span>`;
+    inner = `<b style="font-size:${fs.toFixed(1)}px">${escHtml(r.name)}</b><span style="font-size:${Math.max(9, fs * 0.82).toFixed(1)}px">${escHtml(sub)}</span>`;
   }else if(fsName >= 8){
     inner = `<b style="font-size:${fsName.toFixed(1)}px">${escHtml(short)}</b>`;
   }
   const id = escHtml(r.id);
   return `<div class="hm-tile" role="button" tabindex="0" title="${escHtml(tip)}" aria-label="${escHtml(tip)}"
-    style="left:${x.toFixed(2)}px;top:${y.toFixed(2)}px;width:${w.toFixed(2)}px;height:${h.toFixed(2)}px;background:${_hmColor(r.chg)}"
+    style="left:${x.toFixed(2)}px;top:${y.toFixed(2)}px;width:${w.toFixed(2)}px;height:${h.toFixed(2)}px;background:${bg}"
     onclick="goToStock('${id}')" onkeydown="if(event.key==='Enter')goToStock('${id}')">${inner}</div>`;
 }
 
@@ -2308,7 +2395,10 @@ function _hmDraw(){
   const el = document.getElementById('sector-heatmap');
   if(!el || !_HM || _HM.dateStr !== CUR_DATE) return;
   const rows = _HM.rows;
-  if(!_HM.prevDate){
+  const lw = LW[_HM.dateStr];
+  const lwMode = _HM_MODE === 'lw' && !!lw;
+  const modeBtns = lw ? `<span class="hm-mode"><button class="${lwMode?'':'on'}" onclick="_hmSetMode('chg')">漲跌</button><button class="${lwMode?'on':''}" onclick="_hmSetMode('lw')">老王燈號</button></span>` : '';
+  if(!_HM.prevDate && !lwMode){
     el.innerHTML = `<div class="hm-head"><div class="card-title">今日漲跌熱力圖</div>無前一交易日資料，無法計算漲跌幅</div>`;
     return;
   }
@@ -2323,8 +2413,14 @@ function _hmDraw(){
         flat = rows.filter(r => r.chg === 0).length, na = rows.filter(r => r.chg == null).length;
   const legend = [-HM_CLAMP, -3, -1, 0, 1, 3, HM_CLAMP]
     .map(v => `<i style="background:${_hmColor(v)}" title="${_hmPct(v)}"></i>`).join('');
-  el.innerHTML = `<div class="hm-head">
-      <div class="card-title">今日漲跌熱力圖</div>
+  const lwCnt = k => rows.filter(r => _hmLw(r.id) === k).length;
+  const lwLegend = LW_ORDER.map(k => `<i style="background:${LW_HM_COLOR[k]}" title="${k}"></i>${k} ${lwCnt(k)}`).join(' ');
+  el.innerHTML = lwMode ? `<div class="hm-head">
+      <div class="card-title">今日老王燈號熱力圖</div>${modeBtns}
+      <span>${byValue ? '面積＝√成交值' : '等權（此日報告無成交值）'}・族群標題為偏多檔數（四海遊龍＋三陽開泰）</span>
+      <span class="hm-legend" style="flex-wrap:wrap">${lwLegend}</span>
+    </div><div class="hm-box"></div>` : `<div class="hm-head">
+      <div class="card-title">今日漲跌熱力圖</div>${modeBtns}
       <span>對比 ${fmtDate(_HM.prevDate)}・<span class="up">漲 ${up}</span>／<span class="dn">跌 ${dn}</span>／平 ${flat}${na ? `／無 ${na}` : ''}・${byValue ? '面積＝√成交值' : '等權（此日報告無成交值）'}</span>
       <span class="hm-legend">−${HM_CLAMP}%${legend}+${HM_CLAMP}%</span>
     </div><div class="hm-box"></div>`;
@@ -2352,8 +2448,11 @@ function _hmDraw(){
     const sw = w - GAP, sh = h - GAP;                      // 右、下留間距
     const hd = sh >= HD + 18 && sw >= 30 ? HD : 0;         // 太小的區塊不放標題，整塊給個股
     const avgCls = sec.avg == null ? 'flat' : signColor(sec.avg);
+    const bull = sec.items.filter(r => ['四海遊龍','三陽開泰'].includes(_hmLw(r.id))).length;
+    const hdTxt = lwMode ? `<span class="${bull*2 > sec.items.length ? 'up' : bull ? 'flat' : 'dn'}">偏多 ${bull}/${sec.items.length}</span>` : `<span class="${avgCls}">${_hmPct(sec.avg)}</span>`;
+    const hdTip = lwMode ? `${sec.name}：${sec.items.length} 檔，偏多 ${bull} 檔` : `${sec.name}：${sec.items.length} 檔，平均 ${_hmPct(sec.avg)}`;
     return `<div class="hm-sec" style="left:${x.toFixed(2)}px;top:${y.toFixed(2)}px;width:${sw.toFixed(2)}px;height:${sh.toFixed(2)}px">`
-      + (hd ? `<div class="hm-sec-hd" style="height:${HD}px;line-height:${HD}px" title="${escHtml(sec.name)}：${sec.items.length} 檔，平均 ${_hmPct(sec.avg)}">${escHtml(sec.name)} ›<span class="${avgCls}">${_hmPct(sec.avg)}</span></div>` : '')
+      + (hd ? `<div class="hm-sec-hd" style="height:${HD}px;line-height:${HD}px" title="${escHtml(hdTip)}">${escHtml(sec.name)} ›${hdTxt}</div>` : '')
       + _squarify(sec.items, 0, hd, sw, sh - hd).map(t => _hmTileHtml(t.item, t.x, t.y, t.w, t.h)).join('')
       + '</div>';
   }).join('');
