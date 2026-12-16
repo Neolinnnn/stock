@@ -3,7 +3,8 @@ name: Deploy Pages
 on:
   push:
     branches: [main]
-    paths: ['docs/**']
+    # 改到部署流程本身也重新部署，修正後不必再手動觸發
+    paths: ['docs/**', '.github/workflows/deploy_pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -17,16 +18,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # 打包與部署拆成兩個 job（GitHub 官方範本的寫法）。
+  # 原本同一個 job 上傳完不到 1 秒就查 artifact，GitHub 端還沒登錄時會回
+  # 「No artifacts named github-pages」（12/14、12/16 都遇過），重跑同一次又會撞到
+  # 「Multiple artifacts」；分開後部署 job 在新的 runner 上才查，有足夠的間隔。
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
