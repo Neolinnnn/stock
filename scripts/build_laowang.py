@@ -392,6 +392,15 @@ def build(no_market: bool = False):
     for s in stocks:
         s['stale'] = s['date'] != data_date
 
+    # 今日掃描的日期；個股頁資料沒跟著更新時（例如 FinMind 額度用完），兩者會不同，
+    # 前端據此標示「燈號不是今天的收盤」，而不是默默顯示舊價
+    try:
+        meta = json.loads((DOCS / 'daily.json').read_text(encoding='utf-8')).get('meta') or {}
+        sd = str(meta.get('掃描日期') or '')
+        scan_date = f'{sd[:4]}-{sd[4:6]}-{sd[6:8]}' if len(sd) == 8 else None
+    except (OSError, ValueError, AttributeError):
+        scan_date = None
+
     summary = {k: 0 for k in STATE_ORDER}
     for s in stocks:
         summary[s['state']] = summary.get(s['state'], 0) + 1
@@ -399,6 +408,7 @@ def build(no_market: bool = False):
     return {
         'generated_at': datetime.now(TW).strftime('%Y-%m-%d %H:%M'),
         'data_date': data_date,
+        'scan_date': scan_date,
         'params': {
             'gap_lookback': GAP_LOOKBACK, 'vol_lookback': VOL_LOOKBACK,
             'vol_ratio': VOL_RATIO, 'vol_base': VOL_BASE,
@@ -410,10 +420,52 @@ def build(no_market: bool = False):
     }
 
 
+DAILY_DIR = DOCS / 'laowang' / 'daily'
+MA_KEYS = ('ma5', 'ma10', 'ma20', 'ma60')
+
+
+def _flag(v):
+    return None if v is None else (1 if v else 0)
+
+
+def slim_daily(result: dict) -> dict:
+    """今日掃描頁用的精簡版：每檔只留燈號、收盤、四條均線上下與前 3 則框架提示。
+
+    以資料日存成 docs/laowang/daily/YYYYMMDD.json，日期選單切回舊日期時才對得上當天燈號。
+    """
+    market = {}
+    for sid, m in (result.get('market') or {}).items():
+        if not m or m.get('error'):
+            continue
+        market[sid] = {'label': m.get('label', sid), 'state': m.get('state'), 'close': m.get('close'),
+                       'date': m.get('date'), 'a': [_flag((m.get('above') or {}).get(k)) for k in MA_KEYS],
+                       'n': (m.get('notes') or [])[:2]}
+    stocks = {}
+    for s in result.get('stocks') or []:
+        stocks[s['id']] = {'s': s.get('state'), 'c': s.get('close'), 'd': s.get('date'),
+                           'a': [_flag((s.get('above') or {}).get(k)) for k in MA_KEYS],
+                           'n': (s.get('notes') or [])[:3]}
+    return {'data_date': result.get('data_date'), 'generated_at': result.get('generated_at'),
+            'summary': result.get('summary'), 'market': market or None, 'stocks': stocks}
+
+
+def write_daily(result: dict, daily_dir: Path = DAILY_DIR):
+    """寫入當日精簡檔；資料日缺漏時不寫，回傳寫入路徑或 None。"""
+    dd = result.get('data_date')
+    if not dd:
+        return None
+    daily_dir.mkdir(parents=True, exist_ok=True)
+    path = daily_dir / f"{dd.replace('-', '')}.json"
+    path.write_text(json.dumps(slim_daily(result), ensure_ascii=False, separators=(',', ':')),
+                    encoding='utf-8')
+    return path
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--no-market', action='store_true', help='不抓大盤（無 FinMind 時）')
     ap.add_argument('--out', default=str(OUT))
+    ap.add_argument('--daily-dir', default=str(DAILY_DIR), help='今日掃描頁用的逐日精簡檔目錄')
     args = ap.parse_args(argv)
     result = build(no_market=args.no_market)
     out = Path(args.out)
@@ -421,6 +473,9 @@ def main(argv=None):
     out.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f"[laowang] {len(result['stocks'])} 檔，資料日 {result['data_date']}，"
           f"分佈 {result['summary']} → {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
+    daily = write_daily(result, Path(args.daily_dir))
+    if daily:
+        print(f'[laowang] 逐日精簡檔 → {daily.name}')
 
 
 if __name__ == '__main__':
