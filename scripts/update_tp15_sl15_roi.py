@@ -63,7 +63,7 @@ LATEST_PRICES = {
 PRICE_DATE = '2026/05/11'
 
 
-def calc_inclusive_roi(backtest_path='backtest_results.json'):
+def calc_inclusive_roi(backtest_path='backtest_results/backtest_results.json'):
     """
     計算 TP15/SL15 含未實現倉位的綜合投報率。
     回傳 dict with closed_stats, open_stats, combined_stats, open_trades.

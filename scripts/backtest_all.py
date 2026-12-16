@@ -1,4 +1,4 @@
-"""一次重跑回測頁的 18 份 backtest_results*.json（資料更新到今天），股價共用。
+"""一次重跑回測頁的 18 份 backtest_results/backtest_results*.json（資料更新到今天），股價共用。
 
 每週最後一個交易日由 daily_scan workflow 呼叫，之後 build_backtest_docs.py
 彙整成 docs/backtest_summary*.json。各檔參數與歷來手動重跑一致：
@@ -22,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = 'backtest_results'   # 18 份結果所在的子資料夾（相對 ROOT）
 sys.path.insert(0, str(ROOT / 'scripts'))
 import backtest  # noqa: E402
 
@@ -72,8 +73,9 @@ def main() -> int:
         if not (tmp / f'{name}.json').exists():
             print(f'❌ {name} 未產出結果（無訊號？），中止且不覆寫', file=sys.stderr)
             return 1
+    (ROOT / OUT_DIR).mkdir(exist_ok=True)
     for name, _, _ in CONFIGS:
-        shutil.move(tmp / f'{name}.json', ROOT / f'{name}.json')
+        shutil.move(tmp / f'{name}.json', ROOT / OUT_DIR / f'{name}.json')
     print(f'\n✅ {len(CONFIGS)} 份回測已更新至 {today:%Y-%m-%d}（{len(cache)} 檔股價）')
     return 0
 

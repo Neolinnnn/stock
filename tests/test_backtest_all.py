@@ -37,4 +37,4 @@ def test_missing_prices_abort_without_overwriting(tmp_path, monkeypatch):
     monkeypatch.setattr(backtest_all.backtest, 'main', fake_main)
     with pytest.raises(RuntimeError, match='股價抓取失敗 1 檔'):
         backtest_all.main()
-    assert not list(tmp_path.glob('backtest_results*.json'))
+    assert not list(tmp_path.rglob('backtest_results*.json'))
