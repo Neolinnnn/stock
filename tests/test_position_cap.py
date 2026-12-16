@@ -71,3 +71,13 @@ def test_missing_sharpe_sorts_last(monkeypatch, tmp_path):
     out = update_positions('20260918', _lookup(['NOSHARPE', 'GOOD'], 50.0), True, cands)
 
     assert [e['id'] for e in out['new_entries']] == ['GOOD', 'NOSHARPE']
+
+
+def test_exit_records_net_return_after_cost(monkeypatch, tmp_path):
+    """停損出場：return_pct 為毛報酬，net_return_pct 再扣來回成本。"""
+    _use_tmp_state(monkeypatch, tmp_path, [_holding('H0')])
+    out = update_positions('20260918', {'H0': {'price': 84.0, 'ma10': 90.0}}, True, [])
+    ex = out['new_exits'][0]
+    assert ex['exit_reason'] == 'SL'
+    assert ex['return_pct'] == -16.0
+    assert ex['net_return_pct'] == round(-16.0 - position_tracker.ROUND_TRIP_COST_PCT, 2)
