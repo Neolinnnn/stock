@@ -1,5 +1,6 @@
 # tests/test_laowang.py
 """scripts/build_laowang.py 的框架條件判斷（合成資料，不連網）。"""
+import json
 import os
 import sys
 
@@ -217,3 +218,33 @@ def test_build_market_fetch_failure_is_reported_not_raised(monkeypatch):
     m = lw.build_market()
     assert m['TAIEX'] == {'label': '加權指數', 'error': '無資料'}
     assert m['TPEx']['error'] == '無資料'
+
+
+def test_slim_daily_and_write(tmp_path):
+    result = {
+        'data_date': '2026-12-16', 'generated_at': '2026-12-16 20:55',
+        'summary': {'四面楚歌': 1},
+        'market': {'TAIEX': {'label': '加權指數', 'state': '四面楚歌', 'close': 100.0, 'date': '2026-12-16',
+                             'above': {'ma5': False, 'ma10': False, 'ma20': False, 'ma60': None},
+                             'notes': ['a', 'b', 'c']},
+                   'TPEx': {'label': '櫃買指數', 'error': '無資料'}},
+        'stocks': [{'id': '2330', 'state': '四面楚歌', 'close': 2020.0, 'date': '2026-12-16',
+                    'above': {'ma5': True, 'ma10': False}, 'notes': ['1', '2', '3', '4']}],
+    }
+    slim = lw.slim_daily(result)
+    assert slim['market'] == {'TAIEX': {'label': '加權指數', 'state': '四面楚歌', 'close': 100.0,
+                                        'date': '2026-12-16', 'a': [0, 0, 0, None], 'n': ['a', 'b']}}
+    assert slim['stocks']['2330'] == {'s': '四面楚歌', 'c': 2020.0, 'd': '2026-12-16',
+                                      'a': [1, 0, None, None], 'n': ['1', '2', '3']}
+    path = lw.write_daily(result, tmp_path)
+    assert path.name == '20261216.json'
+    assert json.loads(path.read_text(encoding='utf-8'))['stocks']['2330']['c'] == 2020.0
+
+
+def test_write_daily_skips_without_date(tmp_path):
+    assert lw.write_daily({'data_date': None, 'stocks': []}, tmp_path) is None
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_slim_daily_no_market():
+    assert lw.slim_daily({'data_date': '2026-12-16', 'market': None, 'stocks': []})['market'] is None

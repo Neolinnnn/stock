@@ -39,13 +39,13 @@
   .tag{display:inline-block;font-size:11px;color:var(--sub);border:1px solid var(--border);border-radius:20px;padding:0 8px;margin-left:6px;vertical-align:middle;}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
   .grid .card{margin-bottom:0;}
-  /* 狀態色：沿用台股慣例，紅＝偏多、綠＝偏空 */
+  /* 狀態色：與主站今日掃描一致，綠＝偏多、紅＝偏空 */
   .st{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap;}
-  .st-bull{background:rgba(231,76,60,.18);color:#ff7b6b;}
-  .st-bull-lite{background:rgba(241,177,67,.15);color:var(--yellow);}
-  .st-neutral{background:#232835;color:var(--sub);}
-  .st-bear-lite{background:rgba(78,161,243,.15);color:var(--blue);}
-  .st-bear{background:rgba(46,204,113,.15);color:var(--green);}
+  .st-bull{background:rgba(46,204,113,.18);color:var(--green);}
+  .st-bull-lite{background:rgba(46,204,113,.08);color:#8fdcb0;}
+  .st-neutral{background:rgba(241,177,67,.12);color:var(--yellow);}
+  .st-bear-lite{background:rgba(231,76,60,.08);color:#f0a097;}
+  .st-bear{background:rgba(231,76,60,.18);color:var(--red);}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;}
   .chip{cursor:pointer;border:1px solid var(--border);background:#13161d;color:var(--text);border-radius:20px;padding:3px 12px;font-size:12px;}
   .chip.on{border-color:var(--accent);background:rgba(61,139,253,.15);}
@@ -59,7 +59,7 @@
   th{color:var(--sub);font-weight:500;}
   tr.row{cursor:pointer;} tr.row:hover td{background:var(--card-hover);}
   tr.detail td{background:#12151c;white-space:normal;text-align:left;}
-  .ok{color:#ff7b6b;} .ng{color:var(--green);} .na{color:#5c6475;}
+  .ok{color:var(--green);} .ng{color:var(--red);} .na{color:#5c6475;}
   a.sid{color:var(--blue);text-decoration:none;}
   .mkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px;}
   .mkt .card{margin-bottom:0;}
@@ -109,7 +109,7 @@
       <div class="tbl-wrap">
         <table>
           <thead><tr>
-            <th class="l">個股</th><th class="l hide-sm">族群</th><th class="l">狀態</th><th>收盤</th>
+            <th class="l">個股</th><th class="l hide-sm">族群</th><th class="l">狀態</th><th id="close-th">收盤</th>
             <th title="收盤是否站上">5日</th><th>10日</th><th>月線</th><th>季線</th>
             <th class="hide-sm">外資</th><th class="hide-sm">投信</th>
           </tr></thead>
@@ -282,6 +282,10 @@ function renderToday(st) {
   STATUS = st;
   STATUS.stocks = STATUS.stocks || [];
   $('today-meta').textContent = `資料日 ${st.data_date || '—'}・產生於 ${st.generated_at || '—'}`;
+  if (st.scan_date && st.data_date && st.scan_date !== st.data_date) {
+    $('today-meta').innerHTML = `<span style="color:var(--yellow)">⚠️ 燈號用的是 ${esc(st.data_date)} 的收盤，今日掃描已到 ${esc(st.scan_date)}；個股資料這次沒更新，燈號會落後一天以上。</span><br>` + esc($('today-meta').textContent);
+  }
+  $('close-th').textContent = st.data_date ? `收盤（${st.data_date.slice(5).replace('-', '/')}）` : '收盤';
   renderMarket(st.market);
   renderMethod(st.params || {});
   const sectors = [...new Set(STATUS.stocks.map(s => s.sector).filter(Boolean))].sort();
