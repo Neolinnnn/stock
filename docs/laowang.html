@@ -89,6 +89,7 @@
     <a href="#framework" data-tab="framework">框架總覽</a>
     <a href="#rules" data-tab="rules">判讀規則</a>
     <a href="#mistakes" data-tab="mistakes">他也會看錯</a>
+    <a href="#score" data-tab="score">命中率計分板</a>
     <a href="#glossary" data-tab="glossary">術語</a>
     <a href="#about" data-tab="about">說明與免責</a>
   </nav>
@@ -147,6 +148,27 @@
     <div class="card"><h2>這份筆記的限制</h2><ul class="pts" id="limits"></ul></div>
   </section>
 
+  <section id="sec-score">
+    <div class="card">
+      <h2>命中率 <span class="muted" id="score-meta"></span></h2>
+      <div class="mkt" id="score-overall" style="margin:8px 0 0"></div>
+      <div class="muted" id="score-status" style="margin-top:8px"></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>依判斷種類</h2><div class="tbl-wrap"><table><thead><tr><th class="l">種類</th><th>5 日</th><th>10 日</th></tr></thead><tbody id="score-kind"></tbody></table></div></div>
+      <div class="card"><h2>依判斷依據</h2><div class="tbl-wrap"><table><thead><tr><th class="l">依據</th><th>5 日</th><th>10 日</th></tr></thead><tbody id="score-basis"></tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>逐筆對答案</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="l">日期</th><th class="l">標的</th><th class="l">判斷</th><th>5 日</th><th>10 日</th></tr></thead>
+        <tbody id="score-calls"></tbody>
+      </table></div>
+    </div>
+    <div class="card"><h2>列出但不計分</h2><ul class="pts" id="score-unscored"></ul></div>
+    <div class="card"><h2>怎麼算</h2><ul class="pts" id="score-method"></ul></div>
+  </section>
+
   <section id="sec-glossary"><div class="card"><h2>術語</h2><dl class="gl" id="glossary"></dl></div></section>
 
   <section id="sec-about">
@@ -175,7 +197,7 @@ let STATUS = null, FILTER = {state: '', q: '', sector: ''}, OPEN = new Set();
 // ── 分頁（以網址 # 切換，可直接分享某一頁）────────────
 function showTab() {
   const tab = (location.hash || '#today').slice(1);
-  const valid = ['today','framework','rules','mistakes','glossary','about'];
+  const valid = ['today','framework','rules','mistakes','score','glossary','about'];
   const t = valid.includes(tab) ? tab : 'today';
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'sec-' + t));
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === t));
@@ -293,6 +315,67 @@ function renderToday(st) {
   renderChips(); renderTable();
 }
 
+// ── 命中率計分板 ────────────────────────────────────
+const pct = v => v == null ? '—' : `${v}%`;
+const rateCell = (x, small) => !x || !x.n ? '<span class="na">—</span>' :
+  `${x.hit}/${x.n}　<b>${pct(x.rate)}</b>${x.n < small ? '<span class="stale">樣本少</span>' : ''}`;
+const RES = {hit: ['ok', '對'], miss: ['ng', '錯'], pending: ['na', '待定'], no_data: ['na', '缺資料']};
+
+function resultCell(r) {
+  const [cls, label] = RES[r.status] || ['na', r.status];
+  let sub = '';
+  if (r.status === 'hit' || r.status === 'miss') {
+    sub = r.level != null
+      ? (r.broken_on ? `${r.broken_on.slice(5).replace('-', '/')} 收 ${fmt(r.min_close)} 跌破` : `最低收 ${fmt(r.min_close)}`)
+      : `${r.change_pct > 0 ? '+' : ''}${r.change_pct}%`;
+  } else if (r.detail) sub = r.detail;
+  return `<span class="${cls}">${label}</span><div class="muted">${esc(sub)}</div>`;
+}
+
+function renderScore(sb) {
+  const small = sb.small_sample || 10;
+  $('score-meta').textContent = `更新於 ${sb.generated_at || '—'}`;
+  const ov = sb.summary?.overall || {};
+  $('score-overall').innerHTML = (sb.horizons || [5, 10]).map(h => {
+    const x = ov[h] || {};
+    return `<div class="card"><h3>第 ${h} 個交易日</h3><div class="big">${pct(x.rate)}</div>` +
+      `<div class="muted">${x.hit ?? 0} 對 / ${x.n ?? 0} 筆${(x.n ?? 0) < small ? `・樣本不到 ${small} 筆，數字只能參考` : ''}</div></div>`;
+  }).join('');
+  const sc = sb.status_count || {};
+  $('score-status').textContent = (sb.horizons || [5, 10]).map(h => {
+    const c = sc[h] || {};
+    return `${h} 日：已對答案 ${(c.hit || 0) + (c.miss || 0)} 筆、待定 ${c.pending || 0} 筆、缺價格資料 ${c.no_data || 0} 筆`;
+  }).join('；');
+  const tbl = obj => Object.entries(obj || {})
+    .sort((a, b) => (b[1]['5']?.n || 0) - (a[1]['5']?.n || 0) || a[0].localeCompare(b[0]))
+    .map(([k, v]) => `<tr><td class="l">${esc(k)}</td><td>${rateCell(v['5'], small)}</td><td>${rateCell(v['10'], small)}</td></tr>`).join('')
+    || '<tr><td class="l muted" colspan="3">尚無資料</td></tr>';
+  $('score-kind').innerHTML = tbl(sb.summary?.by_kind);
+  $('score-basis').innerHTML = tbl(sb.summary?.by_basis);
+  $('score-calls').innerHTML = (sb.calls || []).map(c => {
+    const what = c.kind === '支撐' ? `支撐 ${c.level != null ? fmt(c.level) : `${c.ma} 日線`}` : c.kind;
+    return `<tr><td class="l">${esc(c.date)}</td><td class="l">${esc(c.target_name || c.target)}</td>` +
+      `<td class="l" style="white-space:normal;min-width:200px">${esc(what)}<span class="tag">${esc(c.basis)}</span>` +
+      `<div class="muted">${esc(c.statement)}${c.date_note ? `（${esc(c.date_note)}）` : ''}</div>` +
+      `<div class="muted">出處：${esc(c.source)}</div></td>` +
+      `<td>${resultCell(c.results['5'])}</td><td>${resultCell(c.results['10'])}</td></tr>`;
+  }).join('') || '<tr><td class="l muted" colspan="5">尚無資料</td></tr>';
+  $('score-unscored').innerHTML = (sb.unscored || []).map(c =>
+    `<li><b>${esc(c.date)} ${esc(c.target_name || c.target)}</b>：${esc(c.statement)}<div class="muted">不計分：${esc(c.unscored_reason)}</div></li>`).join('')
+    || '<li class="muted">沒有</li>';
+  const cov = Object.entries(sb.coverage || {}).map(([k, v]) =>
+    `${v.name || k} ${v.first}～${v.last}${v.finmind_through ? '' : '（只有每日掃描的收盤）'}`).join('、');
+  $('score-method').innerHTML = [
+    '判斷整理自 rules.md 的全年整理（逐字稿本身不在網站上），每筆是轉述，不是原話；只收能用收盤價驗證、日期明確的判斷。',
+    '看多：判斷日之後第 5、10 個交易日的收盤高於判斷日收盤＝對，持平也算錯。看空反過來。',
+    '支撐：判斷日之後 5、10 個交易日的收盤都沒有低於支撐價＝對；均線支撐固定用判斷日當天的數值。',
+    '以判斷日當天收盤為基準，假設節目在收盤後；他的持股水位調整是自述，這裡只把它當成方向判斷。',
+    '價格為未還原收盤。每日掃描會自動補上新到期的結果；新集數的判斷要另外整理進 data/laowang/calls.json。',
+    `這是 Neo 在 2026-12-16 要求的機械式對答案，不是框架有效性的回測，也不套用 Wilson 等回測標準。`,
+    `價格資料涵蓋：${cov || '無'}`,
+  ].map(x => `<li>${esc(x)}</li>`).join('');
+}
+
 $('q').addEventListener('input', e => { FILTER.q = e.target.value; renderTable(); });
 $('sector').addEventListener('change', e => { FILTER.sector = e.target.value; renderTable(); });
 
@@ -300,6 +383,8 @@ showTab();
 const bust = '?v=' + Math.floor(Date.now() / 600000);
 fetch('./laowang/framework.json' + bust).then(r => r.json()).then(renderFramework)
   .catch(() => { $('notice').textContent = '框架內容載入失敗，請稍後重新整理。'; });
+fetch('./laowang/scoreboard.json' + bust).then(r => r.json()).then(renderScore)
+  .catch(() => { $('score-calls').innerHTML = '<tr><td class="l muted" colspan="5">計分板尚未產生或載入失敗。</td></tr>'; });
 fetch('./laowang/status.json' + bust).then(r => r.json()).then(renderToday)
   .catch(() => { $('tbody').innerHTML = '<tr><td class="l muted" colspan="10">今日燈號尚未產生或載入失敗。</td></tr>'; });
 </script>

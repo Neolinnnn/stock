@@ -278,6 +278,16 @@ jobs:
           # 讀本次產出的 docs/stocks/*.json 算個股燈號；大盤另抓 FinMind，抓不到就只算個股
           python scripts/build_laowang.py || python scripts/build_laowang.py --no-market
 
+      - name: 老王命中率計分板 (docs/laowang/scoreboard.json)
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
+        run: |
+          # data/laowang/calls.json 的判斷在第 5、10 個交易日對答案；FinMind 抓不到時沿用
+          # data/laowang/prices.json 快取與本次掃描的收盤，不會中斷
+          python scripts/laowang_scoreboard.py --fetch
+
       - name: Audit static content (健檢報告)
         continue-on-error: true
         run: python scripts/audit_docs.py
@@ -298,6 +308,8 @@ jobs:
           # 集保大戶快照：集保端點只給最新一期，歷史靠每期快照累積。
           # 漏掉這行的話 runner 寫的快照會隨 runner 銷毀，卡 18 永遠停在一期。
           [ -d data/holders ] && git add data/holders/ || true
+          # 老王計分板的收盤快取（FinMind 補齊的歷史價，下次只需抓最近幾天）
+          [ -d data/laowang ] && git add data/laowang/ || true
           # 強制重新產生 dates.json（從 docs/ 現有 JSON 掃描），確保即使 build_docs
           # 中途失敗也不會漏掉新日期
           python3 -c "
