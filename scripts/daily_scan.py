@@ -804,6 +804,73 @@ def drop_stale_chips(today_iso, all_results):
     return n
 
 
+TWSE_INST_URL = 'https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate={}&type=day'
+# 證交所表上的列名 → 外資／投信／自營（相加須等於表上的「合計」）
+_INST_ROWS = {'外資': ('外資及陸資(不含外資自營商)', '外資自營商'),
+              '投信': ('投信',),
+              '自營': ('自營商(自行買賣)', '自營商(避險)')}
+
+
+def parse_market_institutional(payload, date):
+    """解析證交所三大法人買賣金額統計表（BFI82U），買賣差額換算為億元。
+
+    資料日期不是 date（YYYYMMDD）、格式不對、或三類相加對不上合計時回傳 {}，
+    寧可不顯示也不顯示錯的數字。
+    """
+    if not payload or payload.get('stat') != 'OK' or payload.get('date') != date:
+        return {}
+    try:
+        net = {row[0]: int(str(row[3]).replace(',', '')) for row in payload.get('data', [])}
+        out = {k: sum(net[n] for n in names) for k, names in _INST_ROWS.items()}
+        total = net['合計']
+    except (KeyError, IndexError, ValueError):
+        return {}
+    if sum(out.values()) != total:
+        return {}
+    out = {k: round(v / 1e8, 2) for k, v in out.items()}
+    return {'date': f'{date[:4]}-{date[4:6]}-{date[6:]}', **out, '合計': round(total / 1e8, 2)}
+
+
+def fetch_market_institutional(date):
+    """抓上市三大法人當日買賣超金額（億元）；失敗回傳 {}，不中斷掃描。"""
+    import httpx
+    from datafeed import retry
+    try:
+        payload = retry(lambda: httpx.get(TWSE_INST_URL.format(date), timeout=30)
+                        .raise_for_status().json())
+    except Exception as e:
+        print(f"  ⚠ 三大法人金額抓取失敗：{e}")
+        return {}
+    return parse_market_institutional(payload, date)
+
+
+def build_chip_summary(sectors, market_inst, date_iso, top=5):
+    """當日籌碼摘要：上市法人金額＋追蹤股外資、投信各自的買賣超排行（張）。
+
+    sectors 為 summary['sectors']。同一檔出現在多個族群只算一次；
+    法人資料不是 date_iso 當日（含已被清空）的個股不列入。
+    """
+    rows = {}
+    for sector, data in sectors.items():
+        for st in data.get('stocks', []):
+            chip = st.get('chip') or {}
+            if st['id'] in rows or chip.get('date') != date_iso:
+                continue
+            rows[st['id']] = {'id': st['id'], 'name': st['name'], 'sector': sector,
+                              '外資': chip.get('外資') or 0, '投信': chip.get('投信') or 0}
+    tracked = {}
+    for key in ('外資', '投信'):
+        ranked = sorted(rows.values(), key=lambda r: r[key], reverse=True)
+        fmt = lambda r: {'id': r['id'], 'name': r['name'], 'sector': r['sector'], 'lots': r[key]}
+        tracked[key] = {
+            'buy': [fmt(r) for r in ranked if r[key] > 0][:top],
+            'sell': [fmt(r) for r in reversed(ranked) if r[key] < 0][:top],
+            'n_buy': sum(r[key] > 0 for r in rows.values()),
+            'n_sell': sum(r[key] < 0 for r in rows.values()),
+        }
+    return {'market': market_inst, 'n_tracked': len(rows), 'tracked': tracked}
+
+
 def _abort_stale(msg):
     print(f"\n❌ 資料非當日，中止且不產出報告：{msg}")
     print("   跑太早（法人表 20:00 更新）或今日休市；確定要用現有資料產出請加 --allow-stale")
@@ -856,6 +923,8 @@ def run_daily_scan(allow_stale=False):
         # 大量失敗（額度耗盡、API 異常）時不產出：殘缺報告一旦 commit，備援排程就會跳過
         print(f"\n❌ 掃描涵蓋率僅 {summary['scan_coverage']}%（< {MIN_COVERAGE}%），中止且不產出報告")
         sys.exit(1)
+    summary['chip_summary'] = build_chip_summary(
+        summary['sectors'], fetch_market_institutional(today), today_iso)
 
     # 4.5 持倉追蹤 + 進場閘門（HYBRID 出場）
     try:
@@ -1057,6 +1126,7 @@ def build_daily_payload(summary):
         'stocks': stocks,
         'mainForce': main_force_sorted,
         'positions': _build_positions_payload(summary.get('positions')),
+        'chipSummary': summary.get('chip_summary'),   # 舊報告沒有此欄位→None
     }
 
 
@@ -1243,6 +1313,25 @@ def build_summary(date, market, all_results, chart_path):
     }
 
 
+def chip_summary_markdown(cs):
+    """「當日籌碼」段落；舊報告沒有 chip_summary 時回傳空串列。"""
+    if not cs:
+        return []
+    md = ["\n## 當日籌碼\n"]
+    m = cs.get('market') or {}
+    if m:
+        md.append(f"- 上市三大法人（億元）：外資 {m['外資']:+.2f}｜投信 {m['投信']:+.2f}"
+                  f"｜自營 {m['自營']:+.2f}｜合計 {m['合計']:+.2f}\n")
+    else:
+        md.append("- 上市三大法人金額：證交所資料未取得\n")
+    lots = lambda rs: '、'.join(f"{r['name']} {r['lots']:+,}" for r in rs) or '無'
+    for key, t in (cs.get('tracked') or {}).items():
+        md.append(f"- 追蹤 {cs.get('n_tracked', 0)} 檔中{key}買超 {t['n_buy']} 檔、賣超 {t['n_sell']} 檔\n")
+        md.append(f"  - {key}買超前 {len(t['buy'])}（張）：{lots(t['buy'])}\n")
+        md.append(f"  - {key}賣超前 {len(t['sell'])}（張）：{lots(t['sell'])}\n")
+    return md
+
+
 def summary_to_markdown(s):
     md = [f"# 每日掃描 {s['date']}\n"]
     md.append(f"**時間**：{s['timestamp']}\n")
@@ -1251,6 +1340,8 @@ def summary_to_markdown(s):
         md.append(f"\n## 大盤\n")
         md.append(f"- 加權指數：{s['market']['加權指數']:.2f}  "
                   f"({s['market']['漲跌幅']:+.2f}%)\n")
+
+    md.extend(chip_summary_markdown(s.get('chip_summary')))
 
     coverage = s.get('scan_coverage', 100)
     failed = s.get('failed_sectors', [])

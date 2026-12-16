@@ -601,6 +601,7 @@ def build_daily_payload(summary, frozen=None):
         'signalFlips': ((frozen.get('signalFlips') or []) if frozen is not None
                         else build_signal_flips(summary, qualified, stocks)),
         'positions': _build_positions_payload(summary.get('positions')),
+        'chipSummary': summary.get('chip_summary'),   # 舊報告沒有此欄位→None
     }
 
 
