@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17 00:45",
+ "generated_at": "2026-12-17 20:45",
  "horizons": [
   5,
   10
@@ -8,58 +8,58 @@
  "summary": {
   "overall": {
    "5": {
-    "n": 5,
-    "hit": 4,
-    "rate": 80.0,
-    "small_sample": true
+    "n": 26,
+    "hit": 18,
+    "rate": 69.2,
+    "small_sample": false
    },
    "10": {
-    "n": 4,
-    "hit": 2,
-    "rate": 50.0,
-    "small_sample": true
+    "n": 25,
+    "hit": 12,
+    "rate": 48.0,
+    "small_sample": false
    }
   },
   "by_kind": {
    "支撐": {
     "5": {
-     "n": 1,
-     "hit": 1,
-     "rate": 100.0,
+     "n": 5,
+     "hit": 3,
+     "rate": 60.0,
      "small_sample": true
     },
     "10": {
-     "n": 1,
-     "hit": 1,
-     "rate": 100.0,
+     "n": 5,
+     "hit": 3,
+     "rate": 60.0,
      "small_sample": true
     }
    },
    "看多": {
     "5": {
-     "n": 3,
-     "hit": 2,
-     "rate": 66.7,
-     "small_sample": true
+     "n": 12,
+     "hit": 9,
+     "rate": 75.0,
+     "small_sample": false
     },
     "10": {
-     "n": 3,
-     "hit": 1,
-     "rate": 33.3,
-     "small_sample": true
+     "n": 12,
+     "hit": 7,
+     "rate": 58.3,
+     "small_sample": false
     }
    },
    "看空": {
     "5": {
-     "n": 1,
-     "hit": 1,
-     "rate": 100.0,
+     "n": 9,
+     "hit": 6,
+     "rate": 66.7,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 8,
+     "hit": 2,
+     "rate": 25.0,
      "small_sample": true
     }
    }
@@ -81,15 +81,15 @@
    },
    "反彈結束": {
     "5": {
-     "n": 1,
+     "n": 2,
      "hit": 1,
-     "rate": 100.0,
+     "rate": 50.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
+     "n": 1,
      "hit": 0,
-     "rate": null,
+     "rate": 0.0,
      "small_sample": true
     }
    },
@@ -109,6 +109,34 @@
    },
    "均線": {
     "5": {
+     "n": 9,
+     "hit": 7,
+     "rate": 77.8,
+     "small_sample": true
+    },
+    "10": {
+     "n": 9,
+     "hit": 5,
+     "rate": 55.6,
+     "small_sample": true
+    }
+   },
+   "量能": {
+    "5": {
+     "n": 1,
+     "hit": 0,
+     "rate": 0.0,
+     "small_sample": true
+    },
+    "10": {
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
+     "small_sample": true
+    }
+   },
+   "持股水位": {
+    "5": {
      "n": 3,
      "hit": 3,
      "rate": 100.0,
@@ -116,134 +144,106 @@
     },
     "10": {
      "n": 3,
-     "hit": 2,
-     "rate": 66.7,
-     "small_sample": true
-    }
-   },
-   "量能": {
-    "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
-     "small_sample": true
-    },
-    "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
-     "small_sample": true
-    }
-   },
-   "持股水位": {
-    "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
-     "small_sample": true
-    },
-    "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "hit": 1,
+     "rate": 33.3,
      "small_sample": true
     }
    },
    "突破前高": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 2,
+     "rate": 100.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 1,
+     "rate": 50.0,
      "small_sample": true
     }
    },
    "爆量低點": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
+     "n": 1,
      "hit": 0,
-     "rate": null,
+     "rate": 0.0,
      "small_sample": true
     }
    },
    "多方缺口": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
      "small_sample": true
     }
    },
    "反彈訊號": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
      "small_sample": true
     }
    },
    "利空出盡": {
     "5": {
-     "n": 0,
+     "n": 1,
      "hit": 0,
-     "rate": null,
+     "rate": 0.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
+     "n": 1,
      "hit": 0,
-     "rate": null,
+     "rate": 0.0,
      "small_sample": true
     }
    },
    "整數關卡": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 1,
+     "rate": 50.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 1,
+     "rate": 50.0,
      "small_sample": true
     }
    },
    "空方缺口": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 1,
+     "rate": 50.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 1,
+     "rate": 50.0,
      "small_sample": true
     }
    }
@@ -251,16 +251,16 @@
   "by_target": {
    "TAIEX": {
     "5": {
-     "n": 4,
-     "hit": 3,
-     "rate": 75.0,
-     "small_sample": true
+     "n": 23,
+     "hit": 16,
+     "rate": 69.6,
+     "small_sample": false
     },
     "10": {
-     "n": 3,
-     "hit": 1,
-     "rate": 33.3,
-     "small_sample": true
+     "n": 22,
+     "hit": 9,
+     "rate": 40.9,
+     "small_sample": false
     }
    },
    "2327": {
@@ -279,15 +279,15 @@
    },
    "TPEx": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 1,
+     "rate": 50.0,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 2,
+     "hit": 2,
+     "rate": 100.0,
      "small_sample": true
     }
    }
@@ -296,38 +296,36 @@
  "status_count": {
   "5": {
    "pending": 2,
-   "hit": 4,
-   "miss": 1,
-   "no_data": 21
+   "hit": 18,
+   "miss": 8
   },
   "10": {
    "pending": 3,
-   "miss": 2,
-   "hit": 2,
-   "no_data": 21
+   "miss": 13,
+   "hit": 12
   }
  },
  "coverage": {
   "2327": {
    "name": "國巨",
-   "first": "2026-08-06",
-   "last": "2026-12-16",
-   "days": 90,
-   "finmind_through": null
+   "first": "2026-06-23",
+   "last": "2026-12-17",
+   "days": 122,
+   "finmind_through": "2026-12-17"
   },
   "TAIEX": {
    "name": "加權指數",
-   "first": "2026-06-11",
-   "last": "2026-12-16",
-   "days": 128,
-   "finmind_through": null
+   "first": "2025-01-17",
+   "last": "2026-12-17",
+   "days": 464,
+   "finmind_through": "2026-12-17"
   },
   "TPEx": {
    "name": "櫃買指數",
-   "first": "2026-06-11",
-   "last": "2026-12-16",
-   "days": 128,
-   "finmind_through": null
+   "first": "2025-11-10",
+   "last": "2026-12-17",
+   "days": 269,
+   "finmind_through": "2026-12-17"
   }
  },
  "calls": [
@@ -344,11 +342,11 @@
    "results": {
     "5": {
      "status": "pending",
-     "detail": "還差 5 個交易日"
+     "detail": "還差 4 個交易日"
     },
     "10": {
      "status": "pending",
-     "detail": "還差 10 個交易日"
+     "detail": "還差 9 個交易日"
     }
    }
   },
@@ -364,11 +362,11 @@
    "results": {
     "5": {
      "status": "pending",
-     "detail": "還差 5 個交易日"
+     "detail": "還差 4 個交易日"
     },
     "10": {
      "status": "pending",
-     "detail": "還差 10 個交易日"
+     "detail": "還差 9 個交易日"
     }
    }
   },
@@ -392,7 +390,7 @@
     },
     "10": {
      "status": "pending",
-     "detail": "還差 3 個交易日"
+     "detail": "還差 2 個交易日"
     }
    }
   },
@@ -529,12 +527,20 @@
    "target_name": "櫃買指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-04-21",
+     "base_close": 390.57,
+     "end_date": "2026-04-28",
+     "end_close": 382.06,
+     "change_pct": -2.18,
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-04-21",
+     "base_close": 390.57,
+     "end_date": "2026-05-06",
+     "end_close": 410.29,
+     "change_pct": 5.05,
+     "status": "hit"
     }
    }
   },
@@ -549,12 +555,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-03-23",
+     "base_close": 32722.5,
+     "end_date": "2026-03-30",
+     "end_close": 32518.16,
+     "change_pct": -0.62,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-03-23",
+     "base_close": 32722.5,
+     "end_date": "2026-04-08",
+     "end_close": 34761.38,
+     "change_pct": 6.23,
+     "status": "miss"
     }
    }
   },
@@ -569,12 +583,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-03-03",
+     "base_close": 34323.65,
+     "end_date": "2026-03-10",
+     "end_close": 32771.87,
+     "change_pct": -4.52,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-03-03",
+     "base_close": 34323.65,
+     "end_date": "2026-03-17",
+     "end_close": 33836.57,
+     "change_pct": -1.42,
+     "status": "hit"
     }
    }
   },
@@ -589,12 +611,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-23",
+     "base_close": 33773.26,
+     "end_date": "2026-03-03",
+     "end_close": 34323.65,
+     "change_pct": 1.63,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-23",
+     "base_close": 33773.26,
+     "end_date": "2026-03-10",
+     "end_close": 32771.87,
+     "change_pct": -2.97,
+     "status": "miss"
     }
    }
   },
@@ -609,12 +639,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-11",
+     "base_close": 33605.71,
+     "end_date": "2026-03-02",
+     "end_close": 35095.09,
+     "change_pct": 4.43,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-11",
+     "base_close": 33605.71,
+     "end_date": "2026-03-09",
+     "end_close": 32110.42,
+     "change_pct": -4.45,
+     "status": "miss"
     }
    }
   },
@@ -629,12 +667,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-09",
+     "base_close": 32404.62,
+     "end_date": "2026-02-25",
+     "end_close": 35413.07,
+     "change_pct": 9.28,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-09",
+     "base_close": 32404.62,
+     "end_date": "2026-03-05",
+     "end_close": 33672.94,
+     "change_pct": 3.91,
+     "status": "hit"
     }
    }
   },
@@ -649,12 +695,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-02",
+     "base_close": 31624.03,
+     "end_date": "2026-02-09",
+     "end_close": 32404.62,
+     "change_pct": 2.47,
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-02-02",
+     "base_close": 31624.03,
+     "end_date": "2026-02-25",
+     "end_close": 35413.07,
+     "change_pct": 11.98,
+     "status": "miss"
     }
    }
   },
@@ -669,12 +723,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-01-30",
+     "base_close": 32063.75,
+     "end_date": "2026-02-06",
+     "end_close": 31782.92,
+     "change_pct": -0.88,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-01-30",
+     "base_close": 32063.75,
+     "end_date": "2026-02-24",
+     "end_close": 34700.82,
+     "change_pct": 8.22,
+     "status": "miss"
     }
    }
   },
@@ -689,12 +751,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-01-05",
+     "base_close": 30105.04,
+     "end_date": "2026-01-12",
+     "end_close": 30567.29,
+     "change_pct": 1.54,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2026-01-05",
+     "base_close": 30105.04,
+     "end_date": "2026-01-19",
+     "end_close": 31639.29,
+     "change_pct": 5.1,
+     "status": "hit"
     }
    }
   },
@@ -709,12 +779,20 @@
    "target_name": "櫃買指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-12-24",
+     "base_close": 269.75,
+     "end_date": "2026-01-02",
+     "end_close": 278.03,
+     "change_pct": 3.07,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-12-24",
+     "base_close": 269.75,
+     "end_date": "2026-01-09",
+     "end_close": 279.85,
+     "change_pct": 3.74,
+     "status": "hit"
     }
    }
   },
@@ -731,12 +809,28 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-12-12",
+     "base_close": 28198.02,
+     "end_date": "2025-12-19",
+     "end_close": 27696.35,
+     "change_pct": -1.78,
+     "level": 27958.63,
+     "min_close": 27468.53,
+     "min_date": "2025-12-18",
+     "broken_on": "2025-12-15",
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-12-12",
+     "base_close": 28198.02,
+     "end_date": "2025-12-29",
+     "end_close": 28810.89,
+     "change_pct": 2.17,
+     "level": 27958.63,
+     "min_close": 27468.53,
+     "min_date": "2025-12-18",
+     "broken_on": "2025-12-15",
+     "status": "miss"
     }
    }
   },
@@ -751,12 +845,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-05-26",
+     "base_close": 21536.57,
+     "end_date": "2025-06-03",
+     "end_close": 21126.93,
+     "change_pct": -1.9,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-05-26",
+     "base_close": 21536.57,
+     "end_date": "2025-06-10",
+     "end_close": 22242.14,
+     "change_pct": 3.28,
+     "status": "miss"
     }
    }
   },
@@ -772,12 +874,28 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-05-09",
+     "base_close": 20915.04,
+     "end_date": "2025-05-16",
+     "end_close": 21843.69,
+     "change_pct": 4.44,
+     "level": 19917.09,
+     "min_close": 21129.54,
+     "min_date": "2025-05-12",
+     "broken_on": null,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-05-09",
+     "base_close": 20915.04,
+     "end_date": "2025-05-23",
+     "end_close": 21652.24,
+     "change_pct": 3.52,
+     "level": 19917.09,
+     "min_close": 21129.54,
+     "min_date": "2025-05-12",
+     "broken_on": null,
+     "status": "hit"
     }
    }
   },
@@ -792,12 +910,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-25",
+     "base_close": 19872.73,
+     "end_date": "2025-05-05",
+     "end_close": 20532.99,
+     "change_pct": 3.32,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-25",
+     "base_close": 19872.73,
+     "end_date": "2025-05-12",
+     "end_close": 21129.54,
+     "change_pct": 6.32,
+     "status": "hit"
     }
    }
   },
@@ -812,12 +938,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-23",
+     "base_close": 19639.14,
+     "end_date": "2025-04-30",
+     "end_close": 20235.03,
+     "change_pct": 3.03,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-23",
+     "base_close": 19639.14,
+     "end_date": "2025-05-08",
+     "end_close": 20543.4,
+     "change_pct": 4.6,
+     "status": "hit"
     }
    }
   },
@@ -832,12 +966,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-22",
+     "base_close": 18793.43,
+     "end_date": "2025-04-29",
+     "end_close": 20232.63,
+     "change_pct": 7.66,
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-22",
+     "base_close": 18793.43,
+     "end_date": "2025-05-07",
+     "end_close": 20546.49,
+     "change_pct": 9.33,
+     "status": "miss"
     }
    }
   },
@@ -853,12 +995,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-02",
+     "base_close": 21298.22,
+     "end_date": "2025-04-11",
+     "end_close": 19528.77,
+     "change_pct": -8.31,
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-04-02",
+     "base_close": 21298.22,
+     "end_date": "2025-04-18",
+     "end_close": 19395.03,
+     "change_pct": -8.94,
+     "status": "miss"
     }
    }
   },
@@ -874,12 +1024,28 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-28",
+     "base_close": 21602.89,
+     "end_date": "2025-04-08",
+     "end_close": 18459.95,
+     "change_pct": -14.55,
+     "level": 20000,
+     "min_close": 18459.95,
+     "min_date": "2025-04-08",
+     "broken_on": "2025-04-07",
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-28",
+     "base_close": 21602.89,
+     "end_date": "2025-04-15",
+     "end_close": 19857.67,
+     "change_pct": -8.08,
+     "level": 20000,
+     "min_close": 17391.76,
+     "min_date": "2025-04-09",
+     "broken_on": "2025-04-07",
+     "status": "miss"
     }
    }
   },
@@ -894,12 +1060,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-11",
+     "base_close": 22071.09,
+     "end_date": "2025-03-18",
+     "end_close": 22271.67,
+     "change_pct": 0.91,
+     "status": "miss"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-11",
+     "base_close": 22071.09,
+     "end_date": "2025-03-25",
+     "end_close": 22273.19,
+     "change_pct": 0.92,
+     "status": "miss"
     }
    }
   },
@@ -915,12 +1089,28 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-11",
+     "base_close": 22071.09,
+     "end_date": "2025-03-18",
+     "end_close": 22271.67,
+     "change_pct": 0.91,
+     "level": 20000,
+     "min_close": 21961.68,
+     "min_date": "2025-03-13",
+     "broken_on": null,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-11",
+     "base_close": 22071.09,
+     "end_date": "2025-03-25",
+     "end_close": 22273.19,
+     "change_pct": 0.92,
+     "level": 20000,
+     "min_close": 21960.83,
+     "min_date": "2025-03-19",
+     "broken_on": null,
+     "status": "hit"
     }
    }
   },
@@ -935,12 +1125,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-03",
+     "base_close": 22756.25,
+     "end_date": "2025-03-10",
+     "end_close": 22459.15,
+     "change_pct": -1.31,
+     "status": "hit"
     },
     "10": {
-     "status": "no_data",
-     "detail": "缺這段期間的價格資料"
+     "base_date": "2025-03-03",
+     "base_close": 22756.25,
+     "end_date": "2025-03-17",
+     "end_close": 22118.63,
+     "change_pct": -2.8,
+     "status": "hit"
     }
    }
   }
