@@ -160,6 +160,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
   未計入手續費、稅金與滑價；過去績效不代表未來結果，僅供研究參考。
 </footer>
 
+<script src="./assets/wf_verdict.js"></script>
 <script>
 let DATA = null;
 let CUR_PERIOD = '1m';
@@ -337,16 +338,6 @@ window.selectCombo = function(id){
 };
 
 // ── ⚡ 動能確認進場（entry_lab.json） ──────────────────────────────────────
-// 與 index.html 的同名函式保持一致。
-function wfVerdict(s, base){
-  const f=s.wf_front, b=s.wf_back, bf=base.wf_front, bb=base.wf_back;
-  const pp=v=>(v>0?'+':'')+Math.round(v*100)+'pp';
-  const decay=f.win_rate-b.win_rate, edgeF=f.win_rate-bf.win_rate, edgeB=b.win_rate-bb.win_rate;
-  const ctx=`同期基準 ${Math.round(bf.win_rate*100)}% → ${Math.round(bb.win_rate*100)}%，相對基準優勢 ${pp(edgeF)} → ${pp(edgeB)}。`;
-  if(edgeB<=0) return {label:'後段失效',color:'var(--red)',text:`⚠️ 後段勝率 ${Math.round(b.win_rate*100)}% 未勝過基準，過濾器在後段失效。${ctx}`};
-  if(decay>0.10||edgeB<0.05) return {label:'優勢縮小',color:'var(--yellow)',text:`⚠️ 前後段勝率 ${Math.round(f.win_rate*100)}% → ${Math.round(b.win_rate*100)}%（衰退 ${Math.round(decay*100)}pp）；${ctx}`};
-  return {label:'無明顯衰減',color:'var(--green)',text:`前後段表現一致（非過擬合）。${ctx}`};
-}
 async function renderMomentum(){
   const el = document.getElementById('momentum-card');
   let lab;
