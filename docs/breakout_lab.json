@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14 14:55",
+ "generated_at": "2026-12-19 05:18",
  "rules": {
   "gate": "TAIEX > MA60",
   "breakout": "收盤創20日新高",
@@ -17,8 +17,8 @@
  "benchmark": {
   "id": "0050",
   "start": "20250107",
-  "end": "20261214",
-  "return_pct": 76.98
+  "end": "20261218",
+  "return_pct": 82.98
  },
  "exits": {
   "TRAIL15": {
@@ -33,9 +33,9 @@
    "worst": -27.63,
    "best": 194.57,
    "bench_n": 281,
-   "bench_avg_return": 7.92,
-   "excess_return": 6.99,
-   "beat_rate": 0.427,
+   "bench_avg_return": 7.54,
+   "excess_return": 6.79,
+   "beat_rate": 0.4164,
    "wf_front": {
     "n": 141,
     "win_rate": 0.539,
@@ -48,9 +48,9 @@
     "worst": -27.63,
     "best": 194.57,
     "bench_n": 141,
-    "bench_avg_return": 7.79,
-    "excess_return": 6.28,
-    "beat_rate": 0.4468
+    "bench_avg_return": 7.4,
+    "excess_return": 6.08,
+    "beat_rate": 0.4326
    },
    "wf_back": {
     "n": 140,
@@ -64,26 +64,26 @@
     "worst": -26.91,
     "best": 165.1,
     "bench_n": 140,
-    "bench_avg_return": 8.06,
-    "excess_return": 7.71,
-    "beat_rate": 0.4071
+    "bench_avg_return": 7.68,
+    "excess_return": 7.51,
+    "beat_rate": 0.4
    }
   },
   "TP18SL15": {
-   "n": 280,
-   "win_rate": 0.5857,
-   "wilson_lb": 0.5272,
-   "avg_ret": 5.52,
-   "median_ret": 18.25,
-   "profit_factor": 1.87,
-   "expectancy": 5.52,
+   "n": 281,
+   "win_rate": 0.5836,
+   "wilson_lb": 0.5252,
+   "avg_ret": 5.45,
+   "median_ret": 18.23,
+   "profit_factor": 1.85,
+   "expectancy": 5.45,
    "avg_days": 29.7,
    "worst": -22.36,
    "best": 29.45,
-   "bench_n": 280,
-   "bench_avg_return": 5.22,
-   "excess_return": 0.3,
-   "beat_rate": 0.5571,
+   "bench_n": 281,
+   "bench_avg_return": 4.74,
+   "excess_return": 0.13,
+   "beat_rate": 0.5552,
    "wf_front": {
     "n": 141,
     "win_rate": 0.5745,
@@ -96,25 +96,25 @@
     "worst": -22.36,
     "best": 28.94,
     "bench_n": 141,
-    "bench_avg_return": 5.1,
-    "excess_return": -0.09,
+    "bench_avg_return": 4.72,
+    "excess_return": -0.29,
     "beat_rate": 0.5816
    },
    "wf_back": {
-    "n": 139,
-    "win_rate": 0.5971,
-    "wilson_lb": 0.514,
-    "avg_ret": 6.04,
+    "n": 140,
+    "win_rate": 0.5929,
+    "wilson_lb": 0.51,
+    "avg_ret": 5.89,
     "median_ret": 18.53,
-    "profit_factor": 1.91,
-    "expectancy": 6.04,
-    "avg_days": 24.3,
+    "profit_factor": 1.88,
+    "expectancy": 5.89,
+    "avg_days": 24.5,
     "worst": -22.32,
     "best": 29.45,
-    "bench_n": 139,
-    "bench_avg_return": 5.35,
-    "excess_return": 0.69,
-    "beat_rate": 0.5324
+    "bench_n": 140,
+    "bench_avg_return": 4.75,
+    "excess_return": 0.55,
+    "beat_rate": 0.5286
    }
   },
   "MA5HALF": {
@@ -129,9 +129,9 @@
    "worst": -18.35,
    "best": 83.85,
    "bench_n": 281,
-   "bench_avg_return": 2.02,
-   "excess_return": 0.68,
-   "beat_rate": 0.3737,
+   "bench_avg_return": 1.64,
+   "excess_return": 0.48,
+   "beat_rate": 0.3559,
    "wf_front": {
     "n": 141,
     "win_rate": 0.4326,
@@ -144,9 +144,9 @@
     "worst": -9.21,
     "best": 78.1,
     "bench_n": 141,
-    "bench_avg_return": 1.5,
-    "excess_return": 0.8,
-    "beat_rate": 0.3901
+    "bench_avg_return": 1.12,
+    "excess_return": 0.6,
+    "beat_rate": 0.3759
    },
    "wf_back": {
     "n": 140,
@@ -160,9 +160,9 @@
     "worst": -18.35,
     "best": 83.85,
     "bench_n": 140,
-    "bench_avg_return": 2.54,
-    "excess_return": 0.55,
-    "beat_rate": 0.3571
+    "bench_avg_return": 2.16,
+    "excess_return": 0.35,
+    "beat_rate": 0.3357
    }
   }
  },
@@ -627,7 +627,7 @@
    "stock_id": "8299",
    "signal_date": "20250520",
    "entry_date": "20250521",
-   "entry_price": 484.78,
+   "entry_price": 465.17,
    "vol_ratio": 1.69,
    "chip5": 119813.0,
    "ret_pct": 11.19,
@@ -3363,7 +3363,7 @@
    "stock_id": "8299",
    "signal_date": "20260923",
    "entry_date": "20260924",
-   "entry_price": 2195.0,
+   "entry_price": 2106.22,
    "vol_ratio": 1.64,
    "chip5": 3830677.0,
    "ret_pct": -14.12,
