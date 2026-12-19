@@ -18,7 +18,6 @@
 用法：python scripts/backtest_strategy_compare.py
 """
 import json
-import math
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +29,7 @@ sys.path.insert(0, str(ROOT))  # indicators package
 import pandas as pd
 from datafeed import finmind_fetch
 from indicators.stock_analyzer import analyze_stock
+from backtest_entry_lab import wilson_lb
 
 # ── 設定 ─────────────────────────────────────────────────────────────────────
 RANGE_START = '20250601'
@@ -256,17 +256,6 @@ def calc_stats(trades):
     }
 
 
-def wilson_lower(wins, n, z=1.96):
-    """Wilson 信賴區間下界（95%）。"""
-    if n == 0:
-        return 0.0
-    p = wins / n
-    denom = 1 + z*z/n
-    centre = p + z*z/(2*n)
-    margin = z * math.sqrt((p*(1-p) + z*z/(4*n)) / n)
-    return round((centre - margin) / denom, 4)
-
-
 def confidence_label(n):
     if n >= 30: return '高'
     if n >= 15: return '中'
@@ -406,7 +395,7 @@ def analyze_indicators(trades):
                 'n': n, 'wins': wins,
                 'win_rate': round(wins / n, 4) if n else 0,
                 'avg_return': avg,
-                'wilson_lower': wilson_lower(wins, n),
+                'wilson_lower': round(wilson_lb(wins, n), 4),
                 'confidence': confidence_label(n),
             }
         return out

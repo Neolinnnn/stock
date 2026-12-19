@@ -21,7 +21,6 @@
 輸出：docs/regime_exit.json + console 報告
 """
 import json
-import math
 from pathlib import Path
 from collections import defaultdict
 
@@ -162,17 +161,8 @@ EXITS = {
 
 # ── 統計 ──────────────────────────────────────────────────────────────────────
 
-def wilson_lb(wins, n, z=1.96):
-    if n == 0:
-        return 0
-    p = wins / n
-    denom  = 1 + z*z/n
-    centre = p + z*z/(2*n)
-    margin = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n))
-    return (centre - margin) / denom
-
-
 def summarize(results: list) -> dict | None:
+    from backtest_entry_lab import wilson_lb   # 頂層 import 會循環（entry_lab → regime_exit_analysis → 本檔）
     settled = [r for r in results if r is not None]
     if not settled:
         return None

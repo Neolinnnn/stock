@@ -20,11 +20,12 @@
 輸出：console 表格 + 回測數據/出場變體重放_{起}~{迄}.md
 """
 import json
-import math
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from backtest_entry_lab import wilson_lb
 
 ROOT = Path(__file__).parent.parent
 COST = 0.001425 * 2 + 0.003
@@ -123,14 +124,6 @@ def replayable(entries, px):
 
 
 # ── 統計 ─────────────────────────────────────────────────────────────────────
-
-def wilson_lb(w, n, z=1.96):
-    if n == 0:
-        return 0.0
-    p = w / n
-    den = 1 + z * z / n
-    return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / den
-
 
 def run_variant(cases, kw):
     kw = dict(kw)
