@@ -182,13 +182,9 @@ def fetch_financials_finmind(dl, stock_id: str, quarters: int = 8):
 
 def _twse_get(url: str, timeout: int = 15):
     import httpx
-    try:
-        r = httpx.get(url, timeout=timeout,
-                      headers={'Accept': 'application/json'})
-    except httpx.ConnectError:
-        # TPEx 憑證缺 Subject Key Identifier，新版 Python 驗證會失敗 → 降級重試
-        r = httpx.get(url, timeout=timeout, verify=False,
-                      headers={'Accept': 'application/json'})
+    from ssl_ctx import SSL_CTX   # TPEx 憑證缺 Subject Key Identifier，見 ssl_ctx
+    r = httpx.get(url, timeout=timeout, verify=SSL_CTX,
+                  headers={'Accept': 'application/json'})
     r.raise_for_status()
     return r.json()
 

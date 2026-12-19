@@ -30,21 +30,14 @@ TWSE 分點籌碼擷取模組
 from __future__ import annotations
 
 import re
-import ssl
 import time
 import urllib.request
 from typing import Optional
 
 _CACHE: dict[str, dict] = {}
 
-# SSL context（CI/Windows 上系統憑證鏈可能不完整）
-_SSL_CTX = ssl.create_default_context()
-try:
-    import certifi  # type: ignore
-    _SSL_CTX.load_verify_locations(certifi.where())
-except Exception:
-    _SSL_CTX.check_hostname = False
-    _SSL_CTX.verify_mode = ssl.CERT_NONE
+# 共用 TLS 設定在 scripts/ssl_ctx.py；本模組只由 scripts/ 下的程式載入（sys.path 含 scripts/）
+from ssl_ctx import SSL_CTX as _SSL_CTX  # noqa: E402
 
 
 def _http_get(url: str, timeout: int = 8, encoding: str = "utf-8") -> str:

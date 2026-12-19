@@ -44,7 +44,9 @@ def test_exit_stats_reports_excess_vs_0050():
     assert mid == DAYS[30]
     for ex in bo.EXITS:
         settled = [t for t in trades if t['exits'][ex]]
-        want = sum(t['exits'][ex]['ret'] * 100 - t['bench'][ex] for t in settled) / len(settled)
+        # 兩邊各扣來回成本：個股 0.585%、0050 0.385%
+        want = sum((t['exits'][ex]['ret'] * 100 - 0.585) - (t['bench'][ex] - 0.385)
+                   for t in settled) / len(settled)
         assert stats[ex]['n'] == len(settled)
         assert stats[ex]['excess_return'] == round(want, 2)
         assert {'wf_front', 'wf_back'} <= set(stats[ex])

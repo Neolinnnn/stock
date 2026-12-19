@@ -13,7 +13,6 @@ Walk-forward 以中位日期分前後兩段驗證穩健性。
 輸出：docs/combo_search.json + console TOP-25 排行
 """
 import json
-import math
 import argparse
 from pathlib import Path
 
@@ -289,17 +288,8 @@ EXIT_CONFIGS = {
 
 # ── 統計 ──────────────────────────────────────────────────────────────────────
 
-def wilson_lb(wins, n, z=1.96):
-    if n == 0:
-        return 0
-    p = wins / n
-    denom  = 1 + z*z/n
-    centre = p + z*z/(2*n)
-    margin = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n))
-    return (centre - margin) / denom
-
-
 def summarize(trades: list) -> dict | None:
+    from backtest_entry_lab import wilson_lb   # 頂層 import 會循環（entry_lab → regime_exit_analysis → 本檔）
     settled = [t for t in trades if t['result'] is not None]
     if not settled:
         return None

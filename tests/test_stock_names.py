@@ -16,7 +16,7 @@ PAIR_RE = [
     re.compile(r"""['"](\d{4,6}[A-Z]?)['"]\s*:\s*['"]([^'"\n]{1,15})['"]"""),     # '2330': '台積電'
     re.compile(r"""\(\s*['"](\d{4,6}[A-Z]?)['"]\s*,\s*['"]([^'"\n]{1,15})['"]"""),  # ("2330", "台積電")
 ]
-SKIP_DIRS = {'tests', 'test_examples', '.git', '.claude', 'node_modules'}
+SKIP_DIRS = {'tests', 'test_examples', '.git', '.claude', 'node_modules', '.venv', 'venv'}
 
 
 def official_names() -> dict:

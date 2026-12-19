@@ -352,7 +352,7 @@ def call_gemini(
     payload = json.dumps(body).encode("utf-8")
     last_error: Exception | None = None
 
-    # 429 → 換 key（不同 project 配額）；503 → 等待後同 key 重試，最多 3 次
+    # 429／key 失效 → 換 key（不同 project 配額）；503 → 等待後同 key 重試，最多 3 次
     _503_retries = 3
     attempt = 0
     while attempt < len(keys):
@@ -371,11 +371,11 @@ def call_gemini(
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", "replace")
             last_error = RuntimeError(f"Gemini API 錯誤 {e.code}: {err_body}")
-            if e.code == 429:
-                # 配額耗盡 → 換下一組 key
+            if e.code in (401, 403, 429) or 'API_KEY_INVALID' in err_body:
+                # 配額耗盡或 key 被撤銷（400 API_KEY_INVALID／401／403）→ 換下一組 key
                 if attempt < len(keys) - 1:
                     wait = 3 * (attempt + 1)
-                    print(f"  [gemini] key[{attempt}] 回傳 429，{wait}s 後換下一組 key…")
+                    print(f"  [gemini] key[{attempt}] 回傳 {e.code}，{wait}s 後換下一組 key…")
                     time.sleep(wait)
                     attempt += 1
                     _503_retries = 3  # 新 key 重置 503 重試次數

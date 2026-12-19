@@ -65,7 +65,10 @@ def test_period_buy_and_hold():
 
 
 def test_excess_stats_skips_unmatched_and_counts_beats():
+    # 兩邊各扣來回成本：個股 0.585%、0050 0.385%
     s = excess_stats([(10.0, 2.0), (-5.0, 1.0), (3.0, None), (None, 1.0)])
-    assert s == {'bench_n': 2, 'bench_avg_return': 1.5,
-                 'excess_return': round(((10 - 2) + (-5 - 1)) / 2, 2), 'beat_rate': 0.5}
+    assert s == {'bench_n': 2, 'bench_avg_return': round(1.5 - 0.385, 2),
+                 'excess_return': round(((10 - 2) + (-5 - 1)) / 2 - 0.2, 2), 'beat_rate': 0.5}
+    # 毛報酬只贏 0.1 個百分點，扣成本後（個股多扣 0.2）反而輸
+    assert excess_stats([(2.1, 2.0)])['beat_rate'] == 0
     assert excess_stats([(1.0, None)]) == {}

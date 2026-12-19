@@ -21,7 +21,6 @@ walk-forward 以中位日期分前後段驗證。
 輸出：docs/final_strategy.json + console 報告
 """
 import json
-import math
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
@@ -34,16 +33,7 @@ from backtest_combo_search import (
     sim_tpsl,
 )
 from regime_exit_analysis import clean_ohlcv, classify_regimes, sim_hybrid
-
-
-def wilson_lb(wins, n, z=1.96):
-    if n == 0:
-        return 0
-    p = wins / n
-    denom  = 1 + z*z/n
-    centre = p + z*z/(2*n)
-    margin = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n))
-    return (centre - margin) / denom
+from backtest_entry_lab import wilson_lb
 
 
 def summarize(results: list) -> dict | None:

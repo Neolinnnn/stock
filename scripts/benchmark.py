@@ -7,6 +7,8 @@
 定義：
   同期報酬 = 0050 出場日收盤 / 0050 進場日開盤 − 1（百分比）
   超額報酬 = 策略該筆報酬 − 同期報酬（百分點），取已結算交易平均
+  - 兩邊各扣自己的來回成本：個股 0.585%（手續費 0.1425%×2＋證交稅 0.3%）、
+    0050 0.385%（ETF 證交稅 0.1%）。2026-12-19 起生效，不重算歷史報告
   - 進出場日與策略交易相同。策略以開盤出場者（追蹤停損、均線出場）0050 仍取
     出場日收盤，差半個交易日，ETF 單日波動小，影響可忽略
   - 兩邊皆為含息還原價（呼叫端以 price_adjust 還原後傳入），比的是含息總報酬
@@ -15,10 +17,15 @@
 """
 from bisect import bisect_left, bisect_right
 
+from position_tracker import ROUND_TRIP_COST_PCT
+
 BENCH_ID = '0050'
 
 # 台股漲跌幅限制 10%：開盤價較前一日收盤跌逾三分之一，只可能是股票分割
 SPLIT_GAP = 1.5
+
+# 0050 來回成本（%）：手續費 0.1425%×2＋ETF 證交稅 0.1%
+BENCH_COST_PCT = 0.385
 PRICE_KEYS = ('open', 'high', 'low', 'close')
 
 
@@ -91,9 +98,11 @@ class Benchmark:
 def excess_stats(pairs: list[tuple[float, float | None]]) -> dict:
     """pairs：[(策略報酬%, 0050 同期報酬% 或 None)]，None 者略過不計。
 
+    兩者皆為未扣成本的毛報酬，此處各扣自己的來回成本後再比（bench_avg_return 亦為淨值）。
     回傳 {'bench_n', 'bench_avg_return', 'excess_return', 'beat_rate'}；無可對照者回空 dict。
     """
-    valid = [(s, b) for s, b in pairs if s is not None and b is not None]
+    valid = [(s - ROUND_TRIP_COST_PCT, b - BENCH_COST_PCT)
+             for s, b in pairs if s is not None and b is not None]
     if not valid:
         return {}
     n = len(valid)

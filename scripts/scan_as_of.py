@@ -17,7 +17,7 @@ daily_scan 只會以 datetime.now() 產出「當天」，本腳本在不改動 d
 
 限制：
 - 必須在下一個交易日的掃描之前執行。update_positions 依序推進持倉，
-  補建日晚於 positions.json 已處理的日期會打亂進出場
+  補建日不晚於 positions.json 的 updated 時會打亂進出場，main() 直接中止
 - Notion 不上傳；產銷組合、多代理分析、突破掃描等後續步驟不補
 - summary.json 另加 backfill 欄位標明補建時間與留空項目
 """
@@ -178,6 +178,11 @@ def main(argv):
         return 2
     if (Path('daily_reports') / argv[0] / 'summary.json').exists():
         print(f'daily_reports/{argv[0]} 已存在，不覆寫（歷史報告不得事後改寫）')
+        return 2
+    from position_tracker import load_positions
+    updated = load_positions().get('updated', '')
+    if updated and argv[0] <= updated:
+        print(f'positions.json 已推進到 {updated}，補建 {argv[0]} 會打亂持倉進出場，中止')
         return 2
 
     import daily_scan as ds

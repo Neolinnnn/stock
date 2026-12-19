@@ -34,11 +34,12 @@ MA20，就永遠拿不到 BUY。本 lab 量化兩類放寬方案的實際績效�
 import argparse
 import bisect
 import json
-import math
 import sys
 import time
 import types
 from pathlib import Path
+
+from backtest_entry_lab import wilson_lb
 
 ROOT = Path(__file__).parent.parent
 CACHE_DIR = ROOT / 'backtest_cache'
@@ -412,16 +413,6 @@ def simulate_capped(hits, cap: int | None, sim=sim_hybrid, rank: str = 'sharpe_d
 
 
 # ── 統計 ─────────────────────────────────────────────────────────────────────
-
-def wilson_lb(wins: int, n: int, z=1.96) -> float:
-    if n == 0:
-        return 0.0
-    p = wins / n
-    denom = 1 + z * z / n
-    centre = p + z * z / (2 * n)
-    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return (centre - margin) / denom
-
 
 def summarize(trades: list[dict]) -> dict:
     settled = [t for t in trades if t.get('ret') is not None]

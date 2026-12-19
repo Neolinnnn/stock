@@ -14,27 +14,23 @@
       → 印出漏跑待補建的前一交易日（YYYYMMDD），沒有則印空行
 """
 import json
-import ssl
 import sys
 import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from ssl_ctx import SSL_CTX
+
 HOLIDAY_URL = 'https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule'
 
 
 def fetch_holidays() -> set[date] | None:
-    # 證交所憑證缺 SKI，新版 Python 嚴格驗證會失敗；比照 rotation_radar.fetch_json 降級重試（公開資料）
-    rows = None
-    for ctx in (None, ssl._create_unverified_context()):
-        try:
-            with urllib.request.urlopen(HOLIDAY_URL, timeout=20, context=ctx) as r:
-                rows = json.load(r)
-            break
-        except Exception as e:
-            err = e
-    if rows is None:
-        print(f'[trading_calendar] 休市日清單取得失敗，退回週五規則：{err}', file=sys.stderr)
+    # 證交所憑證缺 SKI，TLS 設定見 ssl_ctx
+    try:
+        with urllib.request.urlopen(HOLIDAY_URL, timeout=20, context=SSL_CTX) as r:
+            rows = json.load(r)
+    except Exception as e:
+        print(f'[trading_calendar] 休市日清單取得失敗，退回週五規則：{e}', file=sys.stderr)
         return None
     out = set()
     for row in rows:

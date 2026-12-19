@@ -81,3 +81,23 @@ def test_exit_records_net_return_after_cost(monkeypatch, tmp_path):
     assert ex['exit_reason'] == 'SL'
     assert ex['return_pct'] == -16.0
     assert ex['net_return_pct'] == round(-16.0 - position_tracker.ROUND_TRIP_COST_PCT, 2)
+
+
+def test_same_day_rerun_is_idempotent(monkeypatch, tmp_path):
+    """同日跑兩次結果相同：今日新 pending 不轉進場、days_since_high 不重複累加。"""
+    phase2 = {**_holding('H0'), 'phase': 2, 'high_watermark': 120.0, 'days_since_high': 3}
+    pending = {'id': 'P0', 'name': 'P0', 'signal_date': '20260917', 'status': 'pending_entry',
+               'phase': 1, 'entry_date': None, 'entry_price': None,
+               'high_watermark': None, 'days_since_high': 0}
+    _use_tmp_state(monkeypatch, tmp_path, [phase2, pending])
+    lookup = {'H0': {'price': 118.0, 'ma10': 110.0}, **_lookup(['P0', 'N0'], 50.0)}
+    cands = [_candidate('N0', 1.0)]
+
+    first = update_positions('20260918', lookup, True, cands)
+    second = update_positions('20260918', lookup, True, cands)
+
+    assert second['new_entries'] == first['new_entries']
+    assert second['state']['open'] == first['state']['open']
+    by_id = {p['id']: p for p in second['state']['open']}
+    assert by_id['H0']['days_since_high'] == 4
+    assert by_id['N0']['status'] == 'pending_entry'
