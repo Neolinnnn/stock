@@ -52,3 +52,21 @@ def test_call_llm_wraps_both_failures(monkeypatch):
     monkeypatch.setenv('GROQ_API_KEY', 'g')
     with pytest.raises(RuntimeError, match='皆失敗'):
         gw.call_llm('p', gemini_keys=['k'])
+
+
+@pytest.mark.parametrize('code, body', [
+    (400, '{"error": {"status": "INVALID_ARGUMENT", "details": [{"reason": "API_KEY_INVALID"}]}}'),
+    (401, '{}'),
+    (403, '{}'),
+])
+def test_gemini_revoked_key_tries_next_key(monkeypatch, code, body):
+    # 第一把 key 被撤銷時要換第二把，不是直接失敗
+    payload = {'candidates': [{'content': {'parts': [{'text': 'ok'}]}}]}
+
+    def urlopen(req, timeout=None):
+        if 'key=bad' in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, code, 'x', {}, io.BytesIO(body.encode()))
+        return _Resp(json.dumps(payload).encode())
+    monkeypatch.setattr(gw.urllib.request, 'urlopen', urlopen)
+    monkeypatch.setattr(gw.time, 'sleep', lambda s: None)
+    assert gw.call_gemini('p', keys=['bad', 'good']) == 'ok'
