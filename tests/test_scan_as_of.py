@@ -49,3 +49,14 @@ def test_refuses_existing_report_and_today(tmp_path, monkeypatch):
     today = datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')
     assert scan_as_of.main([today]) == 2            # 當天走 daily_scan
     assert scan_as_of.main(['2026-11-30']) == 2     # 格式錯誤
+
+
+def test_refuses_date_not_after_positions_updated(tmp_path, monkeypatch):
+    """補建日不晚於 positions.json 的 updated → 中止，不打亂持倉進出場。"""
+    import position_tracker
+    monkeypatch.chdir(tmp_path)
+    f = tmp_path / 'positions.json'
+    f.write_text('{"updated": "20261130", "open": [], "closed": []}')
+    monkeypatch.setattr(position_tracker, 'POSITIONS_FILE', f)
+    assert scan_as_of.main(['20261127']) == 2
+    assert scan_as_of.main(['20261130']) == 2

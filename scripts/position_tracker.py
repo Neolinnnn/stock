@@ -19,10 +19,12 @@ HYBRID 三段式出場（每日對持倉檢查一次）：
     - 時間停損：進入 Phase 2 後 25 日未創新高 → 出場
 
 狀態機僅兩種狀態：pending_entry（次日開盤進場）/ holding。
+positions.json 另存 prev（推進前的狀態），同日重跑由 prev 重算，結果與只跑一次相同。
 本系統為「建議輸出」性質，出場以當日價記錄，實務於次一交易日開盤執行。
 
 回測依據：backtest_final_strategy.py（勝率 63%、avg +8.6%、PF 2.83）
 """
+import copy
 import json
 from pathlib import Path
 from datetime import datetime
@@ -171,6 +173,11 @@ def update_positions(today: str, scan_lookup: dict, taiex_bull: bool,
     回傳 {'new_entries': [...], 'new_exits': [...], 'holding': [...], 'state': state}
     """
     state = load_positions()
+    # 同日重跑：從推進前的狀態重算，避免今日 pending 轉進場、days_since_high 重複累加
+    if state.get('updated') == today and 'prev' in state:
+        state = state['prev']
+    state.pop('prev', None)
+    prev = copy.deepcopy(state)
     open_positions = state.get('open', [])
     held_ids = {p['id'] for p in open_positions}
 
@@ -243,6 +250,7 @@ def update_positions(today: str, scan_lookup: dict, taiex_bull: bool,
 
     state['open'] = still_open
     state['updated'] = today
+    state['prev'] = prev
     save_positions(state)
 
     holding = [p for p in still_open if p.get('status') == 'holding']
