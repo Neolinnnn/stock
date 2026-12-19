@@ -227,7 +227,9 @@ def test_run_backtest_combo_attaches_0050_excess():
                            tp=0.15, sl=0.10, fixed=True, bench=bench)
     assert r['trades'][0]['bench_return_pct'] == 2.0
     s = r['stats']
-    assert (s['bench_n'], s['bench_avg_return'], s['excess_return'], s['beat_rate']) == (1, 2.0, 14.0, 1.0)
+    # 兩邊各扣來回成本（個股 0.585%、0050 0.385%）：(16 − 0.585) − (2 − 0.385) = 13.8
+    assert (s['bench_n'], s['bench_avg_return'], s['excess_return'], s['beat_rate']) == \
+        (1, round(2.0 - 0.385, 2), 13.8, 1.0)
 
 
 def test_calc_stats_without_bench_has_no_excess_fields():

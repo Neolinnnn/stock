@@ -102,7 +102,8 @@ def test_summarize_adds_0050_excess():
               {'result': {'ret': -0.05, 'days': 5}, 'bench': 1.0},
               {'result': None, 'bench': None}]
     s = lab.summarize(trades)
-    assert (s['n'], s['excess_return'], s['beat_rate']) == (2, 1.0, 0.5)
+    # 毛超額 1.0pp，兩邊各扣來回成本後個股多扣 0.2pp
+    assert (s['n'], s['excess_return'], s['beat_rate']) == (2, 0.8, 0.5)
     assert 'excess_return' not in lab.summarize([{'result': {'ret': 0.1, 'days': 1}}])
 
 
