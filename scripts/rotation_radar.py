@@ -20,6 +20,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from ssl_ctx import SSL_CTX
+
 ROOT = Path(__file__).parent.parent
 DOCS_DIR = ROOT / 'docs'
 CACHE_DIR = ROOT / 'data' / 'radar_cache'
@@ -40,18 +42,17 @@ SECTOR_MIN_N = 5          # 產業動能至少 5 檔成分股
 
 
 def fetch_json(url: str, retries: int = 3):
-    """抓 OpenAPI JSON；TPEx 憑證缺 SKI 在新版 Python 會驗證失敗，降級重試。"""
+    """抓 OpenAPI JSON；TPEx 憑證缺 SKI，TLS 設定見 ssl_ctx。"""
     import httpx
     last_err = None
     for i in range(retries):
-        for verify in (True, False):
-            try:
-                r = httpx.get(url, timeout=90, verify=verify,
-                              headers={'Accept': 'application/json'})
-                r.raise_for_status()
-                return r.json()
-            except Exception as e:
-                last_err = e
+        try:
+            r = httpx.get(url, timeout=90, verify=SSL_CTX,
+                          headers={'Accept': 'application/json'})
+            r.raise_for_status()
+            return r.json()
+        except Exception as e:
+            last_err = e
         time.sleep(3 * (i + 1))
     raise RuntimeError(f'{url} 抓取失敗：{last_err}')
 

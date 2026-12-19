@@ -19,6 +19,7 @@ from datetime import datetime
 from fundamentals_fetcher import (
     DOCS_DIR, FUNDAMENTALS_DIR, STALE_PATH, compute_revenue_stats,
 )
+from ssl_ctx import SSL_CTX
 
 TWSE_REVENUE_URL = 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L'
 TPEX_REVENUE_URL = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O'
@@ -27,18 +28,17 @@ TPEX_INCOME_URL = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci'
 
 
 def fetch_json(url: str, retries: int = 3):
-    """抓 OpenAPI JSON；TPEx 憑證缺 SKI 在新版 Python 會驗證失敗，降級重試。"""
+    """抓 OpenAPI JSON；TPEx 憑證缺 SKI，TLS 設定見 ssl_ctx。"""
     import httpx
     last_err = None
     for i in range(retries):
-        for verify in (True, False):
-            try:
-                r = httpx.get(url, timeout=60, verify=verify,
-                              headers={'Accept': 'application/json'})
-                r.raise_for_status()
-                return r.json()
-            except Exception as e:
-                last_err = e
+        try:
+            r = httpx.get(url, timeout=60, verify=SSL_CTX,
+                          headers={'Accept': 'application/json'})
+            r.raise_for_status()
+            return r.json()
+        except Exception as e:
+            last_err = e
         time.sleep(3 * (i + 1))
     raise RuntimeError(f'{url} 抓取失敗：{last_err}')
 
