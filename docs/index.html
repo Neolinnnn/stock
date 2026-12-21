@@ -1454,6 +1454,41 @@ function _actionDecision(sig, kdj, macd){
   return{text:'觀望等待更明確訊號',color:'var(--sub)'};
 }
 
+// ── 行動清單：指標資料日檢查 ─────────────────────────────────────────────────
+// trend_analysis（KD、MACD、動能評級、趨勢評分）讀個股檔最後一根 K 棒；
+// 個股檔當天沒更新時會拿到前一天的指標（例：2026-12-15 世芯卡片是 12-14 的 KD）。
+// 新 payload 帶 data_date；舊 payload 沒有，改比對指標用的收盤與掃描現價。
+function _taStale(ta, price, date){
+  if(!ta || ta.error) return null;
+  const want = `${date.slice(0,4)}-${date.slice(4,6)}-${date.slice(6,8)}`;
+  if(ta.data_date) return ta.data_date !== want ? {d: ta.data_date, c: ta.current_price} : null;
+  const a = Number(ta.current_price), b = Number(price);
+  if(Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b) > 1e-6) return {d: null, c: a};
+  return null;
+}
+function _taStaleBadge(st){
+  if(!st) return '';
+  const when = st.d ? `停在 ${st.d.slice(5).replace('-','/')}` : `用的收盤 ${st.c} 不是今天的`;
+  return `<span style="background:rgba(0,0,0,.25);border:1px solid var(--yellow);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--yellow);white-space:nowrap" title="個股資料當天沒更新，KD、MACD、動能評級與趨勢評分是用前一天的 K 棒算的，已隱藏">⚠️ 指標過期：${escHtml(when)}</span>`;
+}
+
+// 老王燈號在行動清單卡片上的說明（與 laowang/framework.json 的 meaning 一致）
+const LW_MEANING = {
+  '四海遊龍':'站上 5、10、20 日線與季線，框架視為長線偏多',
+  '三陽開泰':'站上三條短均線、仍在季線下，框架視為短線翻多，只算反彈',
+  '均線糾結':'收盤夾在短均線之間，方向未定，框架改看區間上下緣',
+  '三生無奈':'跌破三條短均線、還在季線上，框架視為短線轉弱',
+  '四面楚歌':'跌破所有均線，框架視為長線偏空',
+};
+const LW_BORDER = {b2:'var(--green)', b1:'var(--green)', n:'var(--yellow)', r1:'var(--red)', r2:'var(--red)'};
+// 這檔當天的燈號；燈號收盤與掃描現價不同（資料日不一致）時不採用
+function _lwOf(lw, id, price){
+  const s = lw && lw.stocks && lw.stocks[id];
+  if(!s || !s.s) return null;
+  if(price!=null && price!=='' && s.c!=null && Math.abs(Number(price)-Number(s.c)) > 1e-6) return null;
+  return s;
+}
+
 // ── 指標判斷邏輯 ─────────────────────────────────────────────────────────────
 function _buildKDJudge(I){
   if(!I||!I.kd_k) return null;
@@ -2628,7 +2663,7 @@ function renderDaily(data){
       <tr>
         <td><b style="color:var(--yellow);">③ 趨勢評分（參考）</b></td>
         <td>MA/MACD/RSI/量能 100分制綜合評分，再以族群強弱與 CV 夏普加權</td>
-        <td>輸出「強力買入／買入／持有／觀望／賣出」五級建議，僅供參考、不影響入選</td>
+        <td>輸出「強力買入／買入／持有／觀望／賣出」五級建議，僅供參考、不影響入選；有老王燈號的日子（2026-12-16 起）卡片改顯示燈號</td>
       </tr>
     </table>
     <div style="margin-top:6px;color:var(--sub);">族群強勢（20 日平均漲幅 &gt; 3%）於 2026-09-24 前另為一道閘門，之後改為標籤、不再排除。</div>
@@ -2655,29 +2690,43 @@ function renderDaily(data){
       <b style="color:var(--text)">入選條件（須全部符合）</b>：① 雙篩選＝BUY 訊號＋CV夏普≥0.3＋CV勝率≥40%＋CV最大回檔≤20%；
       ② 乖離 MA10≤2%${sectorGateOn?'；另需所屬族群強勢（20 日平均漲幅＞3%，2026-09-24 起取消）':''}。<br>
       BUY 訊號＝MA5 近 5 日上穿 MA20（交叉日 RSI5＜65）且仍在其上，或多頭延續（MA5＞MA20、RSI5＜65、收盤站上 MA5）。<br>
-      卡片上的趨勢評分（強力買入 xx/100）、⚡動能評級、族群強弱、KDJ／MACD、籌碼、乖離徽章皆<b>僅供參考，不影響入選</b>。
+      卡片右上角是當天的 🧭 老王燈號（2026-12-16 起；之前的日期仍顯示趨勢評分，如「強力買入 xx/100」）。燈號、⚡動能評級、族群強弱、KDJ／MACD、籌碼、乖離徽章皆<b>僅供參考，不影響入選</b>。<br>
+      個股資料當天沒更新時，卡片標「⚠️ 指標過期」並隱藏 KD／MACD／動能評級，避免拿前一天的指標判讀。
     </div><div class="action-grid">`;
     // 籌碼分層排序：加持在前、背離殿後（分層僅顯示參考，不影響入選）
     const _chipTierOf=q=>((stocks||[]).find(s=>s.id===q.id)||{}).chipTier;
     const _chipTierRank={strong:0,weak:2};
     [...qualified].sort((a,b)=>(_chipTierRank[_chipTierOf(a)]??1)-(_chipTierRank[_chipTierOf(b)]??1)).forEach(q=>{
       const ta=q.trend_analysis||{};
-      const sig=ta.buy_signal||'—';
-      const score=ta.signal_score!=null?ta.signal_score:'—';
-      const sigColor=sig==='強力買入'?'var(--green)':sig==='買入'?'#5cb85c':sig==='持有'?'var(--yellow)':'var(--sub)';
       const stk=(stocks||[]).find(s=>s.id===q.id)||{};
       const stopLoss=stk.stopLoss!=null?stk.stopLoss:null;
-      const reasons=(ta.signal_reasons||[]).slice(0,3);
-      const risks=(ta.risk_factors||[]).slice(0,2);
-      const borderColor=sig==='強力買入'||sig==='買入'?'var(--green)':sig==='持有'?'var(--yellow)':'var(--sub)';
+      // 指標過期（個股檔當天沒更新）時，KD／MACD／動能評級／趨勢評分都不顯示
+      const stale=_taStale(ta, q.price, date);
+      const taOk=!stale && !ta.error;
+      // 有當天老王燈號時，標頭、框色、提示、理由都改看燈號；趨勢評分（觀望／賣出等）
+      // 會和「入選」互相矛盾（2026-12-16 健鼎入選卻標賣出），2026-12-16 起不再顯示
+      const lwS=_lwOf(lw, q.id, q.price);
+      const sig=taOk?(ta.buy_signal||'—'):'—';
+      const score=taOk&&ta.signal_score!=null?ta.signal_score:'—';
+      const sigColor=sig==='強力買入'?'var(--green)':sig==='買入'?'#5cb85c':sig==='持有'?'var(--yellow)':'var(--sub)';
+      const reasons=lwS?(lwS.n||[]).slice(0,3):taOk?(ta.signal_reasons||[]).slice(0,3):[];
+      const risks=lwS||!taOk?[]:(ta.risk_factors||[]).slice(0,2);
+      const borderColor=lwS?(LW_BORDER[LW_TONE[lwS.s]]||'var(--sub)')
+        :sig==='強力買入'||sig==='買入'?'var(--green)':sig==='持有'?'var(--yellow)':'var(--sub)';
+      const sigHtml=lwS?_lwBadge(lw, q.id, q.price, '🧭 ')
+        :stale?''
+        :`<span style="color:${sigColor}">${escHtml(sig)} ${score!=='—'?score+'/100':''}</span>`;
 
       // KDJ / MACD 指標判斷
-      const kdjV=_kdFromTA(ta);
-      const macdV=_macdFromTA(ta);
-      const decision=_actionDecision(sig, kdjV, macdV);
+      const kdjV=taOk?_kdFromTA(ta):null;
+      const macdV=taOk?_macdFromTA(ta):null;
+      const decision=lwS
+        ?{text:`🧭 ${lwS.s}：${LW_MEANING[lwS.s]||''}`, color:borderColor}
+        :stale?{text:'⚠️ 個股資料當天沒更新，指標暫不判讀',color:'var(--yellow)'}
+        :_actionDecision(sig, kdjV, macdV);
 
       // 動能確認進場策略（量比≥1.2 或 MACD柱>0且增長）；回測數字由 _fillEntryBt() 從 entry_lab.json 填入
-      const es=ta.entry_strategy||null;
+      const es=taOk?(ta.entry_strategy||null):null;
       let gradeBadge='', evidenceHtml='';
       if(es&&es.grade){
         const gradeLbl={A:'A 雙動能',B:'B 單動能',C:'C 動能不足'}[es.grade]||es.grade;
@@ -2723,7 +2772,7 @@ function renderDaily(data){
           <span class="ac-id" style="cursor:pointer" onclick="goToStock('${escHtml(q.id)}')" title="點擊查看個股分析">${escHtml(q.id)}</span>
           <span class="ac-name" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)" onclick="goToStock('${escHtml(q.id)}')" title="點擊查看個股分析">${escHtml(q.name)}</span>
           <span class="ac-sector">${escHtml(q.sector)}</span>
-          <span class="ac-sig" style="color:${sigColor}">${escHtml(sig)} ${score!=='—'?score+'/100':''}</span>
+          <span class="ac-sig">${sigHtml}</span>
         </div>
 
         <!-- 指標訊號列 -->
@@ -2733,7 +2782,8 @@ function renderDaily(data){
             :q.sector_strong===false?`<span class="entry-grade g-C" title="所屬族群尚未轉強（20 日平均漲幅 ≤ 3%），可能是個股先行。族群強弱僅供參考、不擋訊號">🌱 族群未轉強</span>`:''}
           ${tempBadge(true)}
           ${chipBadge}
-          ${_lwBadge(lw, q.id, stk.price, '🧭 ')}
+          ${lwS?'':_lwBadge(lw, q.id, stk.price, '🧭 ')}
+          ${_taStaleBadge(stale)}
           ${biasBadge}
           ${indBadge(kdjV,'KDJ')}
           ${indBadge(macdV,'MACD')}
@@ -2756,7 +2806,7 @@ function renderDaily(data){
         </div>
 
         ${reasons.length?`<div class="ac-reasons">
-          ${reasons.map(r=>`✓ ${escHtml(r)}`).join('<br>')}
+          ${reasons.map(r=>`${lwS?'🧭':'✓'} ${escHtml(r)}`).join('<br>')}
           ${risks.length?'<br>'+risks.map(r=>`<span style="color:var(--yellow)">⚠ ${escHtml(r)}</span>`).join('<br>'):''}
         </div>`:''}
         <div style="margin-top:8px">
@@ -2795,15 +2845,21 @@ function renderDaily(data){
           }
           if (failSector) reasons2.push('所屬族群非強勢');
           const ta2 = d.trend_analysis || {};
-          const sig2 = ta2.buy_signal || '—';
-          const score2 = ta2.signal_score != null ? ta2.signal_score : '—';
+          const stale2 = _taStale(ta2, d.price, date);
+          const ok2 = !stale2 && !ta2.error;
+          const lw2 = _lwOf(lw, d.id, d.price);
+          const sig2 = ok2 ? (ta2.buy_signal || '—') : '—';
+          const score2 = ok2 && ta2.signal_score != null ? ta2.signal_score : '—';
           const sigColor2 = sig2==='強力買入'?'var(--green)':sig2==='買入'?'#5cb85c':sig2==='持有'?'var(--yellow)':'var(--sub)';
+          const sigHtml2 = lw2 ? _lwBadge(lw, d.id, d.price, '🧭 ')
+            : stale2 ? '<span style="color:var(--yellow)" title="個股資料當天沒更新，趨勢評分是前一天的">指標過期</span>'
+            : `<span style="color:${sigColor2}">${escHtml(sig2)} ${score2!=='—'?score2+'/100':''}</span>`;
           return `<div class="action-card" style="border-left:3px solid var(--sub);opacity:.85">
             <div class="ac-head">
               <span class="ac-id" style="cursor:pointer" onclick="goToStock('${escHtml(d.id)}')" title="點擊查看個股分析">${escHtml(d.id)}</span>
               <span class="ac-name" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)" onclick="goToStock('${escHtml(d.id)}')" title="點擊查看個股分析">${escHtml(d.name)}</span>
               <span class="ac-sector">${escHtml(d.sector)}</span>
-              <span class="ac-sig" style="color:${sigColor2}">${escHtml(sig2)} ${score2!=='—'?score2+'/100':''}</span>
+              <span class="ac-sig">${sigHtml2}</span>
             </div>
             <div class="ac-prices">
               <div class="ac-price-item"><span class="ac-price-lbl">現價</span><span class="ac-price-val">${fmt(d.price,1)}</span></div>

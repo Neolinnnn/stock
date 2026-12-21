@@ -49,3 +49,25 @@ def test_stocks_carry_trade_value(monkeypatch):
     ]}})
     tv = {x['id']: x['tv'] for x in build_docs.build_daily_payload(s, frozen=FROZEN)['stocks']}
     assert tv == {'3711': 2.5e10, '2441': None}
+
+
+def test_trend_analysis_records_data_date(monkeypatch, tmp_path):
+    """trend_analysis 記下指標所依據的最後 K 棒日期，前端才能辨認個股檔沒更新的日子。"""
+    import json
+
+    class _R:
+        def to_dict(self):
+            return {'current_price': 4040.0}
+
+    (tmp_path / 'stocks').mkdir()
+    (tmp_path / 'stocks' / '3661.json').write_text(json.dumps({'ohlcv': {
+        'date': ['2026-12-11', '2026-12-14'], 'open': [1, 1], 'high': [1, 1],
+        'low': [1, 1], 'close': [3765.0, 4040.0], 'volume': [1, 1]}}), encoding='utf-8')
+    monkeypatch.setattr(build_docs, 'DOCS_DIR', tmp_path)
+    monkeypatch.setattr(build_docs, '_analyze_stock', lambda *a, **k: _R())
+    monkeypatch.setattr(build_docs, 'build_signal_flips', lambda *a, **k: [])
+    s = dict(SUMMARY, date='20261215',
+             qualified=[{'id': '3661', 'name': '世芯-KY', 'sector': 'AI ASIC/IP', 'price': 4090.0, 'cv_sharpe': 1.13}],
+             dual_filter=[])
+    ta = build_docs.build_daily_payload(s)['qualified'][0]['trend_analysis']
+    assert ta.get('data_date') == '2026-12-14', ta
