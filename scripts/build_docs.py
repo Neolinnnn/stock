@@ -59,6 +59,10 @@ except Exception as _e:
     _analyze_stock = None
 
 
+# 個股檔（docs/stocks/{id}.json）所在的 docs 目錄；測試可替換
+DOCS_DIR = Path(__file__).resolve().parent.parent / 'docs'
+
+
 def _nan_to_none(v):
     if isinstance(v, float) and math.isnan(v):
         return None
@@ -519,6 +523,10 @@ def build_daily_payload(summary, frozen=None):
             )
             d = result.to_dict()
             d['sector_is_strong'] = sector_is_strong
+            # 指標所依據的最後一根 K 棒日期：個股檔當天沒更新時（例 2026-12-15 掃描
+            # 讀到 12-14 的檔），前端據此標「指標過期」，不把舊 KD/MACD 當今天的看
+            dates = ohlcv.get('date') or []
+            d['data_date'] = str(dates[-1]) if dates else None
             # 補充 KDJ 與 MACD 前一根柱，供前端行動清單使用
             ind = st.get('indicators', {})
             kd_k = ind.get('kd_k') or []
@@ -570,7 +578,7 @@ def build_daily_payload(summary, frozen=None):
         _carry_as_of(qualified, frozen.get('qualified'))
         _carry_as_of(dual_filter_excluded, frozen.get('dualFilterExcluded'))
     elif _local_analyze and (qualified or dual_filter_excluded):
-        docs_dir_path = Path(__file__).resolve().parent.parent / 'docs'
+        docs_dir_path = DOCS_DIR
         strong_set = set(summary.get('strong_sectors', []))
         weak_set   = set(summary.get('weak_sectors',   []))
         for q in qualified:
