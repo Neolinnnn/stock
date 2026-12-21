@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18 20:49",
+ "generated_at": "2026-12-21 20:57",
  "horizons": [
   5,
   10
@@ -14,9 +14,9 @@
     "small_sample": false
    },
    "10": {
-    "n": 25,
+    "n": 26,
     "hit": 12,
-    "rate": 48.0,
+    "rate": 46.2,
     "small_sample": false
    }
   },
@@ -57,9 +57,9 @@
      "small_sample": true
     },
     "10": {
-     "n": 8,
+     "n": 9,
      "hit": 2,
-     "rate": 25.0,
+     "rate": 22.2,
      "small_sample": true
     }
    }
@@ -87,7 +87,7 @@
      "small_sample": true
     },
     "10": {
-     "n": 1,
+     "n": 2,
      "hit": 0,
      "rate": 0.0,
      "small_sample": true
@@ -257,9 +257,9 @@
      "small_sample": false
     },
     "10": {
-     "n": 22,
+     "n": 23,
      "hit": 9,
-     "rate": 40.9,
+     "rate": 39.1,
      "small_sample": false
     }
    },
@@ -300,8 +300,8 @@
    "miss": 8
   },
   "10": {
-   "pending": 3,
-   "miss": 13,
+   "pending": 2,
+   "miss": 14,
    "hit": 12
   }
  },
@@ -309,22 +309,22 @@
   "2327": {
    "name": "國巨",
    "first": "2026-06-23",
-   "last": "2026-12-18",
-   "days": 123,
+   "last": "2026-12-21",
+   "days": 124,
    "finmind_through": "2026-12-17"
   },
   "TAIEX": {
    "name": "加權指數",
    "first": "2025-01-17",
-   "last": "2026-12-18",
-   "days": 465,
+   "last": "2026-12-21",
+   "days": 466,
    "finmind_through": "2026-12-17"
   },
   "TPEx": {
    "name": "櫃買指數",
    "first": "2025-11-10",
-   "last": "2026-12-18",
-   "days": 270,
+   "last": "2026-12-21",
+   "days": 271,
    "finmind_through": "2026-12-17"
   }
  },
@@ -342,11 +342,11 @@
    "results": {
     "5": {
      "status": "pending",
-     "detail": "還差 3 個交易日"
+     "detail": "還差 2 個交易日"
     },
     "10": {
      "status": "pending",
-     "detail": "還差 8 個交易日"
+     "detail": "還差 7 個交易日"
     }
    }
   },
@@ -362,11 +362,11 @@
    "results": {
     "5": {
      "status": "pending",
-     "detail": "還差 3 個交易日"
+     "detail": "還差 2 個交易日"
     },
     "10": {
      "status": "pending",
-     "detail": "還差 8 個交易日"
+     "detail": "還差 7 個交易日"
     }
    }
   },
@@ -389,8 +389,12 @@
      "status": "hit"
     },
     "10": {
-     "status": "pending",
-     "detail": "還差 1 個交易日"
+     "base_date": "2026-12-07",
+     "base_close": 38886.28,
+     "end_date": "2026-12-21",
+     "end_close": 39520.69,
+     "change_pct": 1.63,
+     "status": "miss"
     }
    }
   },
