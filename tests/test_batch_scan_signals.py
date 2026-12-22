@@ -125,3 +125,13 @@ def test_trend_continuation_can_be_disabled(monkeypatch):
     """關閉旗標 → 回到原規則，無交叉就沒有 BUY。"""
     result = _run_state(monkeypatch, _bullish_prices(), rsi5=60.0, enabled=False)
     assert result['signal'] == 'HOLD'
+
+
+def test_rsi_aligned_with_price_bars():
+    """rsi[i] 須對應 prices[i]：walk_forward_cv 由前往後以同一索引取用，錯位會用到前一日的 RSI。"""
+    prices = [1, 2, 3, 4, 5, 6, 1]          # 連漲 5 根後於最後一根重挫
+    rsi = batch_scan.calc_rsi(prices, 5)
+    assert len(rsi) == len(prices)
+    assert rsi[:5] == [None] * 5
+    assert rsi[5] > 99                      # 第 6 根仍全漲
+    assert rsi[6] < 50                      # 重挫當根就要反映，不是下一根

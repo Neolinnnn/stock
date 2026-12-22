@@ -1057,16 +1057,14 @@
       <div class="note">綜合隔日沖熱度、波動率、出貨壓力與趨勢弱勢四項。</div></div>`;
   }
 
-  /** AI 預測路徑 */
+  /** 多空傾向（技術面指標加總，非預測模型） */
   function cardPrediction(d) {
     const p = d.prediction || {};
-    return `<div class="card c4"><h3><span class="no"></span>AI 預測路徑
-      <span class="sub">後端模型輸出</span></h3>
-      ${barRow('上漲', nz(p.up) * 100, '#e74c3c')}
-      ${barRow('盤整', nz(p.sideways) * 100, '#f1b143')}
-      ${barRow('下跌', nz(p.down) * 100, '#2ecc71')}
-      <div class="row" style="margin-top:6px;"><span class="k">模型歷史準確率</span>
-        <span class="v">${fmt(nz(p.accuracy) * 100, 1)}%</span></div>
+    return `<div class="card c4"><h3><span class="no"></span>多空傾向
+      <span class="sub">技術面指標加總，非預測機率</span></h3>
+      ${barRow('偏多', nz(p.up) * 100, '#e74c3c')}
+      ${barRow('中性', nz(p.sideways) * 100, '#f1b143')}
+      ${barRow('偏空', nz(p.down) * 100, '#2ecc71')}
       ${(d.patterns || []).map(pt =>
         `<div class="note">◆ <b>${pt.label}</b>：${pt.desc}</div>`).join('')}
     </div>`;
@@ -1162,10 +1160,8 @@
 
   /** AI 信心維度 */
   function cardConfidence(d, sc) {
-    const p = d.prediction || {};
     const completeness = (d.ohlcv?.close?.length >= 60 ? 100 : 60);
     const items = [
-      ['模型準確率', nz(p.accuracy) * 100, '#4ea1f3'],
       ['資料完整度', completeness, '#2ecc71'],
       ['訊號穩定度', clamp(100 - Math.abs(50 - sc.momentum) * 2, 0, 100), '#f1b143'],
       ['策略適用度', clamp(sc.total, 0, 100), '#7c5cff'],

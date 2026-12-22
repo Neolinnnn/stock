@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
 import position_tracker
 from position_tracker import update_positions
@@ -101,3 +103,26 @@ def test_same_day_rerun_is_idempotent(monkeypatch, tmp_path):
     by_id = {p['id']: p for p in second['state']['open']}
     assert by_id['H0']['days_since_high'] == 4
     assert by_id['N0']['status'] == 'pending_entry'
+
+
+def test_corrupt_state_file_is_not_overwritten(monkeypatch, tmp_path):
+    """狀態檔損壞時報錯並保留原檔，不可當成空持倉覆寫掉歷史。"""
+    f = tmp_path / 'positions.json'
+    f.write_text('{"closed": [<<<<<<<', encoding='utf-8')
+    monkeypatch.setattr(position_tracker, 'POSITIONS_FILE', f)
+    with pytest.raises(ValueError):
+        update_positions('20260918', {}, True, [])
+    assert f.read_text(encoding='utf-8') == '{"closed": [<<<<<<<'
+
+
+def test_track_record_from_closed_trades(monkeypatch, tmp_path):
+    """已平倉實績：累計筆數、獲利筆數、平均毛報酬（含當日出場）；沒有平倉時為 None。"""
+    _use_tmp_state(monkeypatch, tmp_path, [_holding('H0'), _holding('H1')])
+    flat = {'H0': {'price': 100.0, 'ma10': 99.0}, 'H1': {'price': 100.0, 'ma10': 99.0}}
+    assert update_positions('20260917', flat, True, [])['track_record'] is None
+
+    update_positions('20260918', {**flat, 'H0': {'price': 80.0, 'ma10': 99.0}}, True, [])
+    up = {'H1': {'price': 120.0, 'ma10': 99.0}}
+    update_positions('20260919', up, True, [])                              # 進入 Phase 2
+    out = update_positions('20260920', {'H1': {'price': 110.0, 'ma10': 115.0}}, True, [])
+    assert out['track_record'] == {'closed': 2, 'wins': 1, 'avg_return': -5.0}   # −20% 與 +10%
