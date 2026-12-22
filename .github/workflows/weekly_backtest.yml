@@ -28,10 +28,13 @@ jobs:
 
       - id: decide
         run: |
-          read TRADING LAST <<< "$(python3 scripts/trading_calendar.py "$(date -u +%Y%m%d)")"
+          # GitHub schedule 會延遲（2026-12 實測最多約 17 小時），用執行當下的日期會把週五那次
+          # 當成週六而跳過。cron 為 13:43 UTC，往回推 13 小時即為原訂日期（延遲 23 小時內皆準）
+          DAY=$(date -u -d '13 hours ago' +%Y%m%d)
+          read TRADING LAST <<< "$(python3 scripts/trading_calendar.py "$DAY")"
           RUN=true
           if [ -n "${{ github.event.schedule }}" ] && [ "$LAST" != "true" ]; then RUN=false; fi
-          echo "交易日=$TRADING 最後交易日=$LAST → run=$RUN"
+          echo "日期=$DAY 交易日=$TRADING 最後交易日=$LAST → run=$RUN"
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5

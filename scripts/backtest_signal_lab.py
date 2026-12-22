@@ -154,9 +154,7 @@ class Series:
         self.ma10 = sma(self.close, 10)
         self.ma20 = sma(self.close, 20)
         self.ma60 = sma(self.close, 60)
-        # calc_rsi 回傳長度 len+1（index i 對應 price i-1），取尾端對齊到各 bar
-        r = calc_rsi(self.close, 5)
-        self.rsi5 = [None] * (len(self.close) - (len(r) - 1)) + r[1:]
+        self.rsi5 = calc_rsi(self.close, 5)
         self._cv: dict[int, tuple] = {}
         # 預算交叉點與「MA5 最後一次未站上 MA20 的位置」，讓查詢降為 O(1)/O(log n)
         self.crosses = [i for i in range(1, len(self.close)) if _raw_cross_up(self, i)]

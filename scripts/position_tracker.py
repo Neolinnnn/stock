@@ -97,11 +97,9 @@ def passes_gate(stock: dict, taiex_bull: bool, *,
 # ── 狀態檔讀寫 ────────────────────────────────────────────────────────────────
 
 def load_positions() -> dict:
+    # 檔案損壞時直接拋錯：當成空持倉會在存檔時覆寫掉全部紀錄
     if POSITIONS_FILE.exists():
-        try:
-            return json.loads(POSITIONS_FILE.read_text(encoding='utf-8'))
-        except Exception:
-            pass
+        return json.loads(POSITIONS_FILE.read_text(encoding='utf-8'))
     return {'updated': '', 'open': [], 'closed': []}
 
 
@@ -109,6 +107,15 @@ def save_positions(state: dict):
     POSITIONS_FILE.parent.mkdir(parents=True, exist_ok=True)
     POSITIONS_FILE.write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding='utf-8')
+
+
+def track_record(closed: list[dict]) -> dict | None:
+    """已平倉實績：筆數、獲利筆數、平均毛報酬（%）。沒有平倉交易時回傳 None。"""
+    if not closed:
+        return None
+    rets = [c['return_pct'] for c in closed]
+    return {'closed': len(rets), 'wins': sum(r > 0 for r in rets),
+            'avg_return': round(sum(rets) / len(rets), 2)}
 
 
 # ── 單一持倉的當日狀態推進 ────────────────────────────────────────────────────
@@ -170,7 +177,8 @@ def update_positions(today: str, scan_lookup: dict, taiex_bull: bool,
       taiex_bull   TAIEX 收盤 > MA60
       gate_buys    今日通過閘門的新 BUY 清單 [{id, name, price, ...}]
 
-    回傳 {'new_entries': [...], 'new_exits': [...], 'holding': [...], 'state': state}
+    回傳 {'new_entries': [...], 'new_exits': [...], 'holding': [...],
+          'track_record': {...} 或 None, 'state': state}
     """
     state = load_positions()
     # 同日重跑：從推進前的狀態重算，避免今日 pending 轉進場、days_since_high 重複累加
@@ -255,7 +263,8 @@ def update_positions(today: str, scan_lookup: dict, taiex_bull: bool,
 
     holding = [p for p in still_open if p.get('status') == 'holding']
     return {'new_entries': new_entries, 'new_exits': new_exits,
-            'holding': holding, 'state': state}
+            'holding': holding, 'track_record': track_record(state.get('closed', [])),
+            'state': state}
 
 
 def _holding_days(entry_date: str | None, today: str) -> int | None:

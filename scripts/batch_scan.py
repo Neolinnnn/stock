@@ -100,7 +100,7 @@ def calc_rsi(prices: list, period: int = 14) -> list:
     avg_gain = sum(gains[:period]) / period
     avg_loss = sum(losses[:period]) / period
 
-    rsi = [None] * (period + 1)
+    rsi = [None] * period   # 第一個值對應 prices[period]
     rs = avg_gain / avg_loss if avg_loss else (100 if avg_gain else 0)
     rsi.append(100 - 100 / (1 + rs))
 

@@ -953,6 +953,7 @@ def run_daily_scan(allow_stale=False):
             'new_entries': track['new_entries'],
             'new_exits':   track['new_exits'],
             'holding':     track['holding'],
+            'track_record': track['track_record'],
         }
         print(f"  🎯 持倉追蹤｜大盤{'多頭' if taiex_bull else '空頭'}"
               f"｜閘門BUY {len(gate_buys)}｜新進場 {len(track['new_entries'])}"
@@ -1138,6 +1139,7 @@ def _build_positions_payload(pos):
         'taiexBull':  pos.get('taiex_bull'),
         'taiexClose': pos.get('taiex_close'),
         'taiexMa60':  pos.get('taiex_ma60'),
+        'trackRecord': pos.get('track_record'),
         'gateBuys': [
             {'id': g['id'], 'name': g.get('name', ''),
              'sector': g.get('sector', ''), 'price': _nan_to_none(g.get('price'))}

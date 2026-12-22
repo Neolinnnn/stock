@@ -71,3 +71,17 @@ def test_trend_analysis_records_data_date(monkeypatch, tmp_path):
              dual_filter=[])
     ta = build_docs.build_daily_payload(s)['qualified'][0]['trend_analysis']
     assert ta.get('data_date') == '2026-12-14', ta
+
+
+def test_positions_carry_track_record():
+    """HYBRID 卡片的實績取自當日 summary；舊報告沒有此欄時為 None。"""
+    rec = {'closed': 21, 'wins': 1, 'avg_return': -15.77}
+    get = lambda pos: build_docs.build_daily_payload(
+        dict(SUMMARY, positions=pos), frozen=FROZEN)['positions']['trackRecord']
+    assert get({'taiex_bull': True, 'track_record': rec}) == rec
+    assert get({'taiex_bull': True}) is None
+
+
+def test_prediction_has_no_made_up_accuracy():
+    """多空傾向是指標加總，沒有回測過準確率，不可輸出。"""
+    assert set(build_docs._simple_prediction([{'direction': 'up'}])) == {'up', 'sideways', 'down'}

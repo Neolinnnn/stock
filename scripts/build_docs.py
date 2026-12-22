@@ -338,7 +338,7 @@ def _main_force_signal(chip: dict, df: 'pd.DataFrame') -> dict:
 
 
 def _simple_prediction(summary: list) -> dict:
-    """根據技術面摘要用啟發法估算漲跌機率"""
+    """多空傾向：技術面摘要的偏多／偏空項數換算成比例，未經回測，不是漲跌機率"""
     up  = sum(1 for s in summary if s['direction'] == 'up')
     dn  = sum(1 for s in summary if s['direction'] == 'down')
     n   = len(summary) or 1
@@ -347,7 +347,7 @@ def _simple_prediction(summary: list) -> dict:
     p_up  = max(0.05, min(0.85, p_up))
     p_dn  = max(0.05, min(0.85, p_dn))
     p_sid = round(max(0.1, 1 - p_up - p_dn), 2)
-    return {'up': p_up, 'sideways': p_sid, 'down': p_dn, 'accuracy': 0.55}
+    return {'up': p_up, 'sideways': p_sid, 'down': p_dn}
 
 
 # ── Daily payload (unchanged) ────────────────────────────────────────────────
@@ -621,6 +621,7 @@ def _build_positions_payload(pos):
         'taiexBull':  pos.get('taiex_bull'),
         'taiexClose': pos.get('taiex_close'),
         'taiexMa60':  pos.get('taiex_ma60'),
+        'trackRecord': pos.get('track_record'),   # 舊報告沒有此欄位→None
         'gateBuys': [
             {'id': g['id'], 'name': g.get('name', ''),
              'sector': g.get('sector', ''), 'price': _nan_to_none(g.get('price'))}
