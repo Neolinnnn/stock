@@ -399,7 +399,8 @@ def build_daily_payload(summary, frozen=None):
                 'foreign':   chip.get('外資', ''),
                 'trust':     chip.get('投信', ''),
                 'dealer':    chip.get('自營', ''),
-                'chipTotal': chip.get('合計', ''),
+                # 補建報告沒抓到法人資料時只留「合計 0」，沒有外資欄即視為缺資料
+                'chipTotal': chip.get('合計') if '外資' in chip else None,
                 'chip5d':    chip.get('近5日'),
                 'chipDays':  chip.get('連買日'),
                 'chipConc':  chip.get('集中度'),

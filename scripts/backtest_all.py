@@ -67,7 +67,7 @@ def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix='backtest_all_'))
     for name, months, flags in CONFIGS:
         print(f'\n##### {name}（近 {months} 個月）', flush=True)
-        sys.argv = ['backtest.py', '--no-backfill', '--no-notion',
+        sys.argv = ['backtest.py', '--no-notion',
                     '--start', start_of(months, today), '--output', str(tmp / f'{name}.json')] + flags
         backtest.main()
         if not (tmp / f'{name}.json').exists():

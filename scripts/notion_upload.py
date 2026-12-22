@@ -119,7 +119,8 @@ def upload_daily_report(summary: dict) -> str:
     pos = summary.get('positions')
     if pos:
         blocks.append(_div())
-        bull = '多頭' if pos.get('taiex_bull') else '空頭'
+        from position_tracker import market_label
+        bull = market_label(pos.get('taiex_bull'))
         blocks.append(_h2(f'HYBRID 策略訊號（大盤{bull}）'))
         gate = pos.get('gate_buys', [])
         blocks.append(_h3(f'🟢 進場閘門 BUY（{len(gate)} 檔）'))

@@ -345,3 +345,47 @@ def test_chip_summary_markdown_shows_market_and_both_rankings():
     assert '## 當日籌碼' not in ds['summary_to_markdown'](s)
     s['chip_summary'] = cs
     assert '## 當日籌碼' in ds['summary_to_markdown'](s)
+
+
+def _long_target(monkeypatch, pe):
+    """本益比全年持平在 pe 時的長期目標價。"""
+    import types
+    import pandas as pd
+    px = [100.0 + (i % 2) for i in range(60)]
+    hist = types.SimpleNamespace(price=px, high=[p + 1 for p in px], low=[p - 1 for p in px])
+    fn = ds['fetch_price_stats']
+    monkeypatch.setitem(fn.__globals__, '_finmind_fetch',
+                        lambda *a, **k: pd.DataFrame({'PER': [pe] * 5, 'PBR': [2.0] * 5}))
+    return fn('2330', hist=hist)[3]
+
+
+def test_long_target_not_raised_by_high_pe(monkeypatch):
+    """本益比高低本身不代表成長：估值都在自身中位數時，長期目標應相同。"""
+    assert _long_target(monkeypatch, 30.0) == _long_target(monkeypatch, 10.0)
+
+
+def test_unknown_market_blocks_entries(monkeypatch):
+    """20261215 案例：大盤資料抓不到時曾被當成多頭而買進；不明就不進場。"""
+    import pandas as pd
+    from position_tracker import passes_gate
+    stock = {'signal': 'BUY', 'price': 100, 'ma5': 99, 'ma20': 95, 'ma60': 90}
+    fn = ds['fetch_taiex_ma60']
+
+    def boom(*a, **k):
+        raise RuntimeError('額度用完')
+    for fetch in (boom, lambda *a, **k: None, lambda *a, **k: pd.DataFrame({'close': [1.0] * 59})):
+        monkeypatch.setitem(fn.__globals__, '_finmind_fetch', fetch)
+        assert fn() == (None, None, None)
+        assert passes_gate(stock, fn()[2]) is False
+
+
+def test_market_label_distinguishes_unknown_from_bear():
+    from position_tracker import market_label
+    assert (market_label(True), market_label(False)) == ('多頭', '空頭')
+    assert '資料缺漏' in market_label(None)
+
+
+def test_breakout_scan_closed_when_market_unknown(monkeypatch):
+    import breakout_scan
+    monkeypatch.setattr(breakout_scan, '_finmind_fetch', lambda *a, **k: None)
+    assert not breakout_scan._taiex_bull()

@@ -75,7 +75,7 @@ CV_FOLDS    = 3      # 折數減少，每折測試期更長（更多訊號機會
 DATA_DAYS   = 500    # 取 ~2年資料
 INITIAL_CAPITAL = 1_000_000   # 100萬，搭配 5% position sizing 即可交易所有價位
 MAX_POSITION_PCT = 0.05       # 單次買入不超過總資產 5%（零股交易）
-TRANSACTION_COST = 0.001425   # 台股手續費+證交稅
+TRANSACTION_COST = 0.001425   # 單邊手續費（未計證交稅 0.3%）
 
 
 # ── 計算工具函式 ──────────────────────────────────────────────────────────────
@@ -196,6 +196,9 @@ def backtest(signals, initial_capital=INITIAL_CAPITAL, cost=TRANSACTION_COST):
     eq_arr   = np.array(equity)
     peak     = np.maximum.accumulate(eq_arr)
     drawdown = np.max((peak - eq_arr) / np.where(peak == 0, 1, peak))
+    # 權益只在交易時點取值，單筆賺 2% 與賺 40% 的夏普相近：此值可分辨賺賠，不能比較賺多賺少。
+    # 2026-12-22 以訊號實驗室試過改逐日權益＋證交稅，選股績效無實質差異（12 檔上限每筆
+    # +7.08% → +6.86%、PF 2.03 → 2.00），故維持原算法
     rets     = np.diff(eq_arr) / eq_arr[:-1]
     sharpe   = (rets.mean() / rets.std() * np.sqrt(252)) if rets.std() > 0 else 0
     win_rate = wins / round_trips if round_trips > 0 else 0

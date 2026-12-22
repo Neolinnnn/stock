@@ -53,13 +53,13 @@ ROUND_TRIP_COST_PCT = 0.585
 
 # ── 進場閘門 ──────────────────────────────────────────────────────────────────
 
-def passes_gate(stock: dict, taiex_bull: bool, *,
+def passes_gate(stock: dict, taiex_bull: bool | None, *,
                 sector_strong: bool = True,
                 max_bias_ma10: float | None = None) -> bool:
     """判斷個股是否通過進場閘門。
 
     stock 需含：signal, price, ma5, ma20, ma60；檢查乖離時另需 ma10。
-    taiex_bull：TAIEX 收盤 > MA60。
+    taiex_bull：TAIEX 收盤 > MA60；None（資料抓不到）視同不可進場。
     sector_strong：個股所屬族群是否強勢（avg_ret>3）。daily_scan 依
         strong_sectors 傳入；REQUIRE_STRONG_SECTOR=False 時恆傳 True（不過濾）。
     max_bias_ma10：進場乖離 MA10 上限（%）；None 表示不檢查。
@@ -92,6 +92,11 @@ def passes_gate(stock: dict, taiex_bull: bool, *,
         if (c - ma10) / ma10 * 100 > max_bias_ma10:
             return False
     return True
+
+
+def market_label(taiex_bull: bool | None) -> str:
+    """大盤狀態的顯示文字；None 表示資料抓不到，與空頭同樣不進場但須分開標示。"""
+    return '資料缺漏，今日不進場' if taiex_bull is None else '多頭' if taiex_bull else '空頭'
 
 
 # ── 狀態檔讀寫 ────────────────────────────────────────────────────────────────

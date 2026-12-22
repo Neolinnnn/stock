@@ -2544,7 +2544,7 @@ function hybridCard(p){
   const bull = p.taiexBull;
   const bullBadge = `<span style="font-size:12px;padding:2px 9px;border-radius:6px;font-weight:600;`
     + (bull?`background:rgba(38,166,91,.15);color:var(--green)`:`background:rgba(232,72,72,.15);color:var(--red)`)
-    + `">大盤${bull?'多頭':'空頭'} ${p.taiexClose?('· '+Number(p.taiexClose).toLocaleString()+' / MA60 '+Number(p.taiexMa60).toLocaleString()):''}</span>`;
+    + `">大盤${bull==null?'資料缺漏，今日不進場':bull?'多頭':'空頭'} ${p.taiexClose?('· '+Number(p.taiexClose).toLocaleString()+' / MA60 '+Number(p.taiexMa60).toLocaleString()):''}</span>`;
   const gate = p.gateBuys||[], exits = p.newExits||[], hold = p.holding||[];
   const pill = (txt,color)=>`<span style="display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;background:${color};color:#fff;margin-left:6px;">${txt}</span>`;
   let body = '';
@@ -3007,7 +3007,7 @@ function renderDaily(data){
       <b>目標價計算方式：</b><br>
       <span class="tp">短期</span> — 布林通道上軌（20日均線 + 2 倍標準差）<br>
       <span class="tp">中期</span> — P/E 均值回歸（現值 vs 一年中位數，上下限 ±50%/−15%；無 PE 改用 P/B）<br>
-      <span class="tp">長期</span> — 40% P/E 目標 + 40% PEG 目標 + 20% 短期技術 加權<br>
+      <span class="tp">長期</span> — 2/3 中期 P/E 目標 + 1/3 短期目標 加權<br>
       目標價僅供參考，不構成買賣建議。<br><br>
       <b>BUY 不等於進入推薦清單：</b>BUY 只是個股訊號。要進「雙條件達標推薦」還須
       CV夏普 ≥ 0.3、CV勝率 ≥ 0.4、CV最大回檔 ≤ 0.2、乖離 MA10 ≤ 2%、且所屬族群強勢；

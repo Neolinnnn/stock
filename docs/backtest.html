@@ -236,6 +236,19 @@ function setPeriod(){
   renderTrades(pd);
 }
 
+// 2026-05-08 以前的報告為事後補建，訊號規則與現在不同；現行「多頭延續」規則自 09-21 起
+const LIVE_FROM = '20260511', RULE_FROM = '20260921';
+function ruleNote(pd, combo){
+  const sig = t => t.signal_date || t.entry_date;
+  if(!combo.trades.some(t => sig(t) < RULE_FROM)) return '';
+  const cur = combo.trades.filter(t => sig(t) >= RULE_FROM && t.result !== 'OPEN');
+  const wins = cur.filter(t => t.result === 'WIN').length;
+  const avg = cur.reduce((a, t) => a + t.return_pct, 0) / cur.length;
+  return `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間混用不同訊號規則，整體勝率不代表現行策略。${
+    combo.trades.some(t => sig(t) < LIVE_FROM) ? '2026/05/08 以前為事後補建（RSI14 舊規則）；' : ''}現行規則自 2026/09/21 起：${
+    cur.length ? `已結算 ${cur.length} 筆，勝率 ${(wins/cur.length*100).toFixed(0)}%，平均 ${fmtRet(avg)}` : '尚無已結算交易'}</div>`;
+}
+
 function renderHero(pd){
   const combo = pd.combos[pd.best_combo];
   if(!combo){ document.getElementById('hero').innerHTML='<div style="color:var(--sub)">無資料</div>'; return; }
@@ -261,6 +274,7 @@ function renderHero(pd){
       <div style="font-size:12px;color:var(--sub);margin-bottom:10px">
         回測期間 ${fmtDate(dr.start)} ～ ${fmtDate(dr.end)}
       </div>
+      ${ruleNote(pd, combo)}
       ${Object.values(pd.combos).every(c => c.stats.avg_return < 0)
         ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間所有組合平均報酬皆為負，此為「虧損最少」的組合，不代表可獲利</div>` : ''}
       ${s.excess_return != null && s.excess_return <= 0

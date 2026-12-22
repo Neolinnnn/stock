@@ -193,7 +193,7 @@ def fetch_price_stats(sid, hist=None):
 
     短期：布林上軌（技術壓力位）
     中期：P/E 均值回歸（相對估值；PE 不可用時改用 P/B）
-    長期：40% P/E + 40% PEG + 20% 技術 加權合成（依指南結論）
+    長期：2/3 P/E 目標 + 1/3 短期技術目標
     停損：ATR(14) × 2 動態停損
     """
     try:
@@ -225,7 +225,7 @@ def fetch_price_stats(sid, hist=None):
         sigma = statistics.stdev(p20)
         t_short = round(ma20 + 2 * sigma, 1)
 
-        # 中期 + 長期：基本面估值（P/E + PEG），FinMind 免費 api
+        # 中期 + 長期：基本面估值（P/E），FinMind 免費 api
         try:
             import pandas as _pd
             one_yr_ago = (date.today() - timedelta(days=365)).strftime("%Y-%m-%d")
@@ -249,11 +249,9 @@ def fetch_price_stats(sid, hist=None):
                 hi60 = max(p[-60:]) if len(p) >= 60 else max(p)
                 t_mid = round(hi60 * 1.03, 1)
 
-            # 長期：40% P/E + 40% PEG + 20% 技術
+            # 長期：2/3 P/E + 1/3 技術。原有 40% PEG 直接拿本益比當成長率，本益比越高目標越高，已移除
             pe_target = price * max(0.85, min(med_pe / cur_pe, 1.5)) if cur_pe > 0 and med_pe > 0 else price * 1.10
-            peg_g = min(cur_pe, 30) / 100 if cur_pe > 0 else 0.10  # PEG=1 隱含成長率
-            peg_target = price * (1 + peg_g)
-            t_long = round(0.4 * pe_target + 0.4 * peg_target + 0.2 * t_short, 1)
+            t_long = round((2 * pe_target + t_short) / 3, 1)
 
         except Exception:
             # Fallback：純技術
@@ -301,20 +299,21 @@ def fetch_market_overview():
 def fetch_taiex_ma60():
     """抓 TAIEX 近 ~130 日，回傳 (收盤, MA60, 是否站上 MA60)。
 
-    進場閘門用。資料不足時預設多頭（與回測 build_features 一致），避免單次
-    資料異常就把當日所有閘門 BUY 全擋掉。
+    進場閘門用。抓不到或資料不足時三者皆為 None，當日不進場：2026-12-15 曾因此
+    預設多頭，在大盤跌破季線時買進。
     """
     start = (datetime.now() - timedelta(days=130)).strftime('%Y-%m-%d')
     try:
         df = _finmind_fetch('taiwan_stock_daily', stock_id='TAIEX', start_date=start)
         if df is None or len(df) < 60:
-            return None, None, True
+            return None, None, None
         closes = [float(x) for x in df['close'].tolist()]
         cur  = closes[-1]
         ma60 = sum(closes[-60:]) / 60
         return round(cur, 2), round(ma60, 2), bool(cur > ma60)
-    except Exception:
-        return None, None, True
+    except Exception as e:
+        print(f'::warning::加權指數抓取失敗，今日不進場：{e}')
+        return None, None, None
 
 
 # 新聞抓取健檢：整場掃描累計，結束時印出。
@@ -928,7 +927,7 @@ def run_daily_scan(allow_stale=False):
 
     # 4.5 持倉追蹤 + 進場閘門（HYBRID 出場）
     try:
-        from position_tracker import passes_gate, update_positions
+        from position_tracker import market_label, passes_gate, update_positions
         taiex_close, taiex_ma60, taiex_bull = fetch_taiex_ma60()
         strong_set = set(summary.get('strong_sectors', []))
         scan_lookup, gate_buys = {}, []
@@ -955,7 +954,7 @@ def run_daily_scan(allow_stale=False):
             'holding':     track['holding'],
             'track_record': track['track_record'],
         }
-        print(f"  🎯 持倉追蹤｜大盤{'多頭' if taiex_bull else '空頭'}"
+        print(f"  🎯 持倉追蹤｜大盤{market_label(taiex_bull)}"
               f"｜閘門BUY {len(gate_buys)}｜新進場 {len(track['new_entries'])}"
               f"｜出場 {len(track['new_exits'])}｜持有 {len(track['holding'])}")
         for ex in track['new_exits']:
@@ -1001,12 +1000,11 @@ def run_daily_scan(allow_stale=False):
         _build_docs()
         print('  docs/ 歷史資料已更新')
     except Exception as e:
-        docs_dir = Path(__file__).parent.parent / 'docs'
-        docs_dir.mkdir(exist_ok=True)
-        with open(docs_dir / 'daily.json', 'w', encoding='utf-8') as f:
-            json.dump(_json_safe(build_daily_payload(summary)), f,
-                      ensure_ascii=False, indent=2, default=str)
-        print(f'  docs/daily.json 已更新（build_docs 失敗：{e}）')
+        # 保留前一日頁面，不以殘缺頁面覆蓋；由 workflow 最後一步標紅（check_steps.py）
+        print(f'::error::網頁資料更新失敗，保留前一日頁面：{e}')
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+                f.write('docs_failed=true\n')
 
     print(f"\n{'='*78}\n")
     return summary
@@ -1031,133 +1029,6 @@ def _json_safe(obj):
     if isinstance(obj, (list, tuple)):
         return [_json_safe(v) for v in obj]
     return obj
-
-
-def build_daily_payload(summary):
-    sectors = []
-    chips = []
-    stocks = []
-    main_force = []   # 獨立陣列，給「主力觀察」分頁使用
-    for sector, data in summary.get('sectors', {}).items():
-        sectors.append({
-            'sector': sector,
-            'ret20': _nan_to_none(data.get('avg_ret_20d', '')),
-            'rsi': _nan_to_none(data.get('avg_rsi', '')),
-            'buy': data.get('buy_count', 0),
-            'hot': data.get('hot_count', 0),
-        })
-        for st in data.get('stocks', []):
-            chip = st.get('chip', {})
-            stocks.append({
-                'date': summary['date'],
-                'sector': sector,
-                'id': st['id'],
-                'name': st['name'],
-                'price': _nan_to_none(st.get('price', '')),
-                'rsi': _nan_to_none(st.get('rsi', '')),
-                'rsi10': _nan_to_none(st.get('rsi10', '')),
-                'ret20': _nan_to_none(st.get('ret_20d', '')),
-                'signal': st.get('signal', ''),
-                'sharpe': _nan_to_none(st.get('cv_sharpe', '')),
-                'foreign': chip.get('外資', ''),
-                'trust': chip.get('投信', ''),
-                'dealer': chip.get('自營', ''),
-                'chipTotal': chip.get('合計', ''),
-                'chip5d': chip.get('近5日'),
-                'chipDays': chip.get('連買日'),
-                'chipConc': chip.get('集中度'),
-                'chipDualBuy': chip.get('土洋同買'),
-                'trustDays': chip.get('投信連買日'),
-                'chipTier': st.get('chip_tier'),
-                'news': ' / '.join(n['title'] for n in st.get('news', [])[:2]),
-            })
-            # 主力觀察資料（含 ATR 停損、分點、主力分）— 獨立給新分頁用
-            mf = st.get('main_force') or {}
-            br = st.get('broker') or {}
-            if (
-                st.get('atr14') is not None
-                or st.get('stop_loss') is not None
-                or mf.get('score') is not None
-                or br.get('source')
-            ):
-                main_force.append({
-                    'id': st['id'],
-                    'name': st['name'],
-                    'sector': sector,
-                    'price': _nan_to_none(st.get('price', '')),
-                    'signal': st.get('signal', ''),
-                    'atr14': st.get('atr14'),
-                    'stopLoss': st.get('stop_loss'),
-                    'mainForceScore': mf.get('score'),
-                    'mainForceLabel': mf.get('label'),
-                    'top1Broker': mf.get('top1_broker'),
-                    'top1Lots': mf.get('top1_lots'),
-                    'top5BuyLots': mf.get('top5_buy_lots'),
-                    'concentration': mf.get('concentration'),
-                    'brokerNet': br.get('net_concentration'),
-                    'topBuyers': br.get('top_buyers') or [],
-                    'topSellers': br.get('top_sellers') or [],
-                    'brokerSource': br.get('source'),
-                    'brokerError': br.get('error'),
-                })
-            if chip.get('合計', 0):
-                chips.append({
-                    'id': st['id'], 'name': st['name'], 'sector': sector,
-                    'total': chip.get('合計', 0),
-                    'foreign': chip.get('外資', 0),
-                    'trust': chip.get('投信', 0),
-                    'dealer': chip.get('自營', 0),
-                })
-    mkt = summary.get('market', {})
-    # 主力觀察依分數排序（高→低），分數 None 排最後
-    main_force_sorted = sorted(
-        main_force,
-        key=lambda x: (x.get('mainForceScore') is None, -(x.get('mainForceScore') or 0)),
-    )
-    return {
-        'meta': {
-            '掃描日期': summary.get('date', ''),
-            '加權指數': mkt.get('加權指數', ''),
-            '漲跌幅%': mkt.get('漲跌幅', ''),
-            '強勢族群': ', '.join(summary.get('strong_sectors', [])),
-            '弱勢族群': ', '.join(summary.get('weak_sectors', [])),
-        },
-        'sectors': sectors,
-        'chips': sorted(chips, key=lambda x: x['total'], reverse=True),
-        'stocks': stocks,
-        'mainForce': main_force_sorted,
-        'positions': _build_positions_payload(summary.get('positions')),
-        'chipSummary': summary.get('chip_summary'),   # 舊報告沒有此欄位→None
-    }
-
-
-def _build_positions_payload(pos):
-    """將 summary['positions'] 轉成前端用的精簡結構（HYBRID 策略區塊）。"""
-    if not pos:
-        return None
-    return {
-        'taiexBull':  pos.get('taiex_bull'),
-        'taiexClose': pos.get('taiex_close'),
-        'taiexMa60':  pos.get('taiex_ma60'),
-        'trackRecord': pos.get('track_record'),
-        'gateBuys': [
-            {'id': g['id'], 'name': g.get('name', ''),
-             'sector': g.get('sector', ''), 'price': _nan_to_none(g.get('price'))}
-            for g in pos.get('gate_buys', [])
-        ],
-        'newExits': [
-            {'id': e['id'], 'name': e.get('name', ''),
-             'returnPct': e.get('return_pct'), 'reason': e.get('exit_reason'),
-             'holdingDays': e.get('holding_days')}
-            for e in pos.get('new_exits', [])
-        ],
-        'holding': [
-            {'id': h['id'], 'name': h.get('name', ''),
-             'entryPrice': _nan_to_none(h.get('entry_price')),
-             'phase': h.get('phase')}
-            for h in pos.get('holding', [])
-        ],
-    }
 
 
 def build_summary(date, market, all_results, chart_path):
@@ -1373,7 +1244,8 @@ def summary_to_markdown(s):
     # HYBRID 策略：進場閘門 + 持倉追蹤出場（回測勝率63%/avg+8.6%/PF2.83）
     pos = s.get('positions')
     if pos:
-        bull = '多頭' if pos.get('taiex_bull') else '空頭'
+        from position_tracker import market_label
+        bull = market_label(pos.get('taiex_bull'))
         md.append(f"\n## HYBRID 策略訊號（大盤{bull}）\n")
         ge = pos.get('gate_buys', [])
         md.append(f"\n### 🟢 進場閘門 BUY（{len(ge)} 檔）— 大盤多頭+個股多頭排列\n")
