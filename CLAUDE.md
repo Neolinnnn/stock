@@ -278,66 +278,17 @@ stock_research/
 > 已於 2026-07-26 廢除：兩檔需手動保持同步，容易發生只改其中一檔、
 > 另一檔把修正蓋回去的情形。改為本機驗證。
 
-# AI Behavior Guidelines (by Andrej Karpathy)
-
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
 ---
 
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+## 寫程式的原則
+
+雲端 session 讀不到使用者本機的全域規則，所以這裡保留一份精簡版。小事自行判斷，不必全套照做。
+
+- **先想清楚**：動手前說出假設；有多種解讀就列出來讓使用者選；有更簡單的做法就直說；不清楚就停下來問
+- **只寫需要的**：用最少的程式碼解決問題，功能、抽象、設定選項、錯誤處理都要對得上實際需求
+- **只改該改的**：每一行改動都對得回需求，沿用現有風格；清掉自己造成的無用 import／變數／函式，原本就有的死碼只提出來、不刪
+- **以驗證收尾**：先列邏輯步驟和各步的驗證方式；修 bug 先寫出能重現的測試，做到 `python -m pytest -q` 通過為止
+- 符合 PEP 8，關鍵步驟加中文註解
+- 新功能先寫明目標、範圍、不做什麼、驗收條件，跟使用者確認後才寫程式
+- 有 `mattpocock-skills` 時：釐清需求用 `grilling`，寫功能／修 bug 用 `tdd`，除錯用 `diagnosing-bugs`，審查用 `code-review`
+- 這是公開 repo：金鑰、帳密、Cookies、真實持股只放環境變數或本機，commit 前檢查差異裡沒有這些內容
