@@ -216,7 +216,8 @@ def fetch_price_stats(sid, hist=None):
             highs = list(s.high)
             lows = list(s.low)
             atr_val, stop_price = _atr_stop_loss(highs, lows, p)
-        except Exception:
+        except Exception as e:
+            print(f"  ⚠ {sid} ATR 停損計算失敗，本次無停損價：{e!r}")
             atr_val, stop_price = None, None
 
         # 短期：布林上軌（技術壓力位）
@@ -253,7 +254,8 @@ def fetch_price_stats(sid, hist=None):
             pe_target = price * max(0.85, min(med_pe / cur_pe, 1.5)) if cur_pe > 0 and med_pe > 0 else price * 1.10
             t_long = round((2 * pe_target + t_short) / 3, 1)
 
-        except Exception:
+        except Exception as e:
+            print(f"  ⚠ {sid} 估值資料抓取失敗，中長期目標價改用純技術算法：{e!r}")
             # Fallback：純技術
             hi60 = max(p[-60:]) if len(p) >= 60 else max(p)
             t_mid = round(hi60 * 1.03, 1)
@@ -262,7 +264,8 @@ def fetch_price_stats(sid, hist=None):
             t_long = round(price * (1 + vol * 15), 1)
 
         return ret_20d, t_short, t_mid, t_long, atr_val, stop_price
-    except Exception:
+    except Exception as e:
+        print(f"  ⚠ {sid} 價格統計失敗，無目標價與停損價：{e!r}")
         return None, None, None, None, None, None
 
 
@@ -290,7 +293,8 @@ def fetch_market_overview():
             else:
                 overview[key] = None
                 overview[chg_key] = None
-        except Exception:
+        except Exception as e:
+            print(f"  ⚠ {key}抓取失敗：{e!r}")
             overview[key] = None
             overview[chg_key] = None
     return overview
@@ -548,7 +552,8 @@ def fetch_chip_data(stock_id, days=5):
             '連買日':     _streak('合計'),
             '投信連買日': _streak('投信'),
         }
-    except Exception:
+    except Exception as e:
+        print(f"  ⚠ {stock_id} 法人資料抓取失敗，本次無籌碼：{e!r}")
         return {}
 
 
@@ -598,25 +603,29 @@ def scan_sector(sector_name, stocks, cache=None):
             # twstock 抓一次（涵蓋 26 個月），analyze_stock 與 fetch_price_stats 共用
             try:
                 hist = _get_history(sid)
-            except Exception:
+            except Exception as e:
+                print(f"  ⚠ {sid} K 棒歷史抓取失敗：{e!r}")
                 hist = None
             r = analyze_stock(sid, name, hist=hist)
             try:
                 r['price_date'] = str(hist.date[-1])[:10] if hist is not None else None
-            except Exception:
+            except Exception as e:
+                print(f"  ⚠ {sid} K 棒日期讀取失敗：{e!r}")
                 r['price_date'] = None
             # 當日成交值（元）≈ 收盤 × 成交股數，供首頁熱力圖決定方塊面積
             try:
                 r['trade_value'] = (round(float(hist.price[-1]) * float(hist.volume[-1]))
                                     if hist is not None and len(hist.volume) else None)
-            except Exception:
+            except Exception as e:
+                print(f"  ⚠ {sid} 成交值計算失敗：{e!r}")
                 r['trade_value'] = None
             # 補算 MA10/MA60（analyze_stock 僅提供 MA5/MA20），供進場閘門與持倉出場追蹤
             try:
                 _p = [x for x in list(hist.price) if x is not None] if hist is not None else []
                 r['ma10'] = round(sum(_p[-10:]) / 10, 2) if len(_p) >= 10 else None
                 r['ma60'] = round(sum(_p[-60:]) / 60, 2) if len(_p) >= 60 else None
-            except Exception:
+            except Exception as e:
+                print(f"  ⚠ {sid} MA10／MA60 計算失敗：{e!r}")
                 r['ma10'] = r.get('ma10')
                 r['ma60'] = None
             ret_20d, t_short, t_mid, t_long, atr_val, stop_price = fetch_price_stats(sid, hist=hist)
@@ -638,7 +647,8 @@ def scan_sector(sector_name, stocks, cache=None):
                 try:
                     _v5 = [v for v in list(hist.volume)[-5:] if v] if hist is not None else []
                     _vol5 = sum(_v5) if len(_v5) == 5 else None
-                except Exception:
+                except Exception as e:
+                    print(f"  ⚠ {sid} 近5日成交量計算失敗，無籌碼集中度：{e!r}")
                     _vol5 = None
                 _c['集中度'] = chip_concentration(_c.get('近5日', 0), _vol5)
                 _c['土洋同買'] = bool(_c.get('近5日外資', 0) > 0
