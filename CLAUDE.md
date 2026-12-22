@@ -185,7 +185,7 @@ Key 收集規則：依序讀 `<PREFIX>`、`<PREFIX>_1`、`<PREFIX>_2`…，**序
 - docs 頁面同理：`docs/YYYYMMDD.json` 的 trend_analysis／product_mix／signalFlips 讀最新個股資料，
   只在當日重算；歷史日沿用當時的值（`build_docs.build_daily_payload(frozen=...)`）。
   2026-11 前每天重算全部歷史頁，已由 `scripts/restore_docs_asof.py` 自 git 歷史還原，無當日值者移除
-- 可以：當日重跑覆蓋當日報告、以截至當日的資料補建／重建歷史（`backfill_history.analyze_stock_on_date`）、
+- 可以：當日重跑覆蓋當日報告、以截至當日的資料補建／重建歷史（`scan_as_of.py`）、
   更正股票代號或名稱誤植（只改受影響欄位，並在 commit 說明）
 
 ### 回測價格：含息還原價（自算）

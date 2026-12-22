@@ -1,8 +1,8 @@
 """
 回測系統：9 種停利/停損組合勝率分析（進階出場邏輯）
-用法：python scripts/backtest.py [--no-backfill] [--no-notion]
+用法：python scripts/backtest.py [--no-notion]
 """
-import sys, os, json, subprocess, argparse, math
+import sys, os, json, argparse, math
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
@@ -485,30 +485,10 @@ def run_all_backtests(
     return combinations
 
 
-# ── 資料補齊 ──────────────────────────────────────────────────────────────────
-
-def ensure_backfill(start_date: str = BACKTEST_START):
-    """
-    呼叫 backfill_history.py 補充 start_date 至今缺失的掃描資料。
-    """
-    from datetime import date as dt_date
-    today = dt_date.today()
-    start = datetime.strptime(start_date, '%Y%m%d').date()
-    days_back = (today - start).days + 10   # 多抓幾天保險
-
-    backfill_script = Path(__file__).parent / 'backfill_history.py'
-    print(f"  🔄 執行資料補齊（--days {days_back}）...")
-    subprocess.run(
-        [sys.executable, str(backfill_script), '--days', str(days_back)],
-        check=True
-    )
-
-
 # ── 主程式 ────────────────────────────────────────────────────────────────────
 
 def main():
     parser = argparse.ArgumentParser(description='台股族群掃描回測')
-    parser.add_argument('--no-backfill',     action='store_true', help='跳過資料補齊步驟')
     parser.add_argument('--no-notion',       action='store_true', help='跳過 Notion 上傳')
     parser.add_argument('--qualified-only',  action='store_true', help='只回測雙條件達標個股')
     parser.add_argument('--compare',         action='store_true', help='同時回測全BUY與雙條件，對比輸出')
@@ -522,15 +502,8 @@ def main():
     print(f"  台股回測系統  起始日：{args.start}")
     print(f"{'='*60}\n")
 
-    # Step 1: 補資料
-    if not args.no_backfill:
-        print("【Step 1】資料補齊")
-        ensure_backfill(args.start)
-    else:
-        print("【Step 1】跳過資料補齊")
-
-    # Step 2: 收集訊號
-    print("\n【Step 2】收集 BUY 訊號")
+    # Step 1: 收集訊號
+    print("【Step 1】收集 BUY 訊號")
     from datetime import date as dt_date
 
     signals_all  = load_buy_signals(start_date=args.start, action_list=args.action_list)
@@ -540,8 +513,8 @@ def main():
         print("  ❌ 無 BUY 訊號，終止")
         return
 
-    # Step 3: 抓開盤價（兩組共用同一份價格資料；行動清單的乖離閘門也需要）
-    print("\n【Step 3】抓取開盤/收盤價")
+    # Step 2: 抓開盤價（兩組共用同一份價格資料；行動清單的乖離閘門也需要）
+    print("\n【Step 2】抓取開盤/收盤價")
     from finmind_client import get_dataloader
     dl = get_dataloader()
     # 往前多抓 30 天供均線（出場 MA5/MA10、乖離閘門 MA10）暖身
@@ -565,25 +538,25 @@ def main():
         print("  ❌ 無訊號，終止")
         return
 
-    # Step 4: 執行回測
+    # Step 3: 執行回測
     if args.qualified_only:
         # 只跑雙條件
-        print("\n【Step 4】執行 9 組回測（雙條件達標）")
+        print("\n【Step 3】執行 9 組回測（雙條件達標）")
         combos_qual = run_all_backtests(swa_qual, price_data, trading_days, args.fixed, bench)
         combos_all  = None
     elif args.compare:
         # 兩組都跑
-        print("\n【Step 4a】執行 9 組回測（全 BUY）")
+        print("\n【Step 3a】執行 9 組回測（全 BUY）")
         combos_all  = run_all_backtests(swa_all,  price_data, trading_days, args.fixed, bench)
-        print("\n【Step 4b】執行 9 組回測（雙條件達標）")
+        print("\n【Step 3b】執行 9 組回測（雙條件達標）")
         combos_qual = run_all_backtests(swa_qual, price_data, trading_days, args.fixed, bench)
     else:
         # 預設只跑全 BUY
-        print("\n【Step 4】執行 9 組回測（全 BUY）")
+        print("\n【Step 3】執行 9 組回測（全 BUY）")
         combos_all  = run_all_backtests(swa_all,  price_data, trading_days, args.fixed, bench)
         combos_qual = None
 
-    # Step 5: 存檔
+    # Step 4: 存檔
     out_path = Path(args.output) if args.output else Path('backtest_results/backtest_results.json')
     results = {
         'generated_at': datetime.now().isoformat(),
@@ -607,14 +580,14 @@ def main():
                         encoding='utf-8')
     print(f"\n  ✅ 結果已存至 {out_path}")
 
-    # Step 6: 上傳 Notion
+    # Step 5: 上傳 Notion
     if not args.no_notion:
-        print("\n【Step 6】上傳 Notion")
+        print("\n【Step 5】上傳 Notion")
         from notion_upload import upload_backtest_results
         page_id = upload_backtest_results(results)
         print(f"  ✅ Notion 頁面：{page_id}")
     else:
-        print("\n【Step 6】跳過 Notion 上傳")
+        print("\n【Step 5】跳過 Notion 上傳")
 
     print(f"\n{'='*60}")
     print("  回測完成！")

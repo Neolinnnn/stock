@@ -44,7 +44,7 @@ def _taiex_bull() -> bool:
     start = (datetime.now() - timedelta(days=120)).strftime('%Y-%m-%d')
     df = _finmind_fetch('taiwan_stock_daily', stock_id='TAIEX', start_date=start)
     if df is None or len(df) < 60:
-        return True  # 抓不到時不阻擋（保守放行，由其他條件把關）
+        return False  # 大盤狀態不明時不出訊號，與 daily_scan.fetch_taiex_ma60 一致
     closes = list(df['close'])
     return closes[-1] > sum(closes[-60:]) / 60
 

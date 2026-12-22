@@ -85,3 +85,13 @@ def test_positions_carry_track_record():
 def test_prediction_has_no_made_up_accuracy():
     """多空傾向是指標加總，沒有回測過準確率，不可輸出。"""
     assert set(build_docs._simple_prediction([{'direction': 'up'}])) == {'up', 'sideways', 'down'}
+
+
+def test_backfilled_zero_chip_is_missing_not_zero():
+    """補建報告沒抓到法人資料，只留下「合計 0」；不可顯示成買賣超為 0。"""
+    s = dict(SUMMARY, sectors={'封測': {'stocks': [
+        {'id': '1', 'name': 'a', 'price': 1, 'chip': {'date': '2025-03-03', '合計': 0}},
+        {'id': '2', 'name': 'b', 'price': 1, 'chip': {'外資': 5, '投信': -5, '自營': 0, '合計': 0}},
+    ]}})
+    tot = {x['id']: x['chipTotal'] for x in build_docs.build_daily_payload(s, frozen=FROZEN)['stocks']}
+    assert tot == {'1': None, '2': 0}

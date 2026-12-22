@@ -25,7 +25,7 @@ def _calc_target(sid: str, price: float):
 
     短期：布林上軌（技術壓力位）
     中期：P/E 均值回歸（免費 FinMind；不可用時改 P/B）
-    長期：40% P/E + 40% PEG + 20% 技術 加權（依估值指南結論）
+    長期：2/3 P/E 目標 + 1/3 短期技術目標
     """
     try:
         import statistics as _stat
@@ -43,7 +43,7 @@ def _calc_target(sid: str, price: float):
         _sig = _stat.stdev(_p20)
         _t_short = round(_ma20 + 2 * _sig, 1)
 
-        # 中期 + 長期：P/E 均值回歸 + PEG
+        # 中期 + 長期：P/E 均值回歸
         try:
             _dl = _make_dl()
             _one_yr = (_date.today() - _td2(days=365)).strftime("%Y-%m-%d")
@@ -66,9 +66,7 @@ def _calc_target(sid: str, price: float):
                 _t_mid = round(_hi60 * 1.03, 1)
 
             _pe_tgt = _price * max(0.85, min(_mpe / _cpe, 1.5)) if _cpe > 0 and _mpe > 0 else _price * 1.10
-            _peg_g = min(_cpe, 30) / 100 if _cpe > 0 else 0.10
-            _peg_tgt = _price * (1 + _peg_g)
-            _t_long = round(0.4 * _pe_tgt + 0.4 * _peg_tgt + 0.2 * _t_short, 1)
+            _t_long = round((2 * _pe_tgt + _t_short) / 3, 1)
         except Exception:
             _hi60 = max(_p[-60:]) if len(_p) >= 60 else max(_p)
             _t_mid = round(_hi60 * 1.03, 1)
@@ -249,7 +247,7 @@ def tab_daily():
 |------|------|
 | 短期 | 布林上軌：MA20 + 2σ（技術壓力位）|
 | 中期 | P/E 均值回歸：現價 × (歷史中位 PER ÷ 當前 PER)；PER 不可用時改以 P/B；上下限 ±50%|
-| 長期 | 加權合成：40% P/E 回歸 + 40% PEG（成長率推估）+ 20% 短期技術目標|
+| 長期 | 加權合成：2/3 P/E 回歸 + 1/3 短期技術目標|
 
 **籌碼趨勢 bar 圖**　🔴 紅色 = 買超（正值）、🟢 綠色 = 賣超（負值）；高度按當日佔10日最大值比例繪製。
 """)
@@ -1409,7 +1407,7 @@ def _scan_one(sid: str):
         _sig = _stat.stdev(_p20)
         t_short = round(ma20 + 2*_sig, 1)
 
-        # 中期 + 長期：P/E 均值回歸 + PEG 加權（40%P/E + 40%PEG + 20%技術）
+        # 中期 + 長期：P/E 均值回歸（長期＝2/3 P/E + 1/3 技術）
         try:
             from datetime import date as _date2
             _one_yr = (_date2.today() - _td(days=365)).strftime("%Y-%m-%d")
@@ -1428,8 +1426,7 @@ def _scan_one(sid: str):
             else:
                 t_mid = round((max(_p[-60:]) if len(_p) >= 60 else max(_p)) * 1.03, 1)
             _pe_tgt = price * max(0.85, min(_mpe/_cpe, 1.5)) if _cpe > 0 and _mpe > 0 else price * 1.10
-            _peg_g = min(_cpe, 30) / 100 if _cpe > 0 else 0.10
-            t_long = round(0.4 * _pe_tgt + 0.4 * price * (1 + _peg_g) + 0.2 * t_short, 1)
+            t_long = round((2 * _pe_tgt + t_short) / 3, 1)
         except Exception:
             _hi60 = max(_p[-60:]) if len(_p) >= 60 else max(_p)
             t_mid = round(_hi60 * 1.03, 1)

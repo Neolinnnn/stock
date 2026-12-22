@@ -170,6 +170,7 @@ jobs:
           pip install -r macro/requirements.txt
 
       - name: Run daily scan
+        id: daily_scan
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
@@ -183,11 +184,13 @@ jobs:
           else python scripts/daily_scan.py; fi
 
       - name: Fundamentals event update (TWSE/TPEx 彙總表比對)
+        id: fundamentals_event
         # 免金鑰、零 FinMind 額度：新月營收直接 append，新一季財報標記強制重抓
         continue-on-error: true
         run: python scripts/fundamentals_event_update.py
 
       - name: Fetch fundamentals
+        id: fundamentals
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -195,6 +198,7 @@ jobs:
         run: python scripts/fundamentals_fetcher.py
 
       - name: Enrich product mix (qualified stocks)
+        id: product_mix
         # 緊接 daily_scan + fundamentals 後，搶在週報／多代理敘述前用 Gemini 配額，
         # 確保行動清單產銷組合在同一天就能顯示
         continue-on-error: true
@@ -210,6 +214,7 @@ jobs:
           python scripts/rebuild_daily_payload.py
 
       - name: Breakout scan (second signal source)
+        id: breakout
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -217,6 +222,7 @@ jobs:
         run: python scripts/breakout_scan.py
 
       - name: Run analyzer framework daily scan
+        id: analyzer
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -225,19 +231,23 @@ jobs:
         run: python scripts/analyzer_daily.py
 
       - name: Rotation radar collect (全市場行情快取)
+        id: radar_collect
         continue-on-error: true
         run: python scripts/rotation_radar.py --collect
 
       - name: Paper trading (正二＋短線模擬，不上靜態網站)
+        id: paper_trading
         continue-on-error: true
         run: python scripts/paper_trading.py
 
       - name: Rotation radar report (最後交易日)
+        id: radar_report
         if: needs.check.outputs.weekly == 'true'
         continue-on-error: true
         run: python scripts/rotation_radar.py --report
 
       - name: Run weekly summary (最後交易日)
+        id: weekly_summary
         if: needs.check.outputs.weekly == 'true'
         continue-on-error: true
         env:
@@ -253,6 +263,7 @@ jobs:
         run: python scripts/weekly_summary.py
 
       - name: Build multi-agent analysis (agents)
+        id: agents
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -270,6 +281,7 @@ jobs:
           python agents/build_preview.py --docs
 
       - name: Build 老王框架燈號 (docs/laowang/status.json)
+        id: laowang_status
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -279,6 +291,7 @@ jobs:
           python scripts/build_laowang.py || python scripts/build_laowang.py --no-market
 
       - name: 老王命中率計分板 (docs/laowang/scoreboard.json)
+        id: laowang_scoreboard
         continue-on-error: true
         env:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
@@ -289,10 +302,12 @@ jobs:
           python scripts/laowang_scoreboard.py --fetch
 
       - name: Audit static content (健檢報告)
+        id: audit_docs
         continue-on-error: true
         run: python scripts/audit_docs.py
 
       - name: Coverage report (資料覆蓋率表)
+        id: coverage
         continue-on-error: true
         run: python scripts/coverage_report.py
 
@@ -350,3 +365,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy_pages.yml --ref main
+
+      - name: 檢查有無步驟失敗
+        # 放在發佈之後：報告照常上線，但有步驟失敗時整次執行標紅並寄通知
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          DOCS_FAILED: ${{ steps.daily_scan.outputs.docs_failed }}
+        run: python scripts/check_steps.py
