@@ -389,3 +389,54 @@ def test_breakout_scan_closed_when_market_unknown(monkeypatch):
     import breakout_scan
     monkeypatch.setattr(breakout_scan, '_finmind_fetch', lambda *a, **k: None)
     assert not breakout_scan._taiex_bull()
+
+
+def _boom(*a, **k):
+    raise RuntimeError('額度用完')
+
+
+def test_chip_failure_prints_reason(monkeypatch, capsys):
+    fn = ds['fetch_chip_data']
+    monkeypatch.setitem(fn.__globals__, '_finmind_fetch', _boom)
+    assert fn('2330') == {}
+    out = capsys.readouterr().out
+    assert '2330' in out and '額度用完' in out
+
+
+def test_market_overview_failure_prints_reason(monkeypatch, capsys):
+    fn = ds['fetch_market_overview']
+    monkeypatch.setitem(fn.__globals__, '_finmind_fetch', _boom)
+    assert fn() == {'加權指數': None, '漲跌幅': None, '櫃買指數': None, '櫃買漲跌幅': None}
+    out = capsys.readouterr().out
+    assert '加權指數' in out and '櫃買指數' in out and '額度用完' in out
+
+
+def test_valuation_fallback_prints_reason(monkeypatch, capsys):
+    """本益比抓不到時目標價改用純技術算法，數字看起來正常，須印出才看得出來。"""
+    import types
+    px = [100.0 + (i % 2) for i in range(60)]
+    hist = types.SimpleNamespace(price=px, high=[p + 1 for p in px], low=[p - 1 for p in px])
+    fn = ds['fetch_price_stats']
+    monkeypatch.setitem(fn.__globals__, '_finmind_fetch', _boom)
+    assert fn('2330', hist=hist)[2] == round(101.0 * 1.03, 1)   # 60 日高 × 1.03
+    out = capsys.readouterr().out
+    assert '2330' in out and '額度用完' in out
+
+
+def test_price_stats_failure_prints_reason(capsys):
+    assert ds['fetch_price_stats']('2330', hist=object()) == (None,) * 6
+    assert '2330' in capsys.readouterr().out
+
+
+def test_history_failure_prints_reason_and_scan_continues(monkeypatch, capsys):
+    fn = ds['scan_sector']
+    g = fn.__globals__
+    monkeypatch.setitem(g, '_get_history', _boom)
+    monkeypatch.setitem(g, 'analyze_stock', lambda sid, name, hist=None: {'id': sid, 'hist': hist})
+    monkeypatch.setitem(g, 'fetch_price_stats', lambda sid, hist=None: (None,) * 6)
+    monkeypatch.setitem(g, 'fetch_news', lambda *a, **k: [])
+    monkeypatch.setitem(g, 'fetch_chip_data', lambda *a, **k: {})
+    r = fn('測試', {'2330': '台積電'})[0]
+    assert 'error' not in r and r['hist'] is None and r['price_date'] is None
+    out = capsys.readouterr().out
+    assert '2330' in out and '額度用完' in out
