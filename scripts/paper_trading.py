@@ -16,7 +16,7 @@
 回測（2020–2026，同一套規則）勝率 67%、平均每筆 +1.5%；2009–2019 為虧損，故先模擬。
 
 資料：歷史用 Yahoo 還原價；Yahoo 當晚常缺當日，缺的交易日以證交所／櫃買每日收盤行情補上。
-不用 data/radar_cache：其來源 openapi 當晚仍是前一交易日的資料。
+不用 data/radar_cache：該快取只有收盤與成交值，沒有開高低。
 
 用法：python scripts/paper_trading.py
 """

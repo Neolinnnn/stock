@@ -122,7 +122,7 @@ async function load() {
           <td class="l">${(s.leaders || []).map(l => `<span class="pill">${esc(l.id)} ${esc(l.name)} ${l.ret > 0 ? '+' : ''}${l.ret.toFixed(1)}%</span>`).join('')}</td>
         </tr>`).join('')}
     </table></div>
-    <div class="hint">「名單覆蓋」= 該產業中已在 104 檔掃描名單內的檔數。動能靠前但未覆蓋的產業是擴充名單的訊號。</div>
+    <div class="hint">漲跌幅已還原股票分割與減資；一般除權息未還原，除息旺季會略為偏低。「名單覆蓋」= 該產業中已在 104 檔掃描名單內的檔數。動能靠前但未覆蓋的產業是擴充名單的訊號。</div>
   </div>`;
 
   const entry = d.entry_candidates || [];

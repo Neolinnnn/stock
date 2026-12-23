@@ -31,7 +31,7 @@ KNOWN_SILENT = {
     'scripts/fundamentals_event_update.py': 1,
     'scripts/fundamentals_fetcher.py': 4,
     'scripts/position_tracker.py': 1,
-    'scripts/rotation_radar.py': 5,
+    'scripts/rotation_radar.py': 3,
     'scripts/scan_one_stock.py': 3,
     'scripts/strategies/04_optical_comm_scan.py': 1,
 }

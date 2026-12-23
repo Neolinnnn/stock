@@ -1,6 +1,7 @@
 """
 全市場動能雷達（名單汰換掃描）
-資料來源：TWSE STOCK_DAY_ALL + TPEx 上櫃日行情（各 1 次呼叫、免金鑰、零 LLM token）
+資料來源：證交所／櫃買「每日收盤行情」頁，指定日期各 1 次呼叫（免金鑰、零 LLM token）。
+2026-12 前用 openapi：當晚回傳的上市行情是前一交易日、上櫃是當日，卻記在同一日期，且會漏日
 
 用法：
   python scripts/rotation_radar.py --collect   # 每日收盤後累積全市場 close/成交值快取
@@ -17,9 +18,10 @@ import argparse
 import json
 import statistics
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from paper_trading import fetch_quotes
 from ssl_ctx import SSL_CTX
 
 ROOT = Path(__file__).parent.parent
@@ -29,12 +31,13 @@ HISTORY_PATH = CACHE_DIR / 'history.json'
 INDUSTRY_PATH = CACHE_DIR / 'industry_map.json'
 REPORT_PATH = DOCS_DIR / 'rotation_radar.json'
 
-TWSE_QUOTES_URL = 'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'
-TPEX_QUOTES_URL = 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'
 TWSE_REVENUE_URL = 'https://openapi.twse.com.tw/v1/opendata/t187ap05_L'
 TPEX_REVENUE_URL = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O'
 
+BASIS = 'daily-page'      # 快取的行情來源；沒有此標記的舊快取日期錯位，整份重抓
 KEEP_DAYS = 90            # 快取保留天數（60 日動能 + 緩衝）
+FETCH_GAP = 3             # 連續補抓多日時每日間隔秒數
+MAX_DAILY_MOVE = 0.11     # 台股單日漲跌幅上限 10%，超過即為分割／減資等公司行動
 MIN_AVG_VALUE = 100_000   # 流動性門檻：20 日均成交值 ≥ 1 億（快取單位：千元）
 ENTRY_PCT = 90            # 進場候選：動能百分位 ≥ 90
 EXIT_PCT = 30             # 汰除候選：動能百分位 ≤ 30
@@ -57,108 +60,74 @@ def fetch_json(url: str, retries: int = 3):
     raise RuntimeError(f'{url} 抓取失敗：{last_err}')
 
 
-def _is_stock(code: str) -> bool:
-    """一般個股為不含前導 0 的 4 碼數字（排除 ETF/權證/受益證券）。"""
-    return len(code) == 4 and code.isdigit() and code[0] != '0'
-
-
-def _num(v):
-    try:
-        f = float(str(v).replace(',', ''))
-        return f if f > 0 else None
-    except (TypeError, ValueError):
-        return None
-
-
-def _roc_date_to_ad(s: str) -> str | None:
-    """'1150709' → '20260709'"""
-    s = str(s).strip()
-    if len(s) != 7 or not s.isdigit():
-        return None
-    return f'{int(s[:3]) + 1911}{s[3:]}'
-
-
 # ── 每日收集 ─────────────────────────────────────────────────────────────────
 
-def parse_quotes():
-    """回傳 (date, {sid: {'name', 'mkt', 'close', 'value'}})；value 單位千元。"""
-    rows = {}
-    date = None
-    for r in fetch_json(TWSE_QUOTES_URL):
-        code = str(r.get('Code', '')).strip()
-        if not _is_stock(code):
-            continue
-        date = date or _roc_date_to_ad(r.get('Date', ''))
-        close = _num(r.get('ClosingPrice'))
-        value = _num(r.get('TradeValue'))
-        if close:
-            rows[code] = {'name': r.get('Name', ''), 'mkt': 'twse', 'close': close,
-                          'value': int(value / 1000) if value else 0}
-    try:
-        for r in fetch_json(TPEX_QUOTES_URL):
-            code = str(r.get('SecuritiesCompanyCode', '')).strip()
-            if not _is_stock(code) or code in rows:
-                continue
-            date = date or _roc_date_to_ad(r.get('Date', ''))
-            close = _num(r.get('Close'))
-            value = _num(r.get('TransactionAmount'))
-            if close:
-                rows[code] = {'name': r.get('CompanyName', ''), 'mkt': 'tpex', 'close': close,
-                              'value': int(value / 1000) if value else 0}
-    except Exception as e:
-        print(f'[WARN] TPEx 行情抓取失敗（只收上市）：{e}')
-    return date, rows
-
-
 def load_history() -> dict:
+    empty = {'basis': BASIS, 'dates': [], 'stocks': {}}
     try:
-        return json.loads(HISTORY_PATH.read_text(encoding='utf-8'))
-    except Exception:
-        return {'dates': [], 'stocks': {}}
+        hist = json.loads(HISTORY_PATH.read_text(encoding='utf-8'))
+    except (FileNotFoundError, json.JSONDecodeError) as e:
+        print(f'[radar-collect] 無可用快取，重新收集：{e!r}')
+        return empty
+    return hist if hist.get('basis') == BASIS else empty
 
 
-def collect():
-    date, quotes = parse_quotes()
-    if not date or not quotes:
-        print('[WARN] 無行情資料（假日？），跳過收集')
-        return
-    hist = load_history()
-    dates = hist['dates']
-    if date in dates:
-        print(f'[radar-collect] {date} 已收集過，跳過')
-        return
-
-    n_before = len(dates)
-    for sid, q in quotes.items():
-        s = hist['stocks'].get(sid)
-        if s is None:
-            s = hist['stocks'][sid] = {'name': q['name'], 'mkt': q['mkt'],
-                                       'close': [None] * n_before, 'value': [None] * n_before}
+def _append_day(hist: dict, day: str, rows: dict):
+    """加入一個交易日；rows 為 paper_trading.fetch_quotes 的個股部分（代號帶 .TW／.TWO）。"""
+    n_before = len(hist['dates'])
+    for ticker, q in rows.items():
+        sid, suffix = ticker.split('.')
+        s = hist['stocks'].setdefault(sid, {'name': q['name'], 'close': [None] * n_before,
+                                            'value': [None] * n_before})
         s['name'] = q['name'] or s['name']
+        s['mkt'] = 'twse' if suffix == 'TW' else 'tpex'
         s['close'].append(q['close'])
-        s['value'].append(q['value'])
-    # 今日停牌／下市者補 None 對齊
-    for sid, s in hist['stocks'].items():
+        s['value'].append(int((q['value'] or 0) / 1000))     # 元 → 千元
+    # 當日停牌／下市者補 None 對齊
+    for s in hist['stocks'].values():
         if len(s['close']) == n_before:
             s['close'].append(None)
             s['value'].append(None)
-    dates.append(date)
+    hist['dates'].append(day)
 
-    # 裁掉超過保留天數的舊資料；全 None（已下市）的個股移除
-    if len(dates) > KEEP_DAYS:
-        cut = len(dates) - KEEP_DAYS
-        hist['dates'] = dates[cut:]
-        for s in hist['stocks'].values():
-            s['close'] = s['close'][cut:]
-            s['value'] = s['value'][cut:]
+
+def _save_history(hist: dict):
+    """裁掉超過保留天數的舊資料；全 None（已下市）的個股移除。"""
+    hist['dates'] = hist['dates'][-KEEP_DAYS:]
+    for s in hist['stocks'].values():
+        s['close'] = s['close'][-KEEP_DAYS:]
+        s['value'] = s['value'][-KEEP_DAYS:]
     hist['stocks'] = {sid: s for sid, s in hist['stocks'].items()
                       if any(v is not None for v in s['close'])}
-
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     HISTORY_PATH.write_text(json.dumps(hist, ensure_ascii=False), encoding='utf-8')
+
+
+def collect(today: date | None = None):
+    """由快取最後一日的隔天逐日補到今天，漏跑的交易日會一起補齊，不留缺口。"""
+    today = today or date.today()
+    hist = load_history()
+    day = (datetime.strptime(hist['dates'][-1], '%Y%m%d').date() + timedelta(days=1) if hist['dates']
+           else today - timedelta(days=KEEP_DAYS * 3 // 2))
+    added = 0
+    try:
+        while day <= today:
+            if day.weekday() < 5:
+                index, rows = fetch_quotes(day)
+                if index:     # None＝休市或尚未公布
+                    if not any(t.endswith('.TWO') for t in rows):
+                        raise RuntimeError(f'{day} 上櫃行情尚未公布，本日不收，下次再補')
+                    _append_day(hist, f'{day:%Y%m%d}', rows)
+                    added += 1
+                if day < today:
+                    time.sleep(FETCH_GAP)
+            day += timedelta(days=1)
+    finally:
+        if added:             # 中途失敗也保留已收到的日子
+            _save_history(hist)
     refresh_industry_map()
-    print(f'[radar-collect] {date} 收集 {len(quotes)} 檔，快取共 {len(hist["dates"])} 日 '
-          f'{len(hist["stocks"])} 檔')
+    print(f'[radar-collect] 新增 {added} 日，快取共 {len(hist["dates"])} 日 '
+          f'{len(hist["stocks"])} 檔，最新 {hist["dates"][-1] if hist["dates"] else "無"}')
 
 
 def refresh_industry_map(max_age_days: int = 30):
@@ -189,6 +158,22 @@ def refresh_industry_map(max_age_days: int = 30):
 
 
 # ── 週報表 ───────────────────────────────────────────────────────────────────
+
+def _adjust(close: list) -> list:
+    """還原分割、減資等公司行動：相鄰交易日變動超過漲跌幅限制時，把之前的價格乘上該比例。
+
+    shortcut: 當天報酬視為 0（最多誤差一根漲跌停）；一般除權息未還原；新上市前 5 日無漲跌幅限制，
+    其大漲大跌會被當成公司行動。要精確時改用 price_adjust 的事件表。
+    """
+    out, factor, later = list(close), 1.0, None
+    for i in range(len(close) - 1, -1, -1):   # 由新到舊
+        if not close[i]:
+            continue
+        if later and abs(later / close[i] - 1) > MAX_DAILY_MOVE:
+            factor *= later / close[i]
+        out[i], later = close[i] * factor, close[i]
+    return out
+
 
 def _ret(close: list, window: int):
     """近 window 日報酬率（%）；頭尾任一端無值則回 None。"""
@@ -231,7 +216,8 @@ def report():
     # 個股動能 + 流動性
     universe = []
     for sid, s in hist['stocks'].items():
-        r = _ret(s['close'], window)
+        close = _adjust(s['close'])
+        r = _ret(close, window)
         if r is None:
             continue
         vals = [v for v in s['value'][-window:] if v]
@@ -239,7 +225,7 @@ def report():
         universe.append({
             'id': sid, 'name': s['name'], 'mkt': s['mkt'],
             'industry': ind_map.get(sid, '未分類'),
-            'ret': r, 'ret60': _ret(s['close'], 60), 'avg_value': avg_value,
+            'ret': r, 'ret60': _ret(close, 60), 'avg_value': avg_value,
         })
 
     # 動能百分位（只在流動性達標的池內排名，避免殭屍股干擾）
@@ -289,11 +275,11 @@ def report():
         key=lambda u: -u['ret'])[:30]
 
     # 汰除候選：名單內動能後段班，累計連續週數
-    prev_streak = {}
-    try:
-        prev_streak = json.loads(REPORT_PATH.read_text(encoding='utf-8')).get('low_streak', {})
-    except Exception:
-        pass
+    # 同一週重跑時從上週的週數重算，不可再加一次
+    iso_week = lambda d: list(datetime.strptime(d, '%Y%m%d').isocalendar()[:2])   # noqa: E731
+    prev = json.loads(REPORT_PATH.read_text(encoding='utf-8')) if REPORT_PATH.exists() else {}
+    rerun = bool(prev.get('data_end')) and iso_week(prev['data_end']) == iso_week(dates[-1])
+    prev_streak = prev.get('prev_streak' if rerun else 'low_streak', {})
     liquid_map = {u['id']: u for u in liquid}
     low_streak, exit_candidates = {}, []
     for sid, info in watch.items():
@@ -311,6 +297,7 @@ def report():
     exit_candidates.sort(key=lambda x: (-x['weeks_low'], x['pct']))
     out['exit_candidates'] = exit_candidates
     out['low_streak'] = low_streak
+    out['prev_streak'] = prev_streak
 
     REPORT_PATH.write_text(json.dumps(out, ensure_ascii=False), encoding='utf-8')
     print(f'[radar-report] window={window} 池={n} 檔，產業 {len(sectors)} 類，'
