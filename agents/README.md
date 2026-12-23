@@ -61,7 +61,7 @@ python agents/build_preview.py --date 20260605
 | `docs/agents/charts/<date>.json` | 走勢圖資料，前端非同步載入 |
 | `docs/agents/dates.json` | 歷史日期索引，供頁面日期下拉 |
 
-- 深層連結：`#<族群名>/<股票代號>`，可分享、重整、上一頁。
+- 沒有 hash 時顯示「今日總覽」；`#<族群名>/<股票代號>` 直接開個股明細，可分享、重整、上一頁。
 - 走勢圖抽成外部 JSON 後首屏 JSON 由 ~555KB 降到 ~204KB。
 - preview 版（`不加 --docs`）仍為單檔自包含、圖表內嵌，`file://` 可直接開。
 - 自動化：`.github/workflows/daily_scan.yml` 每日掃描後跑
@@ -125,4 +125,7 @@ python agents/llm_review.py --dry-run          # 不呼叫 API，只跑規則檢
 - 每則新聞標「今日 / 昨日 / N天前」時效 badge。
 - 連結優先用爬蟲存的 `url`（`daily_scan.fetch_news` 已增強抓 cnyes `newsId`）；
   舊資料無 url 時退回 Google News 搜尋連結。
-- 外電／總經事件來自 macro grounding，含來源連結，於介面頂部顯示（影響全市場）。
+- 盤中／盤後速報不顯示，公司公告收合另列。只影響顯示，評分讀的是原始新聞清單。
+- 外電來自 `macro/macro_events.py`（鉅亨國際新聞，Gemini 挑選並判讀），列在「今日總覽」；
+  個股明細只列影響該族群的。判讀失敗只列標題，抓取失敗會明寫。
+- 外電目前**只顯示、不計入大盤分數**，見 `pipeline._load_regime`。

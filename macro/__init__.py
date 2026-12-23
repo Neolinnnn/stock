@@ -6,7 +6,7 @@ macro — 宏觀情緒面濾網（獨立模組）
 
 三階段：
   1. market_regime  — 國際指標（VIX/SOX/美債/DXY/台幣）→ risk_score
-  2. macro_events   — TWSE 重訊 + Gemini Google Search（川普/總經頭條）
+  2. macro_events   — TWSE 重訊 + 鉅亨國際外電（Gemini 挑選判讀）
   3. regime_score   — 彙整成最終 regime_score 與部位建議
 
 設計分工（遵循 CLAUDE.md）：

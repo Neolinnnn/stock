@@ -9,10 +9,13 @@
 | 階段 | 檔案 | 內容 | 來源 | 分工 |
 |------|------|------|------|------|
 | 一 | `market_regime.py` | 國際指標 → `risk_score` (-100~+100) | yfinance：SOX/VIX/美債/DXY/台幣/S&P | Claude 邏輯 |
-| 二 | `macro_events.py` | TWSE 重訊 + 川普/總經即時頭條 | MOPS API + **Gemini Google Search grounding** | Gemini 蒐集/判讀 |
+| 二 | `macro_events.py` | TWSE 重訊 + 國際外電 | MOPS API + 鉅亨國際新聞 | Gemini 挑選/判讀 |
 | 三 | `regime_score.py` | 融合成最終 `regime_score` + 部位建議 | — | Claude 邏輯 |
 
-階段二的國際情緒用 **Gemini 3.5-flash 內建即時搜尋**抓川普社群發言與總經頭條，這是純技術面拿不到、且能避免資訊落後的關鍵。
+階段二抓鉅亨國際新聞近 24 小時（週一 72 小時）的稿件，由 Gemini 挑出影響台股的至多 7 則，判讀方向、強度與影響族群。
+模型只回新聞編號，標題與連結一律取自鉅亨原稿。原本用 Gemini 的 Google 搜尋，2026-12-03 起免費配額一律回 429 而棄用。
+
+每日頁面（`agents/pipeline.py`）目前只顯示外電、不計入 `regime_score`；本模組單獨執行時仍照下方權重融合。
 
 ## 安裝
 
@@ -20,7 +23,7 @@
 pip install -r macro/requirements.txt   # yfinance + beautifulsoup4（與主專案分開）
 ```
 
-需要環境變數 `GEMINI_API_KEY`（KEY2，沿用 CLAUDE.md 規範）才能跑階段二的國際情緒。
+需要環境變數 `GEMINI_API_KEY`（KEY2，沿用 CLAUDE.md 規範）才能跑階段二的判讀；沒有時只列標題。
 
 ## 使用
 

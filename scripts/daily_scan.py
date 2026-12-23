@@ -11,7 +11,7 @@ Daily Post-Market Sector Scan
   python scripts/daily_scan.py                 # 資料非當日即中止
   python scripts/daily_scan.py --allow-stale   # 休市日手動補跑
 """
-import sys, os, json, math
+import sys, os, json, math, re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -371,13 +371,23 @@ def news_health_line():
 _TPE = timezone(timedelta(hours=8))
 
 
+# 名稱是常用詞、或常跨詞出現（算「力成」本、東「南亞」、美「國巨」額），搜尋結果須帶代號才採用
+_AMBIGUOUS_NAMES = {'全新', '正文', '創意', '創見', '力成', '力旺', '高力', '元太',
+                    '國巨', '南電', '南亞', '金居', '同致', '華泰'}
+
+
+def _has_code(title, stock_id):
+    """標題是否有該股代號；「2337美元」「3535.0元」「6640億」這類金額不算。"""
+    return re.search(rf'(?<![\d.,]){stock_id}(?![\d.,]|\s*(?:美元|元|億|萬|點|張))', title) is not None
+
+
 def _title_mentions(title, stock_id, stock_name, all_names):
     """標題是否提到目標個股：代號，或名稱前 2 字。
 
     前 2 字與其他追蹤股撞名時（南亞／南亞科）改比全名，並先把以該字串開頭的
     其他較長名稱從標題移除，避免「南亞科」的新聞算到「南亞」頭上。
     """
-    if stock_id in title:
+    if _has_code(title, stock_id):
         return True
     short = stock_name[:2] if len(stock_name) >= 2 else stock_name
     others = [n for n in all_names if n != stock_name]
@@ -422,14 +432,16 @@ def fetch_news(stock_id, stock_name, days=3):
     raw_seen = 0
     api_ok = False
 
-    def _parse_items(items):
+    def _parse_items(items, from_search=False):
         result = []
         for it in items:
             pub_dt = datetime.fromtimestamp(it.get('publishAt', 0), _TPE)
             if pub_dt < cutoff:
                 continue
-            title = it.get('title', '')
+            title = re.sub(r'</?mark>', '', it.get('title', ''))   # 搜尋端點會標記命中字
             if not _title_mentions(title, stock_id, stock_name, all_names):
+                continue
+            if from_search and stock_name in _AMBIGUOUS_NAMES and not _has_code(title, stock_id):
                 continue
             result.append({
                 'date': pub_dt.strftime('%Y-%m-%d'),
@@ -484,7 +496,7 @@ def fetch_news(stock_id, stock_name, days=3):
         items = data.get('items', {}).get('data', [])
         api_ok = True
         raw_seen += len(items)
-        return _record(_parse_items(items))
+        return _record(_parse_items(items, from_search=True))
     except Exception as e:
         _news_err(stock_id, 'search', e)
         return _record([])
