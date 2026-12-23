@@ -23,7 +23,7 @@ import backtest_signal_lab as lab
 import rules
 from backtest import fetch_price_data
 from benchmark import BENCH_ID, Benchmark
-from datafeed import finmind_fetch
+from datafeed import fallback_note, finmind_fetch
 from engine import portfolio, simulate
 
 ROOT = Path(__file__).parent.parent
@@ -141,7 +141,7 @@ def main() -> None:
     days = [r['date'] for r in taiex if r['date'] >= start_3y]
     signals = gate_signals(stocks, days)
     out = {'generated_at': f'{pd.Timestamp.now():%Y-%m-%d %H:%M}', 'universe': len(stocks),
-           'max_positions': rules.MAX_CONCURRENT, 'windows': [],
+           'max_positions': rules.MAX_CONCURRENT, 'windows': [], 'source_note': fallback_note(),
            'rules': {
                'current': f'加權指數收盤站上 {rules.TAIEX_MA_DAYS} 日均線才進場；買進後不看大盤，只等個股停利停損。',
                'new': f'加權指數收盤同時站上 {rules.TAIEX_MA_DAYS} 日與 20 日均線才進場；'

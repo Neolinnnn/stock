@@ -89,8 +89,8 @@ def fetch_ohlcv(sid: str, refresh=False) -> list[dict]:
             return [{'date': r['date'], 'open': float(r['open']), 'high': float(r['high']),
                      'low': float(r['low']), 'close': float(r['close'])}
                     for r in csv.DictReader(fh)]
-    from datafeed import make_dataloader
-    df = make_dataloader().taiwan_stock_daily(stock_id=sid, start_date=FETCH_START)
+    from datafeed import finmind_fetch
+    df = finmind_fetch('taiwan_stock_daily', stock_id=sid, start_date=FETCH_START)
     if df is None or df.empty:
         return []
     df = df.rename(columns={'max': 'high', 'min': 'low'})

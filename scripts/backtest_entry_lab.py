@@ -23,7 +23,7 @@ ROOT = Path(__file__).parent.parent
 import pandas as pd
 import rules
 from benchmark import BENCH_ID, Benchmark
-from datafeed import finmind_fetch
+from datafeed import FinMindUnavailable, fallback_note, finmind_fetch
 from engine import simulate, walk_forward
 from price_adjust import adjust_df, fetch_events
 from regime_exit_analysis import clean_ohlcv
@@ -82,6 +82,8 @@ def fetch_chip(sid: str, refresh=False) -> pd.DataFrame:
             return old
     try:
         df = finmind_fetch('taiwan_stock_institutional_investors', stock_id=sid, start_date=FETCH_START)
+    except FinMindUnavailable:
+        raise      # 備援也抓不到：中止並保留上一版，不發佈缺籌碼的結果
     except Exception as e:
         print(f'    {sid} 籌碼下載失敗：{e}')
         df = None
@@ -466,6 +468,7 @@ def main():
         'baseline': {'exits': results['BASE']['exits']},
         'filters': results,
         'tiers': tier_stats,
+        'source_note': fallback_note(),
         'score_items': ['量比≥1.2', '多頭排列', 'MACD柱>0且增長', 'KD金叉', '法人3日買超', '大盤>MA60', '乖離MA20≤8%'],
     }
     (ROOT / 'docs' / 'entry_lab.json').write_text(

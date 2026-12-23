@@ -66,5 +66,6 @@ function drawMarketExit(){
     <div class="mx-note" style="margin-top:12px">
       多空段以加權指數收盤自高低點反轉逾 20% 劃分，每段都從空手開始算；大字是整個投組的報酬，回撤是途中從最高點最多跌掉多少。勝率、每筆報酬與「vs 0050」（同期買賣 0050 的差距）以訊號日歸段，含該段結束後才出場的交易。<br>
       投組最多 ${d.max_positions} 檔、每檔固定 1/${d.max_positions} 本金、不複利，已扣手續費與證交稅；0050 為整段持有、含息。更新於 ${esc(d.generated_at)}。
+      ${d.source_note ? `<br><span style="color:var(--yellow)">📡 ${esc(d.source_note)}</span>` : ''}
     </div>`;
 }

@@ -17,7 +17,7 @@ import os
 import time
 from pathlib import Path
 
-from datafeed import finmind_fetch
+from datafeed import fallback_note, finmind_fetch
 import rules
 import tdcc_holders
 
@@ -599,6 +599,7 @@ def build_daily_payload(summary, frozen=None):
             '弱勢族群':   ', '.join(summary.get('weak_sectors', [])),
             '雙條件推薦':  len(qualified),
             '掃描涵蓋率':  summary.get('scan_coverage', 100),
+            **({'資料來源說明': summary['source_note']} if summary.get('source_note') else {}),
             '失敗族群':   summary.get('failed_sectors', []),
             '部分失敗族群': summary.get('partial_sectors', {}),
         },
@@ -881,6 +882,7 @@ def _build_single_stock(sid, info, stocks_dir, start_date, end_date, chip_start)
         'prediction': prediction,
         'patterns': patterns,
         'levels':   levels,
+        **({'source_note': note} if (note := fallback_note(sid)) else {}),
     }
 
     (stocks_dir / f'{sid}.json').write_text(
