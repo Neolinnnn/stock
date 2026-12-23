@@ -268,3 +268,13 @@ def test_note_counts_sources_and_survives_next_process(monkeypatch, no_quota, ca
     f = datafeed.PRICE_CACHE_DIR / 'official' / 'used.json'
     f.write_text(f.read_text(encoding='utf-8').replace(datafeed.datetime.now().strftime('%Y-%m-%d'), '2000-01-01'), encoding='utf-8')
     assert datafeed.fallback_note() == ''
+
+
+def test_note_mentions_events_when_only_events_come_from_yahoo(monkeypatch, no_quota, calendar):
+    """股價抓到後額度才用完：只有除權息取自 Yahoo，也要標示；股價已標示的個股不重複列。"""
+    _yahoo(monkeypatch, SPLIT)
+    price_adjust.fetch_events('2327', '2025-08-01', '2025-08-07')
+    assert '1 檔除權息取自 Yahoo 股市' in datafeed.fallback_note()
+    assert '除權息取自 Yahoo 股市' in datafeed.fallback_note('2327')
+    datafeed.finmind_fetch('taiwan_stock_daily', stock_id='2327', start_date='2025-08-01', end_date='2025-08-07')
+    assert '除權息' not in datafeed.fallback_note() and '1 檔股價取自 Yahoo 股市' in datafeed.fallback_note()

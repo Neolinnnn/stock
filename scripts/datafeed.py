@@ -203,10 +203,12 @@ def _record_fallback(source: str, sid: str):
 
 def fallback_note(sid: str | None = None) -> str:
     """今天用過的備援來源說明；給 sid 只看該檔。沒用到回空字串。"""
-    parts = []
-    for source, text in (('price', '股價取自 Yahoo 股市'), ('index', '指數取自證交所／櫃買中心'),
-                         ('inst', '三大法人買賣超取自證交所／櫃買中心')):
-        sids = _used_today().get(source, [])
+    parts, used = [], _used_today()
+    # 股價已標示 Yahoo 的個股，除權息不重複列
+    used['events'] = [s for s in used.get('events', []) if s not in used.get('price', [])]
+    for source, text in (('price', '股價取自 Yahoo 股市'), ('events', '除權息取自 Yahoo 股市'),
+                         ('index', '指數取自證交所／櫃買中心'), ('inst', '三大法人買賣超取自證交所／櫃買中心')):
+        sids = used.get(source, [])
         if sid is None and sids:
             parts.append(text if source == 'index' else f'{len(sids)} 檔{text}')
         elif sid in sids:
@@ -380,6 +382,7 @@ def yf_events(sid: str, start: str, end: str) -> list[dict] | None:
             events.append({'date': day.strftime('%Y%m%d'), 'factor': float(prev / cur), 'shares': False})
         if split != 1:
             events.append({'date': day.strftime('%Y%m%d'), 'factor': float(1 / split), 'shares': True})
+    _record_fallback('events', sid)
     return events
 
 
