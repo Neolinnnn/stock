@@ -380,7 +380,7 @@ def simulate_capped(hits, cap: int | None, sim=sim_hybrid, rank: str = 'sharpe_d
         open_pos = [x for x in open_pos if x[0] > d]
         held = {sid for _, sid in open_pos}
         for sharpe, s, t in sorted(by_date[d], key=lambda x: key(x[0])):
-            if s.id in held:
+            if s.id in held or t + 1 >= len(s.close):   # 最後一根的訊號次日才進場
                 continue
             if cap is not None and len(open_pos) >= cap:
                 break

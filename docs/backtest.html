@@ -82,6 +82,17 @@ main{padding:20px 24px;max-width:1300px;margin:0 auto;}
 .tag-al{background:rgba(243,156,18,.18);color:var(--yellow);}
 .tag-unk{background:var(--raise);color:var(--sub);}
 
+/* 大盤轉弱規則：現行 vs 新規則（assets/market_exit.js） */
+.mx-tbl{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;}
+.mx-tbl th,.mx-tbl td{padding:6px 10px;text-align:left;vertical-align:top;}
+.mx-tbl thead th{color:var(--sub);font-size:12px;border-bottom:1px solid var(--border);}
+.mx-tbl .mx-seg th{background:var(--inset);font-size:12px;font-weight:600;}
+.mx-tbl .mx-ret{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;}
+.mx-tbl .mx-sub{font-size:11px;color:var(--sub);line-height:1.6;}
+.mx-tbl .mx-sub span{display:inline-block;margin-right:8px;}
+@media(max-width:540px){.mx-tbl th,.mx-tbl td{padding:6px 4px;}}
+.mx-note{font-size:12px;color:var(--sub);line-height:1.8;}
+
 /* 說明框 */
 .explain-box{background:var(--inset);border:1px solid var(--border);border-radius:8px;padding:14px 18px;font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:20px;}
 .explain-box summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:600;list-style:none;user-select:none;}
@@ -132,6 +143,10 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
     <div class="section-title" id="hero-title">🏆 當期最佳停利停損組合</div>
     <div class="hero" id="hero"></div>
 
+    <!-- 🛡️ 大盤轉弱規則比較（docs/market_exit.json） -->
+    <div class="section-title">🛡️ 大盤轉弱時怎麼做：現行規則與新規則比較（尚未採用）</div>
+    <div class="card" id="market-exit"><div class="mx-note">載入 market_exit.json…</div></div>
+
     <!-- ⚡ 動能確認進場（新策略） -->
     <div class="section-title">⚡ 動能確認進場（新進場策略・回測佐證）</div>
     <div class="card" id="momentum-card" style="border-color:rgba(39,174,96,.45);background:linear-gradient(135deg,rgba(39,174,96,.07),var(--card));">
@@ -158,6 +173,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 </footer>
 
 <script src="./assets/wf_verdict.js"></script>
+<script src="./assets/market_exit.js"></script>
 <script>
 let DATA = null;
 // 現行規則文字：scripts/rules.py → docs/rules.json。規則只在那裡改，頁面不要寫死門檻
@@ -464,6 +480,7 @@ function renderTrades(pd){
 
 init();
 renderMomentum();
+renderMarketExit();
 </script>
 </body>
 </html>
