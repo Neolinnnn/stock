@@ -1,0 +1,436 @@
+{
+ "generated_at": "2026-12-23 23:06",
+ "universe": 102,
+ "max_positions": 12,
+ "windows": [
+  {
+   "label": "近 3 年",
+   "start": "20231225",
+   "end": "20261223",
+   "bench": {
+    "port_ret": 179.5,
+    "port_dd": -27.5
+   },
+   "exits": {
+    "HYBRID": {
+     "label": "正式持倉的出場",
+     "current": {
+      "n": 176,
+      "n_open": 0,
+      "win_rate": 62.5,
+      "wilson_lb": 55.2,
+      "avg_ret": 7.48,
+      "median_ret": 9.82,
+      "profit_factor": 2.12,
+      "total_ret": 1316.0,
+      "avg_days": 40.3,
+      "worst": -22.74,
+      "best": 116.91,
+      "port_ret": 109.7,
+      "port_dd": -19.0,
+      "market_exits": 0,
+      "excess": 1.08
+     },
+     "new": {
+      "n": 237,
+      "n_open": 0,
+      "win_rate": 49.8,
+      "wilson_lb": 43.5,
+      "avg_ret": 4.28,
+      "median_ret": -0.11,
+      "profit_factor": 1.96,
+      "total_ret": 1015.0,
+      "avg_days": 23.5,
+      "worst": -23.29,
+      "best": 112.56,
+      "port_ret": 84.6,
+      "port_dd": -20.1,
+      "market_exits": 113,
+      "excess": 0.04
+     }
+    },
+    "TP15SL10": {
+     "label": "停利 15%／停損 10%",
+     "current": {
+      "n": 314,
+      "n_open": 0,
+      "win_rate": 52.5,
+      "wilson_lb": 47.0,
+      "avg_ret": 3.08,
+      "median_ret": 9.02,
+      "profit_factor": 1.54,
+      "total_ret": 966.5,
+      "avg_days": 19.8,
+      "worst": -17.97,
+      "best": 25.12,
+      "port_ret": 80.5,
+      "port_dd": -20.8,
+      "market_exits": 0,
+      "excess": 0.04
+     },
+     "new": {
+      "n": 339,
+      "n_open": 0,
+      "win_rate": 49.0,
+      "wilson_lb": 43.7,
+      "avg_ret": 3.03,
+      "median_ret": -0.31,
+      "profit_factor": 1.69,
+      "total_ret": 1027.7,
+      "avg_days": 15.5,
+      "worst": -17.42,
+      "best": 24.82,
+      "port_ret": 85.6,
+      "port_dd": -17.1,
+      "market_exits": 105,
+      "excess": 0.52
+     }
+    }
+   }
+  },
+  {
+   "label": "多頭段",
+   "start": "20231225",
+   "end": "20240711",
+   "bench": {
+    "port_ret": 55.4,
+    "port_dd": -7.8
+   },
+   "exits": {
+    "HYBRID": {
+     "label": "正式持倉的出場",
+     "current": {
+      "n": 39,
+      "n_open": 0,
+      "win_rate": 69.2,
+      "wilson_lb": 53.6,
+      "avg_ret": 5.44,
+      "median_ret": 12.47,
+      "profit_factor": 2.0,
+      "total_ret": 212.3,
+      "avg_days": 49.3,
+      "worst": -21.36,
+      "best": 49.6,
+      "port_ret": 31.9,
+      "port_dd": -11.3,
+      "market_exits": 0,
+      "excess": -2.89
+     },
+     "new": {
+      "n": 51,
+      "n_open": 0,
+      "win_rate": 60.8,
+      "wilson_lb": 47.1,
+      "avg_ret": 5.56,
+      "median_ret": 5.52,
+      "profit_factor": 2.54,
+      "total_ret": 283.5,
+      "avg_days": 28.9,
+      "worst": -23.29,
+      "best": 95.09,
+      "port_ret": 33.0,
+      "port_dd": -8.1,
+      "market_exits": 17,
+      "excess": -0.78
+     }
+    },
+    "TP15SL10": {
+     "label": "停利 15%／停損 10%",
+     "current": {
+      "n": 67,
+      "n_open": 0,
+      "win_rate": 58.2,
+      "wilson_lb": 46.3,
+      "avg_ret": 4.45,
+      "median_ret": 14.67,
+      "profit_factor": 1.88,
+      "total_ret": 298.2,
+      "avg_days": 22.4,
+      "worst": -16.61,
+      "best": 21.89,
+      "port_ret": 37.1,
+      "port_dd": -8.1,
+      "market_exits": 0,
+      "excess": 0.06
+     },
+     "new": {
+      "n": 76,
+      "n_open": 0,
+      "win_rate": 57.9,
+      "wilson_lb": 46.7,
+      "avg_ret": 5.25,
+      "median_ret": 14.51,
+      "profit_factor": 2.42,
+      "total_ret": 398.9,
+      "avg_days": 18.7,
+      "worst": -15.68,
+      "best": 22.29,
+      "port_ret": 40.7,
+      "port_dd": -6.7,
+      "market_exits": 19,
+      "excess": 1.56
+     }
+    }
+   }
+  },
+  {
+   "label": "空頭段",
+   "start": "20240711",
+   "end": "20250409",
+   "bench": {
+    "port_ret": -26.5,
+    "port_dd": -27.5
+   },
+   "exits": {
+    "HYBRID": {
+     "label": "正式持倉的出場",
+     "current": {
+      "n": 32,
+      "n_open": 0,
+      "win_rate": 18.8,
+      "wilson_lb": 8.9,
+      "avg_ret": -11.36,
+      "median_ret": -16.73,
+      "profit_factor": 0.23,
+      "total_ret": -363.6,
+      "avg_days": 51.5,
+      "worst": -21.74,
+      "best": 27.92,
+      "port_ret": -30.3,
+      "port_dd": -30.6,
+      "market_exits": 0,
+      "excess": -2.27
+     },
+     "new": {
+      "n": 84,
+      "n_open": 0,
+      "win_rate": 23.8,
+      "wilson_lb": 16.0,
+      "avg_ret": -3.44,
+      "median_ret": -2.43,
+      "profit_factor": 0.24,
+      "total_ret": -289.3,
+      "avg_days": 9.9,
+      "worst": -18.94,
+      "best": 18.62,
+      "port_ret": -24.1,
+      "port_dd": -24.5,
+      "market_exits": 76,
+      "excess": -0.87
+     }
+    },
+    "TP15SL10": {
+     "label": "停利 15%／停損 10%",
+     "current": {
+      "n": 59,
+      "n_open": 0,
+      "win_rate": 28.8,
+      "wilson_lb": 18.8,
+      "avg_ret": -5.14,
+      "median_ret": -10.99,
+      "profit_factor": 0.42,
+      "total_ret": -303.1,
+      "avg_days": 23.7,
+      "worst": -17.97,
+      "best": 24.66,
+      "port_ret": -25.3,
+      "port_dd": -25.6,
+      "market_exits": 0,
+      "excess": -1.01
+     },
+     "new": {
+      "n": 91,
+      "n_open": 0,
+      "win_rate": 24.2,
+      "wilson_lb": 16.5,
+      "avg_ret": -2.97,
+      "median_ret": -3.36,
+      "profit_factor": 0.32,
+      "total_ret": -270.4,
+      "avg_days": 9.0,
+      "worst": -16.27,
+      "best": 22.11,
+      "port_ret": -22.5,
+      "port_dd": -22.9,
+      "market_exits": 73,
+      "excess": -0.6
+     }
+    }
+   }
+  },
+  {
+   "label": "多頭段",
+   "start": "20250409",
+   "end": "20261006",
+   "bench": {
+    "port_ret": 227.5,
+    "port_dd": -15.4
+   },
+   "exits": {
+    "HYBRID": {
+     "label": "正式持倉的出場",
+     "current": {
+      "n": 108,
+      "n_open": 0,
+      "win_rate": 70.4,
+      "wilson_lb": 61.2,
+      "avg_ret": 12.4,
+      "median_ret": 11.85,
+      "profit_factor": 3.39,
+      "total_ret": 1339.1,
+      "avg_days": 35.2,
+      "worst": -22.74,
+      "best": 116.91,
+      "port_ret": 117.7,
+      "port_dd": -13.6,
+      "market_exits": 0,
+      "excess": 3.13
+     },
+     "new": {
+      "n": 112,
+      "n_open": 0,
+      "win_rate": 60.7,
+      "wilson_lb": 51.5,
+      "avg_ret": 8.63,
+      "median_ret": 8.35,
+      "profit_factor": 2.77,
+      "total_ret": 966.6,
+      "avg_days": 29.7,
+      "worst": -21.1,
+      "best": 112.56,
+      "port_ret": 82.7,
+      "port_dd": -12.8,
+      "market_exits": 29,
+      "excess": 1.34
+     }
+    },
+    "TP15SL10": {
+     "label": "停利 15%／停損 10%",
+     "current": {
+      "n": 188,
+      "n_open": 0,
+      "win_rate": 58.5,
+      "wilson_lb": 51.4,
+      "avg_ret": 5.25,
+      "median_ret": 14.9,
+      "profit_factor": 2.08,
+      "total_ret": 987.9,
+      "avg_days": 17.9,
+      "worst": -17.42,
+      "best": 25.12,
+      "port_ret": 89.7,
+      "port_dd": -15.0,
+      "market_exits": 0,
+      "excess": 0.8
+     },
+     "new": {
+      "n": 182,
+      "n_open": 0,
+      "win_rate": 54.9,
+      "wilson_lb": 47.7,
+      "avg_ret": 4.55,
+      "median_ret": 14.44,
+      "profit_factor": 1.94,
+      "total_ret": 828.5,
+      "avg_days": 17.0,
+      "worst": -17.42,
+      "best": 24.82,
+      "port_ret": 75.0,
+      "port_dd": -13.0,
+      "market_exits": 20,
+      "excess": 0.64
+     }
+    }
+   }
+  },
+  {
+   "label": "空頭段",
+   "start": "20261006",
+   "end": "20261223",
+   "bench": {
+    "port_ret": -25.3,
+    "port_dd": -27.5
+   },
+   "exits": {
+    "HYBRID": {
+     "label": "正式持倉的出場",
+     "current": {
+      "n": 14,
+      "n_open": 0,
+      "win_rate": 7.1,
+      "wilson_lb": 1.3,
+      "avg_ret": -14.78,
+      "median_ret": -16.73,
+      "profit_factor": 0.08,
+      "total_ret": -206.9,
+      "avg_days": 12.9,
+      "worst": -22.58,
+      "best": 18.6,
+      "port_ret": -17.2,
+      "port_dd": -18.7,
+      "market_exits": 0,
+      "excess": -3.97
+     },
+     "new": {
+      "n": 12,
+      "n_open": 0,
+      "win_rate": 33.3,
+      "wilson_lb": 13.8,
+      "avg_ret": -3.93,
+      "median_ret": -3.32,
+      "profit_factor": 0.38,
+      "total_ret": -47.2,
+      "avg_days": 9.6,
+      "worst": -18.11,
+      "best": 23.94,
+      "port_ret": -3.9,
+      "port_dd": -6.7,
+      "market_exits": 10,
+      "excess": 3.44
+     }
+    },
+    "TP15SL10": {
+     "label": "停利 15%／停損 10%",
+     "current": {
+      "n": 20,
+      "n_open": 0,
+      "win_rate": 5.0,
+      "wilson_lb": 0.9,
+      "avg_ret": -11.17,
+      "median_ret": -12.0,
+      "profit_factor": 0.07,
+      "total_ret": -223.4,
+      "avg_days": 8.9,
+      "worst": -16.74,
+      "best": 16.71,
+      "port_ret": -18.6,
+      "port_dd": -20.1,
+      "market_exits": 0,
+      "excess": -2.76
+     },
+     "new": {
+      "n": 12,
+      "n_open": 0,
+      "win_rate": 33.3,
+      "wilson_lb": 13.8,
+      "avg_ret": -4.27,
+      "median_ret": -3.32,
+      "profit_factor": 0.3,
+      "total_ret": -51.2,
+      "avg_days": 7.6,
+      "worst": -15.08,
+      "best": 16.71,
+      "port_ret": -4.3,
+      "port_dd": -6.7,
+      "market_exits": 6,
+      "excess": 2.59
+     }
+    }
+   }
+  }
+ ],
+ "rules": {
+  "current": "加權指數收盤站上 60 日均線才進場；買進後不看大盤，只等個股停利停損。",
+  "new": "加權指數收盤同時站上 60 日與 20 日均線才進場；跌到 60 日均線以下，隔天開盤全部出場。"
+ }
+}
