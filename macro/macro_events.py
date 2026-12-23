@@ -147,9 +147,11 @@ def _parse_json_block(text: str) -> dict[str, Any]:
     if start != -1 and end != -1:
         t = t[start:end + 1]
     try:
-        return json.loads(t)
+        data = json.loads(t)
     except json.JSONDecodeError:
         return {"error": "Gemini 回傳非合法 JSON", "raw": text[:300]}
+    # null、[] 等合法 JSON 也不是約定的格式，當成失敗，下游才能放心用 .get()
+    return data if isinstance(data, dict) else {"error": "Gemini 回傳的不是 JSON 物件", "raw": text[:300]}
 
 
 def run() -> dict[str, Any]:

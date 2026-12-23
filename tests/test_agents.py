@@ -27,6 +27,13 @@ def test_sentiment_failure_is_reported(monkeypatch, err):
     assert str(err) in macro_events.fetch_global_sentiment()['error']
 
 
+@pytest.mark.parametrize('reply', ['null', '[]', '"查無資料"'])
+def test_sentiment_non_object_reply_is_a_failure(monkeypatch, reply):
+    """合法 JSON 但不是物件：視為抓取失敗，不可讓後續流程拋例外而中斷。"""
+    monkeypatch.setattr(macro_events, 'call_gemini', lambda prompt, **kw: reply)
+    assert 'error' in macro_events.fetch_global_sentiment()
+
+
 def _run(monkeypatch, tmp_path, events):
     stock = {'id': '2330', 'name': '台積電', 'close': 100.0, 'signal': 'HOLD'}
     (tmp_path / '20261222').mkdir()
