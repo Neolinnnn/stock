@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19 07:56",
+ "generated_at": "2026-12-23 13:41",
  "rules": {
   "gate": "TAIEX > MA60",
   "breakout": "收盤創20日新高",
@@ -17,8 +17,8 @@
  "benchmark": {
   "id": "0050",
   "start": "20250107",
-  "end": "20261218",
-  "return_pct": 82.98
+  "end": "20261223",
+  "return_pct": 76.98
  },
  "exits": {
   "TRAIL15": {
@@ -163,6 +163,108 @@
     "bench_avg_return": 2.16,
     "excess_return": 0.35,
     "beat_rate": 0.3357
+   }
+  }
+ },
+ "pool_split": {
+  "before": {
+   "TRAIL15": {
+    "n": 242,
+    "win_rate": 0.5785,
+    "wilson_lb": 0.5155,
+    "avg_ret": 19.1,
+    "median_ret": 9.38,
+    "profit_factor": 4.75,
+    "expectancy": 19.1,
+    "avg_days": 42.7,
+    "worst": -27.63,
+    "best": 194.57,
+    "bench_n": 242,
+    "bench_avg_return": 9.82,
+    "excess_return": 8.7,
+    "beat_rate": 0.438
+   },
+   "TP18SL15": {
+    "n": 242,
+    "win_rate": 0.6529,
+    "wilson_lb": 0.5909,
+    "avg_ret": 8.23,
+    "median_ret": 18.51,
+    "profit_factor": 2.63,
+    "expectancy": 8.23,
+    "avg_days": 30.9,
+    "worst": -22.36,
+    "best": 29.45,
+    "bench_n": 242,
+    "bench_avg_return": 6.71,
+    "excess_return": 0.93,
+    "beat_rate": 0.6116
+   },
+   "MA5HALF": {
+    "n": 242,
+    "win_rate": 0.4339,
+    "wilson_lb": 0.373,
+    "avg_ret": 3.22,
+    "median_ret": -0.87,
+    "profit_factor": 2.54,
+    "expectancy": 3.22,
+    "avg_days": 9.2,
+    "worst": -11.38,
+    "best": 83.85,
+    "bench_n": 242,
+    "bench_avg_return": 2.08,
+    "excess_return": 0.55,
+    "beat_rate": 0.3595
+   }
+  },
+  "after": {
+   "TRAIL15": {
+    "n": 39,
+    "win_rate": 0.1538,
+    "wilson_lb": 0.0725,
+    "avg_ret": -11.04,
+    "median_ret": -12.86,
+    "profit_factor": 0.1,
+    "expectancy": -11.04,
+    "avg_days": 22.8,
+    "worst": -26.91,
+    "best": 20.41,
+    "bench_n": 39,
+    "bench_avg_return": -6.61,
+    "excess_return": -5.02,
+    "beat_rate": 0.2821
+   },
+   "TP18SL15": {
+    "n": 39,
+    "win_rate": 0.1538,
+    "wilson_lb": 0.0725,
+    "avg_ret": -11.8,
+    "median_ret": -16.52,
+    "profit_factor": 0.2,
+    "expectancy": -11.8,
+    "avg_days": 22.6,
+    "worst": -22.32,
+    "best": 28.24,
+    "bench_n": 39,
+    "bench_avg_return": -7.5,
+    "excess_return": -4.89,
+    "beat_rate": 0.2051
+   },
+   "MA5HALF": {
+    "n": 39,
+    "win_rate": 0.359,
+    "wilson_lb": 0.2274,
+    "avg_ret": -0.51,
+    "median_ret": -1.78,
+    "profit_factor": 0.81,
+    "expectancy": -0.51,
+    "avg_days": 6.9,
+    "worst": -18.35,
+    "best": 38.94,
+    "bench_n": 39,
+    "bench_avg_return": -1.11,
+    "excess_return": 0.01,
+    "beat_rate": 0.3333
    }
   }
  },
