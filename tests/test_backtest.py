@@ -73,7 +73,7 @@ def test_calc_stats_basic():
     assert abs(stats['avg_return'] - (10+12-5)/3) < 0.001
     assert stats['open_count'] == 1
 
-from backtest import load_buy_signals, apply_position_limits
+from backtest import load_buy_signals
 import tempfile, json, os
 
 def _make_summary(date_str, signals):
@@ -124,21 +124,6 @@ def test_load_buy_signals_dedup(tmp_path):
     sigs = load_buy_signals(str(tmp_path), start_date='20260301')
     assert len(sigs) == 1   # 去重
 
-def test_apply_position_limits_basic():
-    signals = [
-        {'date': '20260301', 'stock_id': '2330', 'stock_name': '台積電', 'signal_close': 100.0},
-        {'date': '20260302', 'stock_id': '2330', 'stock_name': '台積電', 'signal_close': 100.0},
-        {'date': '20260303', 'stock_id': '2330', 'stock_name': '台積電', 'signal_close': 100.0},
-        {'date': '20260304', 'stock_id': '2330', 'stock_name': '台積電', 'signal_close': 100.0},
-    ]
-    # 每次 3000，累積上限 10000 → 最多 3 次 (3000+3000+3000=9000 < 10000, 第4次只能投 1000)
-    result = apply_position_limits(signals, per_trade=3000, max_per_stock=10000)
-    assert len(result) == 4
-    assert result[0]['amount'] == 3000
-    assert result[1]['amount'] == 3000
-    assert result[2]['amount'] == 3000
-    assert result[3]['amount'] == 1000   # 只剩 1000 可投
-
 from backtest import run_backtest_combo, run_all_backtests
 
 def test_run_backtest_combo_integration():
@@ -165,6 +150,29 @@ def test_run_backtest_combo_integration():
     assert result['stats']['wins'] == 1
     assert result['stats']['losses'] == 1
     assert result['stats']['win_rate'] == 0.5
+
+def _repeat_signals(n_days, closes):
+    """每天都有同一檔的訊號；closes 為各日收盤（開盤同價）。"""
+    days = [f'202603{i:02d}' for i in range(1, n_days + 1)]
+    px = {'2330': {d: {'open': c, 'high': c, 'low': c, 'close': c} for d, c in zip(days, closes)}}
+    return [{'date': d, 'stock_id': '2330', 'stock_name': '台積電'} for d in days[:-1]], px, days
+
+
+def test_position_limit_caps_simultaneous_holdings():
+    """都還沒出場時，同一檔最多投入 10,000（3,000×3＋1,000）。"""
+    signals, px, days = _repeat_signals(8, [100.0] * 8)
+    r = run_backtest_combo(signals, px, days, tp=0.10, sl=0.10, fixed=True)
+    assert [t['amount'] for t in r['trades']] == [3000, 3000, 3000, 1000]
+
+
+def test_position_limit_is_released_after_exit():
+    """出場後額度要釋放：曾經每檔累計 4 筆後就永遠不再進場，近 3 年 3,087 筆訊號只用了 334 筆。"""
+    # 每三天漲一次 20% 觸發停利，前一筆出場後的新訊號必須能進場
+    closes = [100.0 * 1.2 ** (i // 3) for i in range(24)]
+    signals, px, days = _repeat_signals(24, closes)
+    r = run_backtest_combo(signals, px, days, tp=0.10, sl=0.10, fixed=True)
+    assert max(t['entry_date'] for t in r['trades']) >= days[20]
+
 
 def test_run_all_backtests_keys():
     signals = [
@@ -214,6 +222,20 @@ def test_filter_bias_ma10():
     assert [s['stock_id'] for s in out] == ['A']
 
 
+def test_signal_tags_from_prices():
+    """參考訊號由回測當下的股價算出（雲端沒有 backtest_cache，網頁曾全部顯示「?」）。"""
+    from backtest import signal_tags
+    days = [d.strftime('%Y%m%d') for d in pd.bdate_range('2026-01-01', periods=70)]
+    bars = {d: {'close': 100.0, 'volume': 1000.0} for d in days}
+    bars[days[-1]] = {'close': 101.0, 'volume': 2000.0}          # 最後一天量增價漲
+    sig = {'stock_id': 'A', 'date': days[-1], 'cv_sharpe': 0.5, 'cv_win_rate': 0.5}
+    assert signal_tags(sig, bars) == {'momentum': True, 'dual': True, 'action_list': True}
+    quiet = {**sig, 'date': days[-2], 'cv_sharpe': 0.1}           # 量縮、夏普不足
+    assert signal_tags(quiet, bars) == {'momentum': False, 'dual': False, 'action_list': False}
+    early = {**sig, 'date': days[20]}                            # 暖身不足 60 根 → 無法判定
+    assert signal_tags(early, bars)['momentum'] is None
+
+
 def test_run_backtest_combo_attaches_0050_excess():
     from benchmark import Benchmark
     signals = [{'date': '20260301', 'stock_id': '2330', 'stock_name': '台積電', 'amount': 3000}]
@@ -243,7 +265,8 @@ import pandas as pd
 class _FakeDL:
     def taiwan_stock_daily(self, stock_id, start_date, end_date):
         return pd.DataFrame({'date': ['2025-08-13', '2025-08-25'], 'open': [540.0, 142.0],
-                             'max': [550.0, 145.0], 'min': [535.0, 140.0], 'close': [546.0, 143.0]})
+                             'max': [550.0, 145.0], 'min': [535.0, 140.0], 'close': [546.0, 143.0],
+                             'Trading_Volume': [1000, 4100]})
 
 
 def test_fetch_price_data_returns_adjusted_prices(monkeypatch):
@@ -252,6 +275,7 @@ def test_fetch_price_data_returns_adjusted_prices(monkeypatch):
                         lambda sid, s, e: [{'date': '20250825', 'factor': 0.25, 'shares': True}])
     px = backtest.fetch_price_data(_FakeDL(), ['2327'], '2025-08-01', '2025-08-31')['2327']
     assert px['20250813']['close'] == 136.5 and px['20250825']['close'] == 143.0
+    assert px['20250813']['volume'] == 4000     # 一拆四：舊股數換算成新股數，量比才可比
 
 
 def test_fetch_price_data_event_failure_empties_stock(monkeypatch):

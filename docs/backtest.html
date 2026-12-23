@@ -122,12 +122,12 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
       <table style="margin-top:10px;border-collapse:collapse;width:100%">
         <tr><th style="text-align:left;padding:4px 10px;color:var(--text);border-bottom:1px solid var(--border)">名詞</th><th style="text-align:left;padding:4px 10px;color:var(--text);border-bottom:1px solid var(--border)">意思</th></tr>
         <tr><td style="padding:4px 10px;color:#f1c40f;font-weight:600">停利（TP）</td><td style="padding:4px 10px">股票漲到設定幅度就賣出，例如 TP15% = 漲15%就賣</td></tr>
-        <tr><td style="padding:4px 10px;color:#e98080;font-weight:600">停損（SL）</td><td style="padding:4px 10px">股票跌到設定幅度就認賠，例如 SL10% = 跌10%就砍</td></tr>
+        <tr><td style="padding:4px 10px;color:#e98080;font-weight:600">停損（SL）</td><td style="padding:4px 10px">虧損到設定幅度就賣出，例如 SL10%。期間按鈕會標明用哪一種：<b>固定停損</b>＝比買進價跌 10% 就賣；<b>追蹤停損</b>＝從買進後的最高收盤價回落 10% 就賣。兩種算法不同，數字不要互相比較</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">勝率</td><td style="padding:4px 10px">在所有「已結算」交易中，獲利的比例（不含持倉中）</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">平均報酬</td><td style="padding:4px 10px">已結算交易的平均獲利/虧損幅度</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">持倉中</td><td style="padding:4px 10px">尚未達到停利或停損，目前還持有的部位</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">雙篩訊號</td><td style="padding:4px 10px">同時滿足「族群強勢」和「個股技術買點」兩個條件才進場</td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">追蹤停損</td><td style="padding:4px 10px">停損價格隨著股價上漲而往上調，鎖住利潤</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">追蹤停損</td><td style="padding:4px 10px">停損價格隨著股價創新高而往上調、不會往下，鎖住利潤</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">vs 0050（超額報酬）</td><td style="padding:4px 10px">每筆交易對照「同一天買進、同一天賣出 0050」的報酬，策略報酬減去 0050 報酬後取平均。大於 0 才算勝過 0050；小於 0 代表同樣的錢放 0050 更好</td></tr>
       </table>
     </details>
@@ -157,7 +157,8 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 
 <footer>
   ⚠️ 回測使用雙條件篩選訊號，停利停損以收盤價模擬執行。價格為含息還原價（除權息、減資、分割已還原），0050 同期比較亦同。<br>
-  未計入手續費、稅金與滑價；過去績效不代表未來結果，僅供研究參考。
+  勝率與平均報酬未扣手續費、稅金與滑價；「vs 0050」兩邊都已扣來回手續費與證交稅。同一檔最多同時投入 10,000 元，出場後可再進場。<br>
+  過去績效不代表未來結果，僅供研究參考。
 </footer>
 
 <script src="./assets/wf_verdict.js"></script>
@@ -278,7 +279,7 @@ function renderHero(pd){
       ${Object.values(pd.combos).every(c => c.stats.avg_return < 0)
         ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間所有組合平均報酬皆為負，此為「虧損最少」的組合，不代表可獲利</div>` : ''}
       ${s.excess_return != null && s.excess_return <= 0
-        ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 未勝過 0050：同樣的進出場日改買 0050，平均 ${fmtRet(s.bench_avg_return)}，比本組合多 ${(-s.excess_return).toFixed(1)}pp</div>` : ''}
+        ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 未勝過 0050：同樣的進出場日改買 0050，平均 ${fmtRet(s.bench_avg_return)}，扣除兩邊成本後比本組合多 ${(-s.excess_return).toFixed(1)}pp</div>` : ''}
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px">
         <div class="hero-stat">
           <div class="val" style="color:${retColor(s.avg_return)}">${fmtRet(s.avg_return)}</div>
@@ -389,7 +390,7 @@ const SIGNAL_TAGS = [
   ['action_list', '今日行動清單', 'tag-al'],
 ];
 function tagCell(tags){
-  if(!tags) return '<span class="tag tag-unk" title="舊版資料無訊號日">?</span>';
+  if(!tags) return '<span class="tag tag-unk" title="此筆回測產生時未計算參考訊號">?</span>';
   const html = SIGNAL_TAGS.map(([k, label, cls]) =>
     tags[k] === true ? `<span class="tag ${cls}">${label}</span>`
     : tags[k] == null ? `<span class="tag tag-unk" title="訊號日前價格資料不足，無法判定">${label}?</span>` : ''

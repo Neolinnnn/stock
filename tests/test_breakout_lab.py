@@ -1,4 +1,6 @@
 """backtest_breakout_lab：同股不重複進場、逐筆 0050 對照與 vs 0050 統計。"""
+import json
+
 import pandas as pd
 
 import backtest_breakout_lab as bo
@@ -62,3 +64,20 @@ def test_exit_stats_empty():
     stats, mid = bo.exit_stats([])
     assert mid == '' and all(s == {'n': 0, 'wf_front': {'n': 0}, 'wf_back': {'n': 0}}
                              for s in stats.values())
+
+
+def test_pool_split_separates_hindsight_trades(monkeypatch, tmp_path):
+    """追蹤名單是事後選的：股票首次出現在當日即時報告之前的交易要另外統計。"""
+    for day, sid in [('20260508', '2330'), (DAYS[-1], '2330')]:      # 05-08 為事後補建，不算
+        (tmp_path / 'daily_reports' / day).mkdir(parents=True, exist_ok=True)
+        (tmp_path / 'daily_reports' / day / 'summary.json').write_text(
+            json.dumps({'sectors': {'X': {'stocks': [{'id': sid}]}}}), encoding='utf-8')
+    monkeypatch.setattr(bo, 'ROOT', tmp_path)
+    monkeypatch.setattr(bo, 'LIVE_FROM', DAYS[10])
+    since = bo.pool_since()
+    assert since == {'2330': DAYS[-1]}
+    trades = bo.build_trades([_sig(0), _sig(30)], {'2330': _stock()}, _bench())
+    split = bo.pool_split(trades, {'2330': DAYS[30]})
+    assert (split['before']['TP18SL15']['n'], split['after']['TP18SL15']['n']) == (1, 1)
+    never = bo.pool_split(trades, {})                                 # 從未出現在即時報告 → 全算事後
+    assert (never['before']['TP18SL15']['n'], never['after']['TP18SL15']['n']) == (2, 0)

@@ -1787,7 +1787,7 @@ async function renderLabPage(){
   </div>
 
   <div style="font-size:12px;color:var(--sub);margin-bottom:14px;">
-    回測期間 ${d.period.start} ~ ${d.period.end}・訊號樣本 ${d.period.signals} 筆・進場＝訊號日次日開盤・出場＝TP18/SL15（最長持倉60日）・特徵嚴格使用訊號日當天可得資料（無前視偏差）
+    回測期間 ${d.period.start} ~ ${d.period.end}・訊號 ${d.period.signals} 筆（同一檔未出場前的重複訊號不計入樣本）・進場＝訊號日次日開盤・出場＝TP18/SL15（最長持倉60日）・特徵嚴格使用訊號日當天可得資料（無前視偏差）
   </div>
 
   <!-- 指標判讀 -->
@@ -1874,7 +1874,7 @@ async function renderLabPage(){
     <div style="font-size:13px;font-weight:700;margin-bottom:8px;">🔬 方法論</div>
     <div style="font-size:12px;color:var(--sub);line-height:1.9;">
       ・訊號來源：每日報告的行動清單（qualified），依當時規則（現行＝BUY＋雙篩選＋乖離MA10≤2%，見頁首），共 ${d.period.signals} 筆<br>
-      ・進場：訊號日<b>次日開盤價</b>（可實際執行，無前視偏差）<br>
+      ・進場：訊號日<b>次日開盤價</b>（可實際執行，無前視偏差）；同一檔未出場前不重複進場，故樣本數少於訊號數<br>
       ・出場：TP+18% / SL−15%（收盤判斷）；另測追蹤停損15% 與 MA10跌破<br>
       ・特徵：全部以訊號日收盤後可得資料計算（量比、均線、MACD、KD、法人籌碼、大盤位置）<br>
       ・回測標準（三項皆過才算有效）：① Wilson 95% 下界勝過基準勝率（控制小樣本樂觀偏誤）② walk-forward 後段仍勝過同期基準 ③ 勝過 0050 同期：每筆以相同進出場日改買 0050，平均超額報酬 &gt; 0<br>
@@ -2036,6 +2036,7 @@ async function _renderLabUniverse(){
   let h=`<div style="font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:8px;">
       上表只在 qualified 清單出現日測過濾器（2025 年僅數十筆）；此表把每個條件當<b style="color:var(--text)">獨立進場訊號</b>，
       在追蹤池逐日檢查，${years.join('、')} 各有數百筆樣本。基準＝無條件進場（同池隨機時點）。<br>
+      <span style="color:var(--yellow)">⚠️ 追蹤池是 2026-05 起才選定的，2025 年的絕對報酬含後見之明而偏高；看條件好壞請比「與基準的差距」。</span><br>
       期間 ${u.start}~${u.end}・追蹤池 ${u.priced}/${u.universe} 檔・價格含息還原・同股未出場不重複進場・產生 ${escHtml(u.generated_at||'')}
       ${u.benchmark?`・0050 同期買進持有 ${u.benchmark.return_pct>0?'+':''}${u.benchmark.return_pct}%`:''}
       ${u.bench?'':'・<span style="color:var(--yellow)">無 0050 資料，標準③未判定</span>'}
@@ -2092,7 +2093,19 @@ async function _renderLabBreakout(){
   const rules=b.rules||{};
   const dualN=_LAB_CACHE&&_LAB_CACHE.period?_LAB_CACHE.period.signals:'—';
   const wfUp=tp.wf_back.win_rate>=tp.wf_front.win_rate;
+  // 股票入池前／後分開統計（舊版 breakout_lab.json 無此欄 → 只顯示文字警語）
+  const sp=b.pool_split, spRow=(lbl,x)=>{ const s=x.TRAIL15||{}, t=x.TP18SL15||{};
+    return `<tr><td>${lbl}</td><td>${s.n||0}</td><td>${s.n?pct(s.win_rate):'—'}</td><td class="${s.avg_ret>0?'up':'dn'}">${s.n?sgn(s.avg_ret):'—'}</td><td>${vs(s.excess_return)}</td><td class="${t.avg_ret>0?'up':'dn'}">${t.n?sgn(t.avg_ret):'—'}</td></tr>`; };
   el.innerHTML=`
+    <div style="border:1px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.7;">
+      <b style="color:var(--yellow)">⚠️ 下方整體數字含後見之明，不可當成可實現的績效。</b>
+      追蹤池是 2026-05 起才陸續選定，選的多半是已經漲過的股票，再回頭測 2025 年等於先知道答案。
+      ${sp?`只有「入池後」這列是當時真的做得到的：
+      <div style="overflow-x:auto;"><table style="margin-top:6px;">
+        <tr><th>訊號時間</th><th>筆數</th><th>勝率</th><th>追蹤停損15% 平均</th><th>vs 0050</th><th>TP18/SL15 平均</th></tr>
+        ${spRow('入池前（後見之明）',sp.before)}${spRow('<b>入池後</b>',sp.after)}
+      </table></div>`:'入池前後的分開統計會在下次實驗室回測後顯示。'}
+    </div>
     <div style="font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:12px;">
       與雙篩選互補的 <b style="color:var(--text)">bottom-up</b> 選股：不看族群排名，直接抓「自己先動」的領頭羊。
       條件：${rules.gate}（市場開關）→ ${rules.breakout} → ${rules.volume} → ${rules.chip} → ${rules.structure}。
@@ -2101,7 +2114,7 @@ async function _renderLabBreakout(){
     </div>
     <div class="grid-4" style="margin-bottom:10px;">
       <div><div class="card-title">進場筆數</div><div class="card-value">${b.period.signals}</div>
-        <div class="card-sub">獨立樣本（雙篩選 ${dualN} 筆）</div></div>
+        <div class="card-sub">同股不重複進場（雙篩選訊號 ${dualN} 筆）</div></div>
       <div><div class="card-title">TP18/SL15</div><div class="card-value ${tp.avg_ret>0?'up':'dn'}">${pct(tp.win_rate)}</div>
         <div class="card-sub">平均 ${sgn(tp.avg_ret)}・PF ${tp.profit_factor}・vs 0050 ${vs(tp.excess_return)}</div></div>
       <div><div class="card-title">追蹤停損15%</div><div class="card-value ${tr.avg_ret>0?'up':'dn'}">${sgn(tr.avg_ret)}</div>
@@ -3125,7 +3138,7 @@ async function _renderBreakoutSection(){
   // 只在「今日」資料對得上時顯示（歷史日期不顯示，避免誤導）
   if(b.date!==CUR_DATE){ el.innerHTML=''; return; }
   const ref=b.backtest_ref||{};
-  const statsLine=`回測 ${ref.period||''}：${ref.n||'—'} 筆・TP18SL15 勝率 ${ref.tp18sl15_win?(ref.tp18sl15_win*100).toFixed(0)+'%':'—'}・追蹤停損15% 平均 +${ref.trail15_avg||'—'}%・PF ${ref.trail15_pf||'—'}`;
+  const statsLine=`回測 ${ref.period||''}：${ref.n||'—'} 筆・TP18SL15 勝率 ${ref.tp18sl15_win?(ref.tp18sl15_win*100).toFixed(0)+'%':'—'}・追蹤停損15% 平均 +${ref.trail15_avg||'—'}%・PF ${ref.trail15_pf||'—'}（⚠️ 含後見之明，偏高${ref.after_n?`；股票入池後的 ${ref.after_n} 筆平均 ${ref.after_avg>0?'+':''}${ref.after_avg}%`:''}）`;
   let html=`<div class="section-title" style="color:var(--yellow)">🐏 領頭羊突破（第二訊號源・與雙篩選互補）</div>
   <div style="font-size:11px;color:var(--sub);margin:-6px 0 10px;">
     收盤創20日新高 + 量比≥1.5 + 法人5日買超 + 結構健康（大盤多頭才開機）｜ ${statsLine}

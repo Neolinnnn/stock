@@ -110,8 +110,8 @@ def _compact(st: dict, rc: dict) -> dict:
         "id": st["id"], "name": st["name"], "price": st["price"],
         "sector": st.get("_sector"),
         "decision": {k: d.get(k) for k in
-                     ("action", "composite", "confidence", "exposure_pct",
-                      "entry_zone", "stop_loss", "target_short", "flags",
+                     ("action", "composite", "confidence", "entry_zone",
+                      "stop_loss", "target_short", "flags",
                       "weights_used")},
         "analysts": {k: {"score": a[k]["score"], "verdict": a[k]["verdict"],
                          "coverage": a[k].get("coverage"),

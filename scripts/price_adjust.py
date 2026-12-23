@@ -124,10 +124,13 @@ def adjust_df(df, events: list[dict]):
 
 
 def adjust_bars(bars: dict[str, dict], events: list[dict]) -> dict[str, dict]:
-    """{YYYYMMDD: {'open','high','low','close'}} → 還原後的新 dict。"""
+    """{YYYYMMDD: {'open','high','low','close','volume'}} → 還原後的新 dict；其他欄位不動。"""
     if not bars or not events:
         return bars
     days = sorted(bars)
-    pm, _ = multipliers(days, events)
-    return {d: {k: (v * m if k in PRICE_COLS else v) for k, v in bars[d].items()}
-            for d, m in zip(days, pm)}
+    pm, vm = multipliers(days, events)
+    out = {}
+    for d, p, v in zip(days, pm, vm):
+        mult = {**dict.fromkeys(PRICE_COLS, p), 'volume': v}
+        out[d] = {k: x * mult[k] if k in mult else x for k, x in bars[d].items()}
+    return out
