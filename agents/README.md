@@ -61,7 +61,8 @@ python agents/build_preview.py --date 20260605
 | `docs/agents/charts/<date>.json` | 走勢圖資料，前端非同步載入 |
 | `docs/agents/dates.json` | 歷史日期索引，供頁面日期下拉 |
 
-- 沒有 hash 時顯示「今日總覽」；`#<族群名>/<股票代號>` 直接開個股明細，可分享、重整、上一頁。
+- 沒有 hash 時顯示「今日總覽」；`#<族群名>` 開該族群的個股表，`#<族群名>/<股票代號>` 捲到該檔明細，可分享、重整、上一頁。
+- 樣式沿用主站：色票 `docs/assets/theme.css`、個股卡片 `docs/assets/dashboard.css`（改這兩個檔會一起變）。
 - 走勢圖抽成外部 JSON 後首屏 JSON 由 ~555KB 降到 ~204KB。
 - preview 版（`不加 --docs`）仍為單檔自包含、圖表內嵌，`file://` 可直接開。
 - 自動化：`.github/workflows/daily_scan.yml` 每日掃描後跑
