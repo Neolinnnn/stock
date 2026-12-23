@@ -29,6 +29,9 @@ PREVIEW_DIR = ROOT / "preview"
 DOCS_DIR = ROOT / "docs" / "agents"
 _KEEP_DAYS = 90        # docs/agents 歷史頁保留天數（每天約 300KB HTML + 360KB 圖表）
 
+_THEME_TAGS = ('<link rel="stylesheet" href="../assets/theme.css">\n'
+               '<script src="../assets/theme.js"></script>\n')
+
 _HTML = r"""<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -40,13 +43,15 @@ _HTML = r"""<!DOCTYPE html>
 <meta property="og:description" content="多代理（技術／基本／總經／籌碼）逐檔評分與部位建議。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🤖</text></svg>">
+<link rel="stylesheet" href="../assets/theme.css">
+<script src="../assets/theme.js"></script>
 <style>
-:root{--bg:#0b0e14;--panel:#161a22;--panel2:#1b2029;--border:#272c37;--txt:#e8eaed;
---dim:#8b93a3;--accent:#3d8bfd;--accent2:#7c5cff;--bull:#2ecc71;--bear:#e74c3c;--warn:#f1b143;--chip:#21262d}
+:root{--panel:var(--card);--panel2:var(--card-hover);--txt:var(--text);--dim:var(--sub);
+--bull:var(--green);--bear:var(--red);--warn:var(--yellow);--chip:var(--raise)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);line-height:1.6;-webkit-font-smoothing:antialiased;
 font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif}
-header{background:rgba(17,21,29,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 28px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{background:var(--header);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 28px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .title{font-size:19px;font-weight:800;display:flex;align-items:center;gap:9px;
 background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .title .dot{width:9px;height:9px;border-radius:50%;background:var(--bull);box-shadow:0 0 8px var(--bull)}
@@ -64,7 +69,7 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .row:hover{background:var(--chip)}
 .row.active{background:var(--panel2);border-color:var(--accent);box-shadow:0 2px 10px rgba(61,139,253,.18)}
 .row .sc{font-weight:700;font-size:12px;padding:1px 7px;border-radius:5px;white-space:nowrap}
-.row .scorebar{height:3px;border-radius:2px;background:#252b38;margin-top:6px;overflow:hidden}
+.row .scorebar{height:3px;border-radius:2px;background:var(--raise);margin-top:6px;overflow:hidden}
 .row .scorebar i{display:block;height:100%;border-radius:2px}
 .pos{color:var(--bull)}.neg{color:var(--bear)}.neu{color:var(--warn)}
 .detail{overflow-y:auto;padding:22px 26px}
@@ -76,7 +81,7 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .a-part{background:rgba(61,139,253,.18);color:var(--accent);border:1px solid rgba(61,139,253,.45)}
 .a-wait{background:rgba(241,177,67,.18);color:var(--warn);border:1px solid rgba(241,177,67,.45)}
 .a-cut{background:rgba(231,76,60,.18);color:var(--bear);border:1px solid rgba(231,76,60,.45)}
-.sumtxt{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;color:#c9d1d9;margin:14px 0 18px}
+.sumtxt{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--txt);margin:14px 0 18px}
 .sec-h{font-size:13px;font-weight:700;margin:22px 0 12px;padding-left:10px;letter-spacing:1px;position:relative}
 .sec-h::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -95,7 +100,7 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .chart .lg{font-size:11px;color:var(--dim);display:flex;gap:14px;margin-top:6px;align-items:center}
 .chart .lg b{font-weight:700;color:var(--txt)}
 .tr-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.tr-table td{padding:7px 9px;border-top:1px solid var(--border);vertical-align:top;color:#c9d1d9}
+.tr-table td{padding:7px 9px;border-top:1px solid var(--border);vertical-align:top;color:var(--txt)}
 .tr-table tr:first-child td{border-top:none}
 .glossary{font-size:11px;color:var(--dim);line-height:1.9;background:var(--panel);border:1px dashed var(--border);border-radius:8px;padding:8px 12px;margin-bottom:12px}
 .glossary b{color:var(--accent)}
@@ -106,10 +111,10 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .side.bull{background:linear-gradient(160deg,rgba(63,185,80,.08),transparent)}
 .side.bear{background:linear-gradient(160deg,rgba(248,81,73,.08),transparent)}
 .side h3{font-size:14px;margin-bottom:8px}.side.bull h3{color:var(--bull)}.side.bear h3{color:var(--bear)}
-.side ul{list-style:none;font-size:13px;color:#c9d1d9}
+.side ul{list-style:none;font-size:13px;color:var(--txt)}
 .side li{padding:4px 0 4px 16px;position:relative}.side li::before{content:"▸";position:absolute;left:0}
 .side.bull li::before{color:var(--bull)}.side.bear li::before{color:var(--bear)}
-.dec{background:linear-gradient(135deg,rgba(61,139,253,.08),var(--panel));border:1px solid rgba(61,139,253,.45);border-radius:12px;padding:18px;margin-top:8px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.dec{background:linear-gradient(135deg,rgba(61,139,253,.08),var(--panel));border:1px solid rgba(61,139,253,.45);border-radius:12px;padding:18px;margin-top:8px;box-shadow:0 4px 18px var(--shadow)}
 .dec .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
 .dec .rc{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:11px}
 .dec .rc .k{font-size:11px;color:var(--dim)}.dec .rc .v{font-size:16px;font-weight:700;margin-top:2px}
@@ -240,10 +245,10 @@ function sparkSVG(ch){
     s+=`<path d="${path(ch.bb_upper)}" fill="none" stroke="rgba(88,166,255,.45)" stroke-width="1" stroke-dasharray="3,3"/>`;
     s+=`<path d="${path(ch.bb_lower)}" fill="none" stroke="rgba(88,166,255,.45)" stroke-width="1" stroke-dasharray="3,3"/>`;
   }
-  if(ch.ma60&&ch.ma60.length===n) s+=`<path d="${path(ch.ma60)}" fill="none" stroke="#a371f7" stroke-width="1.2" opacity=".85"/>`;
+  if(ch.ma60&&ch.ma60.length===n) s+=`<path d="${path(ch.ma60)}" fill="none" stroke="var(--purple)" stroke-width="1.2" opacity=".85"/>`;
   if(ch.ma20&&ch.ma20.length===n) s+=`<path d="${path(ch.ma20)}" fill="none" stroke="var(--warn)" stroke-width="1.2" opacity=".9"/>`;
-  if(ch.ma5&&ch.ma5.length===n) s+=`<path d="${path(ch.ma5)}" fill="none" stroke="#39c5cf" stroke-width="1.2" opacity=".9"/>`;
-  const upTrend=c[n-1]>=c[0], col=upTrend?'var(--bull)':'var(--bear)';
+  if(ch.ma5&&ch.ma5.length===n) s+=`<path d="${path(ch.ma5)}" fill="none" stroke="var(--blue)" stroke-width="1.2" opacity=".9"/>`;
+  const upTrend=c[n-1]>=c[0], col=upTrend?'var(--up)':'var(--dn)';
   s+=`<path d="${path(c)}" fill="none" stroke="${col}" stroke-width="2"/></svg>`;
   return s;
 }
@@ -261,10 +266,10 @@ function chartBlock(st){
   const span=ds.length?`${ds[0]} ~ ${ds[ds.length-1]}`:'';
   return `<div class="chart">${sparkSVG(ch)}
     <div class="lg">
-      <span style="color:${ch.close[ch.close.length-1]>=ch.close[0]?'var(--bull)':'var(--bear)'}">收盤 <b>$${st.price}</b></span>
-      <span style="color:#39c5cf">— 5MA</span>
+      <span style="color:${ch.close[ch.close.length-1]>=ch.close[0]?'var(--up)':'var(--dn)'}">收盤 <b>$${st.price}</b></span>
+      <span style="color:var(--blue)">— 5MA</span>
       <span style="color:var(--warn)">— 20MA</span>
-      <span style="color:#a371f7">— 60MA</span>
+      <span style="color:var(--purple)">— 60MA</span>
       <span style="color:var(--accent)">┄ 布林帶</span>
       <span style="margin-left:auto">${span}（近 ${ch.close.length} 日）</span></div></div>`;
 }
@@ -575,6 +580,12 @@ def _render(data: dict, chart_url: str | None, dates: list[str],
             .replace("__BUILT_AT__",
                      _dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
             .replace("__DATA__", embedded))
+    if not back_link:
+        # 單檔預覽不在 docs/ 底下，讀不到共用色票，直接內嵌
+        assets = ROOT / "docs" / "assets"
+        html = html.replace(_THEME_TAGS,
+                            f"<style>{(assets / 'theme.css').read_text(encoding='utf-8')}</style>\n"
+                            f"<script>{(assets / 'theme.js').read_text(encoding='utf-8')}</script>\n")
     if back_link:
         html = html.replace(
             '<div class="title"><span class="dot"></span>台股族群分析台</div>',

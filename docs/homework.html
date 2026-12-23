@@ -4,18 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>基本面功課</title>
+<link rel="stylesheet" href="./assets/theme.css">
+<script src="./assets/theme.js"></script>
 <style>
-  :root {
-    --bg:#0b0e14; --card:#161a22; --border:#272c37;
-    --text:#e8eaed; --sub:#8b93a3; --green:#2ecc71;
-    --red:#e74c3c; --yellow:#f1b143; --blue:#4ea1f3;
-    --accent:#3d8bfd; --accent2:#7c5cff;
-  }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{background:var(--bg);color:var(--text);font-size:14px;
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;
     -webkit-font-smoothing:antialiased;}
-  header{background:rgba(17,21,29,.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:50;
+  header{background:var(--header);backdrop-filter:blur(10px);position:sticky;top:0;z-index:50;
     border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
   header h1{font-size:17px;font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));
     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
@@ -46,9 +42,9 @@
   .narrative p{line-height:1.75;margin-bottom:10px;}
   .narrative ul{padding-left:20px;line-height:1.8;color:var(--text);}
   .narrative .sec-title{font-size:12px;color:var(--sub);margin:14px 0 6px;letter-spacing:.5px;}
-  .verdict{background:#1b2029;border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;line-height:1.75;}
+  .verdict{background:var(--card-hover);border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;line-height:1.75;}
   .err{color:var(--yellow);}
-  .pill{display:inline-block;background:#1e2330;border:1px solid var(--border);border-radius:20px;
+  .pill{display:inline-block;background:var(--raise);border:1px solid var(--border);border-radius:20px;
     padding:3px 12px;font-size:12px;margin:0 6px 6px 0;}
   table.mix{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
   table.mix td,table.mix th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;font-size:13px;}
@@ -56,9 +52,9 @@
 
   .idx-item{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;
     border-bottom:1px solid var(--border);text-decoration:none;color:var(--text);}
-  .idx-item:hover{background:#1b2029;}
+  .idx-item:hover{background:var(--card-hover);}
   .idx-score{font-weight:700;font-variant-numeric:tabular-nums;}
-  #search{width:100%;background:#13161d;color:var(--text);border:1px solid var(--border);
+  #search{width:100%;background:var(--inset);color:var(--text);border:1px solid var(--border);
     border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:12px;}
 </style>
 </head>
@@ -74,8 +70,9 @@
         crossorigin="anonymous"></script>
 <script>
 const $ = s => document.querySelector(s);
+document.addEventListener('themechange', () => location.reload());   // 圖表要用新色票重畫，頁面狀態都在網址裡
 const sid = new URLSearchParams(location.search).get('sid');
-const COLORS = {green:'#2ecc71', yellow:'#f1b143', red:'#e74c3c', gray:'#8b93a3'};
+const COLORS = {green:'var(--green)', yellow:'var(--yellow)', red:'var(--red)', gray:'var(--sub)'};
 const DOTS = {green:'🟢', yellow:'🟡', red:'🔴', gray:'⚪'};
 const fmt = v => v == null ? '—' : v.toLocaleString('zh-TW');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -107,9 +104,9 @@ async function renderIndex(){
 // ── 報告頁 ──────────────────────────────────────────────────────────────────
 function mkChart(el){
   return LightweightCharts.createChart(el, {
-    layout:{background:{color:'transparent'}, textColor:'#8b93a3', fontSize:11},
-    grid:{vertLines:{color:'#1c212b'}, horzLines:{color:'#1c212b'}},
-    rightPriceScale:{borderColor:'#272c37'}, timeScale:{borderColor:'#272c37'},
+    layout:{background:{color:'transparent'}, textColor:THEME.sub, fontSize:11},
+    grid:{vertLines:{color:THEME.line}, horzLines:{color:THEME.line}},
+    rightPriceScale:{borderColor:THEME.border}, timeScale:{borderColor:THEME.border},
     height:220, autoSize:true,
   });
 }
@@ -120,13 +117,13 @@ function revenueChart(rev){
   const bars = rev.month.map((m,i) => ({
     time: m.slice(0,4)+'-'+m.slice(4)+'-01',
     value: rev.revenue[i]/1e8,
-    color: (rev.yoy[i] ?? 0) >= 0 ? 'rgba(46,204,113,.55)' : 'rgba(231,76,60,.55)',
+    color: (rev.yoy[i] ?? 0) >= 0 ? THEME['up-fill'] + '88' : THEME['dn-fill'] + '88',
   }));
   chart.addHistogramSeries({priceFormat:{type:'volume'}}).setData(bars);
   const yoy = rev.month.map((m,i) => rev.yoy[i] == null ? null :
     ({time: m.slice(0,4)+'-'+m.slice(4)+'-01', value: rev.yoy[i]})).filter(Boolean);
-  chart.addLineSeries({color:'#f1b143', lineWidth:2, priceScaleId:'left'}).setData(yoy);
-  chart.priceScale('left').applyOptions({visible:true, borderColor:'#272c37'});
+  chart.addLineSeries({color:THEME.yellow, lineWidth:2, priceScaleId:'left'}).setData(yoy);
+  chart.priceScale('left').applyOptions({visible:true, borderColor:THEME.border});
   chart.timeScale().fitContent();
 }
 
@@ -144,16 +141,16 @@ function marginChart(margins, eps){
         ({time:qTime(q), value:margins[key][i]})).filter(Boolean);
       if (data.length) chart.addLineSeries({color, lineWidth:2}).setData(data);
     };
-    line('gross_margin','#2ecc71'); line('operating_margin','#7c5cff'); line('net_margin','#4ea1f3');
+    line('gross_margin',THEME.green); line('operating_margin',THEME.purple); line('net_margin',THEME.blue);
   }
   if (eps && eps.quarter){
     const bars = eps.quarter.map((q,i) => eps.eps[i] == null ? null : ({
       time:qTime(q), value:eps.eps[i],
-      color: eps.eps[i] >= 0 ? 'rgba(46,204,113,.5)' : 'rgba(231,76,60,.5)',
+      color: eps.eps[i] >= 0 ? THEME['up-fill'] + '88' : THEME['dn-fill'] + '88',
     })).filter(Boolean);
     if (bars.length){
       chart.addHistogramSeries({priceScaleId:'left'}).setData(bars);
-      chart.priceScale('left').applyOptions({visible:true, borderColor:'#272c37'});
+      chart.priceScale('left').applyOptions({visible:true, borderColor:THEME.border});
     }
   }
   chart.timeScale().fitContent();
@@ -265,8 +262,8 @@ async function renderReport(){
         <div class="kv"><span class="k">本益比 PE</span><span>${v.per ?? '—'}${v.pe_percentile != null ? `（近5年第 ${v.pe_percentile} 百分位）` : ''}</span></div>
         <div class="kv"><span class="k">股價淨值比 PB</span><span>${v.pbr ?? '—'}${v.pb_percentile != null ? `（第 ${v.pb_percentile} 百分位）` : ''}</span></div>
         <div class="kv"><span class="k">殖利率</span><span>${v.dividend_yield != null ? v.dividend_yield + '%' : '—'}</span></div>
-        <div class="kv"><span class="k">法人 20 日淨買超</span><span style="color:${(c.net20??0)>=0?COLORS.green:COLORS.red}">${fmt(c.net20)} 張</span></div>
-        <div class="kv"><span class="k">法人 60 日淨買超</span><span style="color:${(c.net60??0)>=0?COLORS.green:COLORS.red}">${fmt(c.net60)} 張</span></div>
+        <div class="kv"><span class="k">法人 20 日淨買超</span><span style="color:${(c.net20??0)>=0?'var(--up)':'var(--dn)'}">${fmt(c.net20)} 張</span></div>
+        <div class="kv"><span class="k">法人 60 日淨買超</span><span style="color:${(c.net60??0)>=0?'var(--up)':'var(--dn)'}">${fmt(c.net60)} 張</span></div>
       </div>
     </div>
     <div class="grid-2">
