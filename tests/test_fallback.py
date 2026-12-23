@@ -45,7 +45,8 @@ def _yahoo(monkeypatch, rows, suffix='.TW'):
             self.sym = sym
 
         def history(self, **kw):
-            return df if self.sym.endswith(suffix) else df.iloc[0:0]
+            # 真實的 Yahoo 沒有 TAIEX.TW 這種代號
+            return df if self.sym.endswith(suffix) and self.sym[0].isdigit() else df.iloc[0:0]
     monkeypatch.setitem(sys.modules, 'yfinance', types.SimpleNamespace(Ticker=_Ticker))
 
 
@@ -242,6 +243,16 @@ def test_institutional_incomplete_past_day_is_an_error(monkeypatch, no_quota, pa
     with pytest.raises(datafeed.FinMindUnavailable):
         datafeed.finmind_fetch('taiwan_stock_institutional_investors', stock_id='2330',
                                start_date='2025-11-28', end_date='2025-11-28')
+
+
+def test_weekly_backtest_prices_survive_quota_including_index(monkeypatch, no_quota, calendar):
+    """每週回測把加權指數和個股一起抓：指數沒有除權息，不可因查不到事件而中止。"""
+    import backtest
+    _yahoo(monkeypatch, SPLIT)
+    _official(monkeypatch, {'MI_5MINS_HIST': {'stat': 'OK', 'data': [['114/08/01', '1', '2', '1', '23,000.00']]}})
+    out = backtest.fetch_price_data(['TAIEX', '2327'], '2025-08-01', '2025-08-07')
+    assert out['TAIEX']['20250801']['close'] == 23000.0
+    assert out['2327']['20250801']['close'] == pytest.approx(24.0)      # 還原價＝Yahoo 還原收盤
 
 
 # ── 來源說明 ─────────────────────────────────────────────────────────────────

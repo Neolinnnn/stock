@@ -14,7 +14,7 @@ import pandas as pd
 import engine
 import rules
 from benchmark import BENCH_ID, Benchmark
-from datafeed import finmind_fetch
+from datafeed import fallback_note, finmind_fetch
 from price_adjust import adjust_bars, fetch_events
 
 BACKTEST_START = '20260301'
@@ -273,6 +273,7 @@ def main():
         'signal_tags': {f"{s['stock_id']}_{s['date']}": signal_tags(s, price_data[s['stock_id']])
                         for s in buys if (s['stock_id'], s['date']) in traded},
         'combinations': combos,
+        'source_note': fallback_note(),
     }
     Path(args.output).write_text(json.dumps(results, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
     print(f"\n  ✅ 結果已存至 {args.output}")

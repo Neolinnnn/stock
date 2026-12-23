@@ -71,6 +71,8 @@ def fetch_events(sid: str, start: str, end: str) -> list[dict]:
     （每週回測的安全閥）或略過；
     帳號等級不足（FinMind 回 your level is …）則警示後略過該表——全部個股
     一致退回未還原，不會只有部分個股還原。"""
+    if sid in ('TAIEX', 'TPEx'):      # 指數沒有公司行動
+        return []
     events = []
     for method, per_stock, before_col, ref_col, shares in SOURCES:
         try:
