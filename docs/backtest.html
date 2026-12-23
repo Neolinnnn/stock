@@ -317,6 +317,7 @@ function renderHero(pd){
           <div class="lbl">vs 0050 同期${s.beat_rate != null ? `（${(s.beat_rate*100).toFixed(0)}% 筆勝出）` : ''}</div>
         </div>
       </div>
+      ${pd.source_note ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">📡 ${esc(pd.source_note)}</div>` : ''}
       ${pd.benchmark ? `<div style="font-size:11px;color:var(--sub);margin-bottom:10px">大盤背景：0050 同期間買進持有 ${fmtRet(pd.benchmark.return_pct)}（${fmtDate(pd.benchmark.start)}～${fmtDate(pd.benchmark.end)}）。與上方「每筆平均」尺度不同，勝負以逐筆超額報酬為準。</div>` : ''}
       <div style="display:flex;gap:0;background:var(--inset);border-radius:8px;overflow:hidden;font-size:13px">
         <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">

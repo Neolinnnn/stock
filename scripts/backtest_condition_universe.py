@@ -36,6 +36,7 @@ from backtest_entry_lab import (
     FILTER_SOURCES, FILTERS, build_features, compute_indicators, fetch_chip,
     fetch_ohlcv, get_entry, load_benchmark, sim_tpsl, sim_trailing, summarize,
 )
+from datafeed import fallback_note
 from regime_exit_analysis import clean_ohlcv
 
 SIGNAL_START = '20250101'
@@ -218,6 +219,7 @@ def main():
     dest.write_text(render_md(rows, meta), encoding='utf-8')
     web = {'generated_at': pd.Timestamp.now().strftime('%Y-%m-%d %H:%M'), **meta,
            'benchmark': bench.period(days[0], days[-1]), 'min_n': MIN_N, 'years': list(YEARS),
+           'source_note': fallback_note(),
            'rows': [{**r, 'source': FILTER_SOURCES.get(r['id'])} for r in rows]}
     (ROOT / 'docs' / 'condition_universe.json').write_text(
         json.dumps(web, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

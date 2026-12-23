@@ -17,7 +17,7 @@ FinMind 官方還原股價 TaiwanStockPriceAdj 只限 backer／sponsor 會員，
 - 同日同係數只算一次（同一事件可能同時出現在多張表）
 - 事件日晚於最後一根 K 棒者不套用，維持「最新價＝實際收盤」
 """
-from datafeed import _is_permanent, finmind_fetch
+from datafeed import FinMindUnavailable, _is_permanent, finmind_fetch, yf_events
 
 PRICE_COLS = ('open', 'high', 'low', 'close')
 
@@ -67,9 +67,12 @@ def dedupe(events: list[dict]) -> list[dict]:
 def fetch_events(sid: str, start: str, end: str) -> list[dict]:
     """sid 於 start~end（YYYY-MM-DD）的公司行動事件。
 
-    網路／額度錯誤直接拋出，由呼叫端決定中止（每週回測的安全閥）或略過；
+    額度用完改用 Yahoo 的股利與分割；其他網路錯誤、或 Yahoo 也沒有時直接拋出，由呼叫端決定中止
+    （每週回測的安全閥）或略過；
     帳號等級不足（FinMind 回 your level is …）則警示後略過該表——全部個股
     一致退回未還原，不會只有部分個股還原。"""
+    if sid in ('TAIEX', 'TPEx'):      # 指數沒有公司行動
+        return []
     events = []
     for method, per_stock, before_col, ref_col, shares in SOURCES:
         try:
@@ -82,6 +85,11 @@ def fetch_events(sid: str, start: str, end: str) -> list[dict]:
                 df = _market_cache[key]
                 if df is not None and not df.empty:
                     df = df[df['stock_id'].astype(str) == sid]
+        except FinMindUnavailable:
+            fallback = yf_events(sid, start, end)
+            if fallback is None:
+                raise
+            return fallback
         except Exception as e:
             if not _is_permanent(e):
                 raise

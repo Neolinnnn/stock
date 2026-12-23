@@ -960,7 +960,7 @@ async function loadStock(sid){
     st.textContent = `⚠ 找不到 ${sid} 的資料`;
     return;
   }
-  st.textContent = data.generated_at ? `更新於 ${data.generated_at}` : '';
+  st.textContent = [data.generated_at && `更新於 ${data.generated_at}`, data.source_note].filter(Boolean).join(' · ');
   spRender(data);
   syncStockUrl();
 }
@@ -1876,6 +1876,7 @@ async function renderLabPage(){
   <!-- 方法論 -->
   <div class="card" style="margin-bottom:24px;">
     <div style="font-size:13px;font-weight:700;margin-bottom:8px;">🔬 方法論</div>
+    ${srcNote(d.source_note)}
     <div style="font-size:12px;color:var(--sub);line-height:1.9;">
       ・訊號來源：每日報告的行動清單（qualified），依當時規則（現行＝雙篩選＋${RULES.bias}，見頁首），共 ${d.period.signals} 筆<br>
       ・進場：訊號日<b>次日開盤價</b>（可實際執行，無前視偏差）；同一檔未出場前不重複進場，故樣本數少於訊號數<br>
@@ -2031,7 +2032,7 @@ async function _renderLabUniverse(){
   const passed=u.rows.filter(r=>(r.verdict||'').startsWith('✅')).length;
   const btn=(k,label)=>`<button class="period-tab${k===ex?' active':''}" onclick="_labUniEx('${k}')"
     style="padding:3px 12px;border:1px solid var(--border);border-radius:14px;background:${k===ex?'var(--accent)':'transparent'};color:${k===ex?'#fff':'var(--sub)'};font-size:12px;cursor:pointer;">${label}</button>`;
-  let h=`<div style="font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:8px;">
+  let h=`${srcNote(u.source_note)}<div style="font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:8px;">
       上表只在 qualified 清單出現日測過濾器（2025 年僅數十筆）；此表把每個條件當<b style="color:var(--text)">獨立進場訊號</b>，
       在追蹤池逐日檢查，${years.join('、')} 各有數百筆樣本。基準＝無條件進場（同池隨機時點）。<br>
       <span style="color:var(--yellow)">⚠️ 追蹤池是 2026-05 起才選定的，2025 年的絕對報酬含後見之明而偏高；看條件好壞請比「與基準的差距」。</span><br>
@@ -2094,7 +2095,7 @@ async function _renderLabBreakout(){
   // 股票入池前／後分開統計（舊版 breakout_lab.json 無此欄 → 只顯示文字警語）
   const sp=b.pool_split, spRow=(lbl,x)=>{ const s=x.TRAIL15||{}, t=x.TP18SL15||{};
     return `<tr><td>${lbl}</td><td>${s.n||0}</td><td>${s.n?pct(s.win_rate):'—'}</td><td class="${s.avg_ret>0?'up':'dn'}">${s.n?sgn(s.avg_ret):'—'}</td><td>${vs(s.excess_return)}</td><td class="${t.avg_ret>0?'up':'dn'}">${t.n?sgn(t.avg_ret):'—'}</td></tr>`; };
-  el.innerHTML=`
+  el.innerHTML=`${srcNote(b.source_note)}
     <div style="border:1px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.7;">
       <b style="color:var(--yellow)">⚠️ 下方整體數字含後見之明，不可當成可實現的績效。</b>
       追蹤池是 2026-05 起才陸續選定，選的多半是已經漲過的股票，再回頭測 2025 年等於先知道答案。
@@ -2612,6 +2613,9 @@ function chipSummaryCard(cs){
   </div>`;
 }
 
+// 資料改用備援來源時的說明（datafeed.fallback_note）；沒用到就不顯示
+const srcNote = t => t ? `<div style="font-size:12px;color:var(--yellow);margin:0 0 8px;">📡 ${escHtml(t)}</div>` : '';
+
 function renderDaily(data){
   const {meta,qualified,sectors,chips,stocks,positions,chipSummary} = data;
   const date     = meta['掃描日期']||'—';
@@ -2648,6 +2652,7 @@ function renderDaily(data){
     <div class="card"><div class="card-title">強勢族群（前5）</div><div class="card-value" style="font-size:13px;line-height:1.7;color:var(--up)">${top5Strong}</div></div>
     <div class="card"><div class="card-title">弱勢族群（後2）</div><div class="card-value" style="font-size:13px;line-height:1.7;color:var(--dn)">${top2Weak||'無'}</div></div>
   </div>
+  ${srcNote(meta['資料來源說明'])}
   <!-- 今日漲跌熱力圖：需要前一交易日收盤價，非同步載入後填入（見 fillHeatmap） -->
   ${_lwMarketCard(lw, date)}
   <div class="card hm-card" id="sector-heatmap"><div class="hm-head"><div class="card-title">今日漲跌熱力圖</div>載入前一交易日價格…</div></div>

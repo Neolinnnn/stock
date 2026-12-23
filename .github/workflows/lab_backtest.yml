@@ -9,6 +9,7 @@ name: 策略實驗室回測更新
 # 原本接在週五日掃描後，額度常已用盡而發佈缺價的假績效。抓不齊即中止保留舊檔，整個 run 標為失敗。
 # 大盤轉弱規則比較（backtest_market_exit.py → docs/market_exit.json，回測頁）需 2022 年起的股價，
 # 無法共用上面的快取，另抓約 310 次；同樣抓不齊即保留舊檔並把整個 run 標為失敗。
+# 它排最後，兩組額度到這裡通常已用完，靠備援來源（Yahoo、證交所／櫃買）完成。
 # 排在週六上午：無日掃描、FinMind 額度未被占用。全部重抓約 430 次呼叫，接近單一 token
 # 每小時上限（600）；股價、籌碼、公司行動皆走 datafeed.finmind_fetch，額度用盡自動換 token
 # （2026-10-11 第二次執行即因只用第一組 token、額度用盡而中止）。
@@ -56,6 +57,15 @@ jobs:
           # ta==0.5.25 (FinMind dep) fails to build with setuptools>=68
           pip install "setuptools<68" -q
           pip install -r requirements.txt
+
+      - name: Restore official data cache
+        # FinMind 額度用完時改抓證交所／櫃買，逐月逐日抓很慢；過去的資料不會再變，留給下次用
+        uses: actions/cache@v4
+        with:
+          path: price_cache/official
+          key: official-data-${{ github.run_id }}
+          restore-keys: |
+            official-data-
 
       - name: Run lab backtests
         env:

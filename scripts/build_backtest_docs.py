@@ -178,6 +178,7 @@ def _process_period(fname: str, label: str) -> dict | None:
         'label':       label,
         'date_range':  raw.get('date_range', {}),
         'benchmark':   raw.get('benchmark'),
+        'source_note': raw.get('source_note', ''),
         'best_combo':  pick_best(combos_out.values()),
         'combos':      combos_out,
         'open_analysis': open_analysis,

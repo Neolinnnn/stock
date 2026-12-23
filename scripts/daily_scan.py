@@ -989,6 +989,8 @@ def run_daily_scan(allow_stale=False):
         print(f"  ⚠ 持倉追蹤失敗：{e}")
 
     # 5. 輸出 JSON + Markdown
+    if note := datafeed.fallback_note():
+        summary['source_note'] = note
     json_path = out_dir / 'summary.json'
     with open(json_path, 'w', encoding='utf-8') as f:
         json.dump(_json_safe(summary), f, ensure_ascii=False, indent=2, default=str)
