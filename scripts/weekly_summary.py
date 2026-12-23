@@ -15,8 +15,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from daily_scan import MAX_BIAS_MA10
-from position_tracker import PHASE1_SL, PHASE2_TIMEOUT, PROFIT_FLOOR, PROFIT_TRIGGER
+import rules
 
 ROOT = Path(__file__).parent.parent
 LOOKBACK_DAYS = 60            # 足夠涵蓋整個月，以及隔著春節連假的前兩個交易週
@@ -181,16 +180,16 @@ def _watch(last, holding):
         if not e:
             continue
         if h['phase'] == 2:
-            text = (f'收盤跌到 {fmt_price(e * (1 + PROFIT_FLOOR))}、跌破 10 日均線，'
-                    f'或 {PHASE2_TIMEOUT} 個交易日沒有新高（目前 {h["days_since_high"]} 天）就出場')
+            text = (f'收盤跌到 {fmt_price(e * (1 + rules.PROFIT_FLOOR))}、跌破 10 日均線，'
+                    f'或 {rules.PHASE2_TIMEOUT} 個交易日沒有新高（目前 {h["days_since_high"]} 天）就出場')
         else:
-            text = (f'收盤跌到 {fmt_price(e * (1 - PHASE1_SL))} 停損；'
-                    f'漲到 {fmt_price(e * (1 + PROFIT_TRIGGER))} 改為保護獲利')
+            text = (f'收盤跌到 {fmt_price(e * (1 - rules.PHASE1_SL))} 停損；'
+                    f'漲到 {fmt_price(e * (1 + rules.PROFIT_TRIGGER))} 改為保護獲利')
         lines.append({'label': f"{h['name']}（持有中）", 'text': text})
 
     ma10 = {s['id']: s.get('ma10') for sec in last['sectors'].values() for s in sec['stocks']}
     pullback = [{'id': q['id'], 'name': q['name'], 'price': q['price'], 'bias_ma10': q['bias_ma10'],
-                 'need_price': _round(ma10[q['id']] * (1 + MAX_BIAS_MA10 / 100))}
+                 'need_price': _round(ma10[q['id']] * (1 + rules.MAX_BIAS_MA10 / 100))}
                 for q in last.get('dual_filter', []) if not q.get('passes_bias') and ma10.get(q['id'])]
     pullback.sort(key=lambda q: q['bias_ma10'])
     if pullback:

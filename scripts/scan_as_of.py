@@ -66,7 +66,7 @@ def _truncate_hist(hist, as_of_date):
             if (d.date() if isinstance(d, _real_datetime) else d) <= as_of_date)
     vol = list(hist.volume)[:n] if hist.volume else []
     return CachedStock(list(hist.price)[:n], list(hist.date)[:n],
-                       list(hist.high)[:n], list(hist.low)[:n], vol)
+                       list(hist.high)[:n], list(hist.low)[:n], vol, list(hist.open)[:n])
 
 
 def install_as_of(ds, as_of):

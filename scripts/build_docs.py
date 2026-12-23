@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 from datafeed import finmind_fetch
+import rules
 import tdcc_holders
 
 try:
@@ -942,6 +943,9 @@ def build_all():
                    ensure_ascii=False, indent=2, default=str),
         encoding='utf-8',
     )
+
+    (docs_dir / 'rules.json').write_text(
+        json.dumps(rules.web_text(), ensure_ascii=False, indent=2), encoding='utf-8')
 
     print(f'docs/ 已更新：{len(dates)} 個交易日  最新={dates[0]}')
 

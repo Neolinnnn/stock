@@ -17,15 +17,13 @@
 """
 from bisect import bisect_left, bisect_right
 
-from position_tracker import ROUND_TRIP_COST_PCT
+import rules
 
 BENCH_ID = '0050'
 
 # 台股漲跌幅限制 10%：開盤價較前一日收盤跌逾三分之一，只可能是股票分割
 SPLIT_GAP = 1.5
 
-# 0050 來回成本（%）：手續費 0.1425%×2＋ETF 證交稅 0.1%
-BENCH_COST_PCT = 0.385
 PRICE_KEYS = ('open', 'high', 'low', 'close')
 
 
@@ -101,7 +99,7 @@ def excess_stats(pairs: list[tuple[float, float | None]]) -> dict:
     兩者皆為未扣成本的毛報酬，此處各扣自己的來回成本後再比（bench_avg_return 亦為淨值）。
     回傳 {'bench_n', 'bench_avg_return', 'excess_return', 'beat_rate'}；無可對照者回空 dict。
     """
-    valid = [(s - ROUND_TRIP_COST_PCT, b - BENCH_COST_PCT)
+    valid = [(s - rules.ROUND_TRIP_COST_PCT, b - rules.BENCH_COST_PCT)
              for s, b in pairs if s is not None and b is not None]
     if not valid:
         return {}

@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+import rules
 from datafeed import finmind_fetch as _finmind_fetch  # 統一取數層（token 輪替）
 
 PRICE_CACHE = ROOT / 'price_cache'
@@ -43,10 +44,11 @@ def _load_cache(sid: str) -> dict | None:
 def _taiex_bull() -> bool:
     start = (datetime.now() - timedelta(days=120)).strftime('%Y-%m-%d')
     df = _finmind_fetch('taiwan_stock_daily', stock_id='TAIEX', start_date=start)
-    if df is None or len(df) < 60:
+    n = rules.TAIEX_MA_DAYS
+    if df is None or len(df) < n:
         return False  # 大盤狀態不明時不出訊號，與 daily_scan.fetch_taiex_ma60 一致
     closes = list(df['close'])
-    return closes[-1] > sum(closes[-60:]) / 60
+    return closes[-1] > sum(closes[-n:]) / n
 
 
 def _chip5(sid: str) -> float:

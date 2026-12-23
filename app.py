@@ -17,6 +17,7 @@ import streamlit as st
 
 # app.py 在 repo 根目錄；scripts/ 非 package，需明確加入才能 import datafeed 等模組
 sys.path.insert(0, str(Path(__file__).parent / 'scripts'))
+import rules
 from datafeed import make_dataloader as _make_dl
 
 @st.cache_data(ttl=3600)
@@ -226,7 +227,7 @@ def tab_daily():
     with st.expander("ℹ️ 指標說明", expanded=False):
         col_a, col_b = st.columns(2)
         with col_a:
-            st.markdown("""
+            st.markdown(f"""
 **訊號判斷（MA + RSI）**
 
 | 訊號 | 條件 |
@@ -235,7 +236,7 @@ def tab_daily():
 | 🔴 SELL | MA5 < MA20（短均空頭）且 RSI > 60（動能弱）|
 | 🟡 HOLD | 其餘情形（趨勢不明確，觀望）|
 
-**CV 夏普比率**　以 60 日滾動 Walk-Forward 計算；≥ 0.3 為達標，數值越高代表風險調整後收益越穩定。
+**CV 夏普比率**　以 60 日滾動 Walk-Forward 計算；≥ {rules.CV_SHARPE_MIN} 為達標，數值越高代表風險調整後收益越穩定。
 
 **投信連買(日)**　從近 10 日歷史統計投信連續買超天數；≥ 3 日通常代表有在佈局。
 """)

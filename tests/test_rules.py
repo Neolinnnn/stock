@@ -91,3 +91,29 @@ def test_reproduces_sixty_days_of_live_lists():
                 != {s['id'] for s in pos.get('gate_buys', [])}):
             wrong.append((day, '持倉閘門'))
     assert (days, wrong) == (60, [])
+
+
+def test_changing_one_threshold_changes_every_consumer(monkeypatch):
+    """驗收 3：乖離上限改成 1.5%，每日掃描、回測、實驗室與網頁文字一起變。"""
+    import backtest
+    import backtest_entry_lab
+    from tests.test_daily_scan import _row, ds
+    row = {**_row('1'), 'signal': 'BUY', 'price': 101.8, 'cv_sharpe': .8, 'cv_win_rate': .5}
+    px = {'1': {f'202601{i:02d}': {'close': 100.0 if i < 11 else 102.0} for i in range(1, 12)}}  # 乖離 1.8%
+    sig = {'stock_id': '1', 'date': '20260111', 'cv_sharpe': .8, 'cv_win_rate': .5}
+
+    def seen():
+        return (len(ds['build_summary']('20261223', {}, {'A': [row]}, None)['qualified']),
+                len(backtest.filter_bias_ma10([sig], px)),
+                backtest.signal_tags(sig, px['1'])['action_list'],
+                backtest_entry_lab.FILTERS['BIAS10'][1]({'dist_ma10': 1.8}, {}),
+                rules.web_text()['bias'])
+
+    assert seen() == (1, 1, True, True, '乖離 MA10 ≤ 2%')
+    monkeypatch.setattr(rules, 'MAX_BIAS_MA10', 1.5)
+    assert seen() == (0, 0, False, False, '乖離 MA10 ≤ 1.5%')
+
+
+def test_published_rules_json_is_current():
+    path = Path(__file__).parent.parent / 'docs' / 'rules.json'
+    assert json.loads(path.read_text(encoding='utf-8')) == rules.web_text()

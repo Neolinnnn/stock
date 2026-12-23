@@ -3,7 +3,7 @@
 自我驗證迴圈：取代「每次改邏輯就用 prompt 問 Claude 對不對」的作法。
 把三段核心策略邏輯的預期行為寫成案例表，跑一次就知道現在的程式碼是否仍符合預期：
 
-  1. position_tracker.passes_gate  進場閘門
+  1. rules.passes_gate  進場閘門
   2. batch_scan.analyze_stock      「過期 BUY」防護（見 CLAUDE 記憶 project-gotchas #3）
   3. position_tracker._step_holding  HYBRID 三段式出場
 
@@ -18,7 +18,8 @@ import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from position_tracker import passes_gate, _step_holding
+from position_tracker import _step_holding
+from rules import passes_gate
 from batch_scan import analyze_stock
 
 ALL_FAILURES = []
@@ -47,17 +48,14 @@ GATE_CASES = [
      dict(stock={"signal": "BUY", "price": 100, "ma5": 95, "ma20": 98, "ma60": 90},
           taiex_bull=True), False),
     ("全部條件成立 → 通過",
-     dict(stock={"signal": "BUY", "price": 100, "ma5": 99, "ma20": 98, "ma60": 97},
+     dict(stock={"signal": "BUY", "price": 100, "ma5": 99, "ma10": 99, "ma20": 98, "ma60": 97},
           taiex_bull=True), True),
-    ("族群不強勢且要求強勢 → 擋掉",
-     dict(stock={"signal": "BUY", "price": 100, "ma5": 99, "ma20": 98, "ma60": 97},
-          taiex_bull=True, sector_strong=False), False),
     ("乖離 MA10 超過上限 → 擋掉",
      dict(stock={"signal": "BUY", "price": 105, "ma5": 99, "ma20": 98, "ma60": 97, "ma10": 100},
-          taiex_bull=True, max_bias_ma10=2.0), False),
+          taiex_bull=True), False),
     ("乖離 MA10 在上限內 → 通過",
      dict(stock={"signal": "BUY", "price": 101, "ma5": 99, "ma20": 98, "ma60": 97, "ma10": 100},
-          taiex_bull=True, max_bias_ma10=2.0), True),
+          taiex_bull=True), True),
 ]
 
 for name, kwargs, expected in GATE_CASES:

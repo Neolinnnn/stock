@@ -22,7 +22,7 @@ MA20，就永遠拿不到 BUY。本 lab 量化兩類放寬方案的實際績效�
 出場：HYBRID（PROFIT_TRIGGER/FLOOR/SL/TIMEOUT，與 position_tracker 同參數），
 另跑 TP18/SL15 作為穩健性對照。進場價＝訊號日次一交易日收盤（與正式流程一致）。
 
-報酬一律扣除來回交易成本 COST（手續費 0.1425%×2 未折讓＋證交稅 0.3%）。
+報酬一律扣除來回交易成本（手續費 0.1425%×2 未折讓＋證交稅 0.3%）。
 同時持倉上限掃描另比較兩種名額分配順序（CV 夏普高→低＝現行／低→高），
 並以等權、每檔 1/上限 資金的組合權益曲線計算總報酬與最大回撤。
 
@@ -39,6 +39,7 @@ import time
 import types
 from pathlib import Path
 
+import rules
 from backtest_entry_lab import wilson_lb
 
 ROOT = Path(__file__).parent.parent
@@ -46,19 +47,8 @@ CACHE_DIR = ROOT / 'backtest_cache'
 FETCH_START = '2022-01-01'      # 需 ~500 根暖身供 walk-forward CV 使用
 CV_WINDOW = 500                 # 與 batch_scan.DATA_DAYS 一致
 
-# HYBRID 出場參數（與 scripts/position_tracker.py 同值）
-PROFIT_TRIGGER = 0.15
-PROFIT_FLOOR = 0.07
-PHASE1_SL = 0.15
-PHASE2_TIMEOUT = 25
-
-MAX_BIAS_MA10 = 2.0             # 與 daily_scan 同值（BIAS_GRID 的基準點）
 BIAS_GRID = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0]   # 乖離 MA10 上限掃描格點（%）
 SECTOR_STRONG_RET = 3.0         # 族群 avg_ret_20d > 3% 視為強勢
-
-# 來回交易成本：買賣手續費各 0.1425%（未計券商折讓，偏保守）＋賣出證交稅 0.3%。
-# 2026-12 前的版本未扣成本，平均報酬約高估 0.6 個百分點／筆。
-COST = 0.001425 * 2 + 0.003
 
 
 # ── 載入 batch_scan 的原始函式（避免重寫造成邏輯漂移） ───────────────────────
@@ -276,7 +266,7 @@ VARIANTS = {
 
 def _net(p: float, entry: float) -> float:
     """扣除來回成本後的報酬率。"""
-    return p / entry - 1 - COST
+    return p / entry - 1 - rules.ROUND_TRIP_COST_PCT / 100
 
 
 def sim_hybrid(s: Series, t: int) -> dict | None:
@@ -285,7 +275,7 @@ def sim_hybrid(s: Series, t: int) -> dict | None:
     if e >= len(s.close):
         return None
     entry = s.close[e]
-    trigger, floor, stop = entry * (1 + PROFIT_TRIGGER), entry * (1 + PROFIT_FLOOR), entry * (1 - PHASE1_SL)
+    trigger, floor, stop = entry * (1 + rules.PROFIT_TRIGGER), entry * (1 + rules.PROFIT_FLOOR), entry * (1 - rules.PHASE1_SL)
     phase, hwm, flat = 1, entry, 0
     for u in range(e + 1, len(s.close)):
         p = s.close[u]
@@ -303,7 +293,7 @@ def sim_hybrid(s: Series, t: int) -> dict | None:
             return {'ret': _net(p, entry), 'days': u - e, 'why': 'FLOOR', 'exit_i': u}
         if s.ma10[u] is not None and p < s.ma10[u]:
             return {'ret': _net(p, entry), 'days': u - e, 'why': 'MA10', 'exit_i': u}
-        if flat >= PHASE2_TIMEOUT:
+        if flat >= rules.PHASE2_TIMEOUT:
             return {'ret': _net(p, entry), 'days': u - e, 'why': 'TIME', 'exit_i': u}
     return None   # 尚未結算
 
@@ -458,7 +448,7 @@ def main():
         stocks.append(Series(u['id'], u['name'], u['sector'], rows))
     taiex_rows = fetch_ohlcv('TAIEX', args.refresh)
     taiex_close = [r['close'] for r in taiex_rows]
-    taiex_ma60 = sma(taiex_close, 60)
+    taiex_ma60 = sma(taiex_close, rules.TAIEX_MA_DAYS)
     taiex_bull = {r['date']: (taiex_ma60[i] is not None and taiex_close[i] > taiex_ma60[i])
                   for i, r in enumerate(taiex_rows)}
     print(f'  共 {len(stocks)} 檔')
@@ -502,8 +492,9 @@ def main():
             if None in (ma5, ma10, ma20, ma60) or ma10 == 0:
                 continue
             strong = s.sector in sector_strong[d]
-            passed.append((d, s, t, (c - ma10) / ma10 * 100,
-                           sharpe >= 0.3 and win >= 0.4 and dd <= 0.2 and strong,
+            cv = {'signal': 'BUY', 'cv_sharpe': sharpe, 'cv_win_rate': win, 'cv_max_dd': dd}
+            passed.append((d, s, t, rules.bias_ma10(c, ma10),
+                           rules.passes_dual_filter(cv) and strong,
                            bool(taiex_bull.get(d)) and c > ma5 > ma20 > ma60 and strong,
                            sharpe))
 
@@ -533,7 +524,7 @@ def main():
                         'trades': trades,
                     }
             results[key]['bias'][f'{bias_cap:g}'] = tracks
-            if bias_cap == MAX_BIAS_MA10:
+            if bias_cap == rules.MAX_BIAS_MA10:
                 gate_hits = [(d, s, t, sh) for d, s, t, b, q, g, sh in passed
                              if g and b <= bias_cap]
                 # 'cap' 維持現行排序（相容舊欄位）；'cap_rank' 為各排序方式的完整比較
@@ -563,7 +554,7 @@ def main():
         'generated_at': time.strftime('%Y-%m-%d %H:%M'),
         'period': [all_dates[0], all_dates[-1]],
         'universe': len(stocks),
-        'cost': COST,
+        'cost': rules.ROUND_TRIP_COST_PCT / 100,
         'rankers': {k: v[0] for k, v in RANKERS.items()},
         'bias_grid': BIAS_GRID,
         # 交易明細只留正式乖離門檻（2%）的 gate/HYBRID 軌，其餘僅存統計

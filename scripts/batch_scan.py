@@ -15,6 +15,8 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 import warnings
+
+import rules
 warnings.filterwarnings('ignore')
 
 
@@ -67,7 +69,7 @@ RSI_OVERBOUGHT = 65
 # 此後 MA5 未再跌破 MA20，就再也拿不到 BUY。改判「當下狀態」後解除此死角。
 # 依 scripts/backtest_signal_lab.py（100 檔族群股、2024-01~2026-09、658 個交易
 # 日）：HYBRID 進場閘門軌 33 筆／勝率 63.6%／PF 1.78 → 380 筆／61.6%／PF 2.11；
-# 搭配 position_tracker.MAX_CONCURRENT=12 後為 171 筆／64.3%／PF 2.36。
+# 搭配 rules.MAX_CONCURRENT=12 後為 171 筆／64.3%／PF 2.36。
 # 追高防線仍由 daily_scan 的乖離 MA10 ≤2% 閘門負責。設 False 即回到原規則。
 ENABLE_TREND_CONTINUATION_BUY = True
 
@@ -414,12 +416,7 @@ def batch_scan(watch_list: dict):
     print("  穩定度 = CV 報酬標準差（越小越穩）")
 
     # ── 推薦清單 ──────────────────────────────────────────────────────────────
-    buy_candidates = df[
-        (df['signal'] == 'BUY') &
-        (df['cv_sharpe'] >= 0.3) &
-        (df['cv_max_dd'] <= 0.20) &
-        (df['cv_win_rate'] >= 0.40)
-    ]
+    buy_candidates = df[df.apply(rules.passes_dual_filter, axis=1)]
 
     print(f"\n{'='*70}")
     print(f"  近期買入候選（符合全部過濾條件）")

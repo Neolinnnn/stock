@@ -119,6 +119,7 @@ def upload_daily_report(summary: dict) -> str:
     pos = summary.get('positions')
     if pos:
         blocks.append(_div())
+        import rules
         from position_tracker import market_label
         bull = market_label(pos.get('taiex_bull'))
         blocks.append(_h2(f'HYBRID 策略訊號（大盤{bull}）'))
@@ -140,7 +141,7 @@ def upload_daily_report(summary: dict) -> str:
         if hold:
             blocks.append(_h3(f'📌 持有中（{len(hold)} 檔）'))
             for h in hold:
-                ph = 'Phase2（已達15%抱MA10）' if h.get('phase') == 2 else 'Phase1'
+                ph = f'Phase2（已達{rules.PROFIT_TRIGGER:.0%}抱MA10）' if h.get('phase') == 2 else 'Phase1'
                 blocks.append(_li(f"{h['id']} {h.get('name','')}  進場 {h.get('entry_price')}  {ph}"))
 
     # ── 風險警示 ──

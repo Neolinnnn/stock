@@ -8,18 +8,32 @@
 import math
 import numbers
 
+# 雙篩選：個股以同一策略做 walk-forward 交叉驗證的績效下限
 CV_SHARPE_MIN = 0.3
 CV_WIN_RATE_MIN = 0.4
 CV_MAX_DD_MAX = 0.2
-MAX_BIAS_MA10 = 2.0          # 乖離 MA10 上限（%）
-TAIEX_MA_DAYS = 60           # 大盤開關用的均線天數
-ROUND_TRIP_COST_PCT = 0.585  # 個股來回成本（%）
-BENCH_COST_PCT = 0.385       # 0050 來回成本（%）
-PROFIT_TRIGGER = 0.15        # HYBRID：獲利達 15% 進入第二階段
-PROFIT_FLOOR = 0.07          # HYBRID：第二階段利潤地板 7%
-PHASE1_SL = 0.15             # HYBRID：第一階段停損 15%
-PHASE2_TIMEOUT = 25          # HYBRID：第二階段未創新高的天數上限
-MAX_CONCURRENT = 12          # 同時持倉上限（檔）
+
+# 進場乖離 MA10 上限（%）：只取貼近均線者，避免追高。
+# 依據 2026 全市場回測（136 筆訊號）：乖離 ≤2% 勝率 27%／平均 +0.1%，對照全收 19%／-2.5%；
+# 乖離 2~6% 區間勝率僅 9~10%。
+MAX_BIAS_MA10 = 2.0
+TAIEX_MA_DAYS = 60           # 大盤開關：加權指數收盤要站上這條均線
+
+# 來回交易成本（%）：手續費 0.1425%×2 未折讓，加證交稅（個股 0.3%、ETF 0.1%）
+ROUND_TRIP_COST_PCT = 0.585
+BENCH_COST_PCT = 0.385       # 0050
+
+# 正式持倉的 HYBRID 出場
+PROFIT_TRIGGER = 0.15        # 獲利達 15% 進入第二階段
+PROFIT_FLOOR = 0.07          # 第二階段利潤地板 7%
+PHASE1_SL = 0.15             # 第一階段停損 15%
+PHASE2_TIMEOUT = 25          # 第二階段未創新高的天數上限（交易日）
+
+# 同時持倉上限（檔）。batch_scan 啟用趨勢延續 BUY 後，閘門候選由平均 3.6 檔暴增到
+# 25.5 檔，不設限等於全倉押注。依 backtest_signal_lab 的上限掃描（6/8/10/12/15/20/不設限）：
+# 12 檔 PF 2.36、勝率 64.3% 為最佳，不設限 PF 2.11；10~20 檔間表現平坦，取中間值。
+# 名額有限時依夏普排序，也讓弱勢前半段（2024-01~2025-05）平均報酬由 -0.85% 轉正。
+MAX_CONCURRENT = 12
 
 
 def _num(value):
@@ -52,7 +66,7 @@ def passes_dual_filter(stock) -> bool:
     sharpe, win_rate = _num(stock.get('cv_sharpe')), _num(stock.get('cv_win_rate'))
     if sharpe is None or win_rate is None:
         return False
-    # 2026-12 前的報告沒有 cv_max_dd 這個鍵，不檢查；有鍵但值無效則不通過
+    # 舊報告沒有 cv_max_dd 這個鍵，不檢查；有鍵但值無效則不通過
     if 'cv_max_dd' in stock:
         max_dd = _num(stock.get('cv_max_dd'))
         if max_dd is None or max_dd > CV_MAX_DD_MAX:
@@ -77,3 +91,16 @@ def passes_gate(stock, taiex_bull) -> bool:
         return False
     price, ma5, ma20, ma60 = line
     return price > ma5 > ma20 > ma60 and _near_ma10(stock)
+
+
+def web_text() -> dict:
+    """網頁上的現行規則文字，建置網頁時存成 docs/rules.json。"""
+    bias = f'乖離 MA10 ≤ {MAX_BIAS_MA10:g}%'
+    return {
+        'max_bias_ma10': MAX_BIAS_MA10,
+        'dual': (f'BUY 訊號＋CV夏普 ≥ {CV_SHARPE_MIN:g}＋CV勝率 ≥ {CV_WIN_RATE_MIN:.0%}'
+                 f'＋CV最大回檔 ≤ {CV_MAX_DD_MAX:.0%}'),
+        'bias': bias,
+        'gate': (f'大盤站上 MA{TAIEX_MA_DAYS}＋BUY 訊號＋個股多頭排列（收盤＞MA5＞MA20＞MA60）＋{bias}；'
+                 f'同時最多持有 {MAX_CONCURRENT} 檔，超額時取 CV夏普 較高者'),
+    }

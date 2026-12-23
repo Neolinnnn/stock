@@ -4,6 +4,9 @@ from types import SimpleNamespace
 import pytest
 
 import backtest_signal_lab as lab
+import rules
+
+COST = rules.ROUND_TRIP_COST_PCT / 100
 
 
 def _series(sid, closes, start=1):
@@ -18,14 +21,14 @@ def test_tpsl_return_is_net_of_cost():
     s = _series('A', [100, 100, 118])
     r = lab.sim_tpsl(s, 0)
     assert r['why'] == 'TP'
-    assert r['ret'] == pytest.approx(0.18 - lab.COST)
+    assert r['ret'] == pytest.approx(0.18 - COST)
 
 
 def test_hybrid_stop_loss_is_net_of_cost():
     s = _series('A', [100, 100, 84])
     r = lab.sim_hybrid(s, 0)
     assert r['why'] == 'SL'
-    assert r['ret'] == pytest.approx(-0.16 - lab.COST)
+    assert r['ret'] == pytest.approx(-0.16 - COST)
 
 
 def _hit(s, sharpe):
@@ -51,7 +54,7 @@ def test_portfolio_stats_drawdown_and_total():
     r = lab.sim_hybrid(s, 0)
     port = lab.portfolio_stats([(s, 1, r)], dates, cap=2)
     # 權益：1.00 → 1.05（未實現 +10%×1/2）→ 出場實現 (−16%−成本)×1/2
-    final = 1 + (-0.16 - lab.COST) / 2
+    final = 1 + (-0.16 - COST) / 2
     assert port['port_ret'] == pytest.approx((final - 1) * 100, abs=0.05)
     assert port['port_dd'] == pytest.approx((final / 1.05 - 1) * 100, abs=0.05)
 
