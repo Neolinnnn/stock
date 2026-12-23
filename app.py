@@ -429,48 +429,46 @@ def tab_daily():
 # ── Tab 2：週報 ─────────────────────────────────────────────────────────────
 
 def tab_weekly():
-    wkey, summary = load_latest_weekly()
-    if not summary:
-        st.warning("尚無週報資料，請先執行 08_weekly_summary.py")
+    wkey, weekly = load_latest_weekly()
+    if not weekly:
+        st.warning("尚無週報資料，請先執行 scripts/weekly_summary.py")
+        return
+    if "last_list" not in weekly:
+        st.info("最新一份週報是改版前的格式，下一份週報產生後即可顯示")
         return
 
-    st.subheader(f"📅 週報　{summary.get('week_ending', '')}　（涵蓋 {summary.get('days_covered', 0)} 個交易日）")
-
-    changes = summary.get("sector_changes", [])
-    top_buys = summary.get("top_buys", [])
+    st.subheader(f"📅 週報　{weekly['week_start']}～{weekly['week_ending']}　（{weekly['days_covered']} 個交易日）")
+    st.markdown(f"**{weekly['headline']}**　{weekly['subline']}")
 
     col1, col2 = st.columns(2)
-
     with col1:
-        st.markdown("#### 族群動能變化")
-        if changes:
-            df_c = pd.DataFrame(changes)
-            fig = px.bar(
-                df_c,
-                x="change",
-                y="sector",
-                orientation="h",
-                color="change",
-                color_continuous_scale=["#e74c3c", "#f39c12", "#27ae60"],
-                labels={"change": "動能變化 (pp)", "sector": "族群"},
-            )
-            fig.update_layout(
-                coloraxis_showscale=False,
-                plot_bgcolor="rgba(0,0,0,0)",
-                paper_bgcolor="rgba(0,0,0,0)",
-                font_color="#fafafa",
-                height=300,
-                margin=dict(l=0, r=20, t=10, b=0),
-            )
-            fig.add_vline(x=0, line_color="white", line_width=0.5)
+        st.markdown("#### 族群本週漲跌")
+        if weekly["sectors"]:
+            df_s = pd.DataFrame(weekly["sectors"])
+            fig = px.bar(df_s, x="ret_pct", y="sector", orientation="h",
+                         color=df_s["ret_pct"] >= 0,
+                         color_discrete_map={True: "#e74c3c", False: "#27ae60"},
+                         labels={"ret_pct": "本週漲跌 (%)", "sector": "族群"})
+            fig.update_layout(showlegend=False, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
+                              height=460, margin=dict(l=0, r=20, t=10, b=0),
+                              yaxis={"categoryorder": "total ascending"})
             st.plotly_chart(fig, use_container_width=True)
 
     with col2:
-        st.markdown("#### 本週累計 BUY 訊號 Top 10")
-        if top_buys:
-            df_b = pd.DataFrame(top_buys)
-            df_b.columns = ["個股", "BUY次數"]
-            st.dataframe(df_b.set_index("個股"), use_container_width=True)
+        for title, block in (("上週名單對帳", weekly["last_list"]), ("本月名單累計", weekly["month"])):
+            st.markdown(f"#### {title}")
+            if block["rows"]:
+                df_l = pd.DataFrame(block["rows"])[["id", "name", "sector", "ret_pct", "diff_pct"]]
+                df_l.columns = ["代碼", "名稱", "族群", "漲跌%", "比大盤（百分點）"]
+                st.dataframe(df_l.set_index("代碼"), use_container_width=True)
+            else:
+                st.caption("沒有入選個股")
+
+    st.markdown("#### 下週看什麼")
+    for line in weekly["watch"]["lines"]:
+        st.markdown(f"- **{line['label']}**：{line['text']}")
+    if weekly["narrative"]:
+        st.markdown(f"#### 週評\n{weekly['narrative']}")
 
 
 # ── Tab 3：個股分析 ──────────────────────────────────────────────────────────

@@ -1,201 +1,531 @@
 {
-  "meta": {
-    "date": "2026-12-18",
-    "days": 5
-  },
+  "week_start": "2026-12-14",
+  "week_ending": "2026-12-18",
+  "days_covered": 5,
+  "headline": "大盤漲 4.4%，上週名單平均漲 2.2%，17 檔裡 4 檔贏大盤",
+  "subline": "大盤在 60 日均線下方 11.2%，正式持倉暫停新買。",
   "market": {
     "taiex_close": 38437.38,
     "taiex_week_pct": 4.41,
     "otc_close": 300.16,
-    "otc_week_pct": 3.25,
-    "taiex_bull": false,
-    "taiex_ma60": 43281.68
+    "otc_week_pct": 3.25
   },
-  "changes": [
-    {
-      "sector": "AI 散熱",
-      "change": 34.65,
-      "level": 21.89,
-      "prev_change": -7.2
-    },
-    {
-      "sector": "被動元件",
-      "change": 33.54,
-      "level": 16.57,
-      "prev_change": -8.05
-    },
-    {
-      "sector": "銅箔/CCL",
-      "change": 31.92,
-      "level": 8.63,
-      "prev_change": -17.07
-    },
-    {
-      "sector": "光學",
-      "change": 31.13,
-      "level": 7.07,
-      "prev_change": -14.97
-    },
+  "last_list": {
+    "count": 17,
+    "avg_pct": 2.24,
+    "market_avg_pct": 4.41,
+    "diff_pct": -2.17,
+    "beat": 4,
+    "rows": [
+      {
+        "id": "3653",
+        "name": "健策",
+        "sector": "AI 散熱",
+        "date": "2026-12-11",
+        "ret_pct": 14.94,
+        "diff_pct": 10.53
+      },
+      {
+        "id": "3443",
+        "name": "創意",
+        "sector": "AI ASIC/IP",
+        "date": "2026-12-11",
+        "ret_pct": 14.29,
+        "diff_pct": 9.88
+      },
+      {
+        "id": "3044",
+        "name": "健鼎",
+        "sector": "PCB",
+        "date": "2026-12-11",
+        "ret_pct": 8.71,
+        "diff_pct": 4.31
+      },
+      {
+        "id": "3711",
+        "name": "日月光投控",
+        "sector": "封測",
+        "date": "2026-12-11",
+        "ret_pct": 7.35,
+        "diff_pct": 2.94
+      },
+      {
+        "id": "2467",
+        "name": "志聖",
+        "sector": "CoPoS封裝",
+        "date": "2026-12-11",
+        "ret_pct": 3.82,
+        "diff_pct": -0.58
+      },
+      {
+        "id": "5289",
+        "name": "宜鼎",
+        "sector": "記憶體",
+        "date": "2026-12-11",
+        "ret_pct": 3.43,
+        "diff_pct": -0.97
+      },
+      {
+        "id": "3715",
+        "name": "定穎投控",
+        "sector": "PCB",
+        "date": "2026-12-11",
+        "ret_pct": 3.22,
+        "diff_pct": -1.19
+      },
+      {
+        "id": "8086",
+        "name": "宏捷科",
+        "sector": "光通訊",
+        "date": "2026-12-11",
+        "ret_pct": 2.38,
+        "diff_pct": -2.03
+      },
+      {
+        "id": "6239",
+        "name": "力成",
+        "sector": "封測",
+        "date": "2026-12-11",
+        "ret_pct": 1.58,
+        "diff_pct": -2.83
+      },
+      {
+        "id": "6664",
+        "name": "群翊",
+        "sector": "CoPoS封裝",
+        "date": "2026-12-11",
+        "ret_pct": 1.19,
+        "diff_pct": -3.22
+      },
+      {
+        "id": "2344",
+        "name": "華邦電",
+        "sector": "記憶體",
+        "date": "2026-12-11",
+        "ret_pct": 0.5,
+        "diff_pct": -3.91
+      },
+      {
+        "id": "6770",
+        "name": "力積電",
+        "sector": "記憶體",
+        "date": "2026-12-11",
+        "ret_pct": 0.32,
+        "diff_pct": -4.09
+      },
+      {
+        "id": "8358",
+        "name": "金居",
+        "sector": "銅箔/CCL",
+        "date": "2026-12-11",
+        "ret_pct": 0.0,
+        "diff_pct": -4.41
+      },
+      {
+        "id": "2455",
+        "name": "全新",
+        "sector": "光通訊",
+        "date": "2026-12-11",
+        "ret_pct": -3.67,
+        "diff_pct": -8.08
+      },
+      {
+        "id": "3189",
+        "name": "景碩",
+        "sector": "ABF載板",
+        "date": "2026-12-11",
+        "ret_pct": -3.86,
+        "diff_pct": -8.27
+      },
+      {
+        "id": "2408",
+        "name": "南亞科",
+        "sector": "記憶體",
+        "date": "2026-12-11",
+        "ret_pct": -4.62,
+        "diff_pct": -9.03
+      },
+      {
+        "id": "1303",
+        "name": "南亞",
+        "sector": "銅箔/CCL",
+        "date": "2026-12-11",
+        "ret_pct": -11.46,
+        "diff_pct": -15.87
+      }
+    ],
+    "excluded": [],
+    "range": [
+      "2026-12-07",
+      "2026-12-11"
+    ],
+    "note": "17 檔平均 +2.24%，同期大盤 +4.41%，差距 -2.17 個百分點；4 檔贏大盤"
+  },
+  "sectors": [
     {
       "sector": "AI ASIC/IP",
-      "change": 30.52,
-      "level": 34.46,
-      "prev_change": -20.9
+      "ret_pct": 13.47,
+      "beat": true,
+      "rank_change": 3
     },
     {
-      "sector": "光通訊",
-      "change": 30.25,
-      "level": 21.42,
-      "prev_change": -11.45
-    },
-    {
-      "sector": "CoPoS封裝",
-      "change": 26.91,
-      "level": 11.69,
-      "prev_change": -9.35
-    },
-    {
-      "sector": "測試設備",
-      "change": 25.15,
-      "level": 0.81,
-      "prev_change": -14.25
-    },
-    {
-      "sector": "記憶體",
-      "change": 24.95,
-      "level": 11.86,
-      "prev_change": -6.52
-    },
-    {
-      "sector": "PCB",
-      "change": 24.84,
-      "level": 15.62,
-      "prev_change": -18.48
-    },
-    {
-      "sector": "AI 電源",
-      "change": 24.82,
-      "level": 14.2,
-      "prev_change": -8.19
-    },
-    {
-      "sector": "ABF載板",
-      "change": 23.99,
-      "level": -4.8,
-      "prev_change": -14.65
-    },
-    {
-      "sector": "封測",
-      "change": 23.31,
-      "level": 6.59,
-      "prev_change": -12.48
+      "sector": "AI 散熱",
+      "ret_pct": 9.01,
+      "beat": true,
+      "rank_change": 7
     },
     {
       "sector": "車用電子",
-      "change": 21.61,
-      "level": 15.62,
-      "prev_change": -1.23
+      "ret_pct": 7.64,
+      "beat": true,
+      "rank_change": 0
     },
     {
       "sector": "IC設計",
-      "change": 19.26,
-      "level": 10.93,
-      "prev_change": -6.88
+      "ret_pct": 6.64,
+      "beat": true,
+      "rank_change": 1
+    },
+    {
+      "sector": "AI 電源",
+      "ret_pct": 6.37,
+      "beat": true,
+      "rank_change": 7
+    },
+    {
+      "sector": "光學",
+      "ret_pct": 5.64,
+      "beat": true,
+      "rank_change": 9
+    },
+    {
+      "sector": "記憶體",
+      "ret_pct": 4.58,
+      "beat": true,
+      "rank_change": 3
+    },
+    {
+      "sector": "光通訊",
+      "ret_pct": 4.44,
+      "beat": true,
+      "rank_change": 0
+    },
+    {
+      "sector": "被動元件",
+      "ret_pct": 4.36,
+      "beat": false,
+      "rank_change": 5
     },
     {
       "sector": "AI伺服器",
-      "change": 15.46,
-      "level": 4.61,
-      "prev_change": -4.14
+      "ret_pct": 3.89,
+      "beat": false,
+      "rank_change": -4
+    },
+    {
+      "sector": "CoPoS封裝",
+      "ret_pct": 2.07,
+      "beat": false,
+      "rank_change": 2
     },
     {
       "sector": "綠能環保",
-      "change": 13.0,
-      "level": 10.34,
-      "prev_change": 5.8
+      "ret_pct": 1.96,
+      "beat": false,
+      "rank_change": -10
     },
     {
       "sector": "顯示",
-      "change": 10.64,
-      "level": 6.05,
-      "prev_change": 5.06
+      "ret_pct": 1.51,
+      "beat": false,
+      "rank_change": -12
+    },
+    {
+      "sector": "封測",
+      "ret_pct": 0.6,
+      "beat": false,
+      "rank_change": -3
+    },
+    {
+      "sector": "銅箔/CCL",
+      "ret_pct": 0.41,
+      "beat": false,
+      "rank_change": 2
+    },
+    {
+      "sector": "測試設備",
+      "ret_pct": -1.14,
+      "beat": false,
+      "rank_change": 0
+    },
+    {
+      "sector": "PCB",
+      "ret_pct": -1.27,
+      "beat": false,
+      "rank_change": -10
+    },
+    {
+      "sector": "ABF載板",
+      "ret_pct": -2.58,
+      "beat": false,
+      "rank_change": 0
     }
   ],
-  "buys": [
-    {
-      "stock": "3653 健策",
-      "days": 3,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "3661 世芯-KY",
-      "days": 2,
-      "tier": "strong",
-      "gate": true
-    },
-    {
-      "stock": "4906 正文",
-      "days": 2,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "3044 健鼎",
-      "days": 2,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "3715 定穎投控",
-      "days": 2,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "3443 創意",
-      "days": 2,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "3105 穩懋",
-      "days": 1,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "2345 智邦",
-      "days": 1,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "2467 志聖",
-      "days": 1,
-      "tier": "neutral",
-      "gate": false
-    },
-    {
-      "stock": "8996 高力",
-      "days": 1,
-      "tier": "neutral",
-      "gate": false
-    }
-  ],
+  "watch": {
+    "lines": [
+      {
+        "label": "大盤",
+        "text": "收盤站回 43,282（60 日均線，還差 12.6%），正式持倉才會恢復新買"
+      },
+      {
+        "label": "世芯-KY（持有中）",
+        "text": "收盤跌到 3,821 停損；漲到 5,169 改為保護獲利"
+      },
+      {
+        "label": "等回檔的 5 檔",
+        "text": "其他條件都符合，只是股價離 10 日均線太遠"
+      }
+    ],
+    "pullback": [
+      {
+        "id": "3715",
+        "name": "定穎投控",
+        "price": 160.5,
+        "bias_ma10": 4.1,
+        "need_price": 157.34
+      },
+      {
+        "id": "4906",
+        "name": "正文",
+        "price": 32.85,
+        "bias_ma10": 4.4,
+        "need_price": 32.1
+      },
+      {
+        "id": "3044",
+        "name": "健鼎",
+        "price": 524.0,
+        "bias_ma10": 4.6,
+        "need_price": 510.97
+      },
+      {
+        "id": "3443",
+        "name": "創意",
+        "price": 6760.0,
+        "bias_ma10": 5.2,
+        "need_price": 6556.56
+      },
+      {
+        "id": "3653",
+        "name": "健策",
+        "price": 5425.0,
+        "bias_ma10": 9.2,
+        "need_price": 5068.38
+      }
+    ]
+  },
+  "month": {
+    "count": 23,
+    "avg_pct": -2.55,
+    "market_avg_pct": -0.68,
+    "diff_pct": -1.87,
+    "beat": 7,
+    "rows": [
+      {
+        "id": "3443",
+        "name": "創意",
+        "sector": "AI ASIC/IP",
+        "date": "2026-12-11",
+        "ret_pct": 14.29,
+        "diff_pct": 9.88
+      },
+      {
+        "id": "3661",
+        "name": "世芯-KY",
+        "sector": "AI ASIC/IP",
+        "date": "2026-12-14",
+        "ret_pct": 13.49,
+        "diff_pct": 9.68
+      },
+      {
+        "id": "3105",
+        "name": "穩懋",
+        "sector": "光通訊",
+        "date": "2026-12-16",
+        "ret_pct": 10.15,
+        "diff_pct": 5.89
+      },
+      {
+        "id": "2451",
+        "name": "創見",
+        "sector": "記憶體",
+        "date": "2026-12-02",
+        "ret_pct": 9.22,
+        "diff_pct": 16.05
+      },
+      {
+        "id": "2467",
+        "name": "志聖",
+        "sector": "CoPoS封裝",
+        "date": "2026-12-07",
+        "ret_pct": 9.04,
+        "diff_pct": 10.19
+      },
+      {
+        "id": "3653",
+        "name": "健策",
+        "sector": "AI 散熱",
+        "date": "2026-12-10",
+        "ret_pct": 6.37,
+        "diff_pct": 7.51
+      },
+      {
+        "id": "4906",
+        "name": "正文",
+        "sector": "光通訊",
+        "date": "2026-12-16",
+        "ret_pct": 3.79,
+        "diff_pct": -0.47
+      },
+      {
+        "id": "3715",
+        "name": "定穎投控",
+        "sector": "PCB",
+        "date": "2026-12-11",
+        "ret_pct": 3.22,
+        "diff_pct": -1.19
+      },
+      {
+        "id": "3044",
+        "name": "健鼎",
+        "sector": "PCB",
+        "date": "2026-12-10",
+        "ret_pct": 1.16,
+        "diff_pct": 2.3
+      },
+      {
+        "id": "8086",
+        "name": "宏捷科",
+        "sector": "光通訊",
+        "date": "2026-12-07",
+        "ret_pct": -2.73,
+        "diff_pct": -1.58
+      },
+      {
+        "id": "3711",
+        "name": "日月光投控",
+        "sector": "封測",
+        "date": "2026-12-07",
+        "ret_pct": -2.95,
+        "diff_pct": -1.8
+      },
+      {
+        "id": "6239",
+        "name": "力成",
+        "sector": "封測",
+        "date": "2026-12-07",
+        "ret_pct": -3.51,
+        "diff_pct": -2.35
+      },
+      {
+        "id": "6664",
+        "name": "群翊",
+        "sector": "CoPoS封裝",
+        "date": "2026-12-10",
+        "ret_pct": -4.48,
+        "diff_pct": -3.34
+      },
+      {
+        "id": "5289",
+        "name": "宜鼎",
+        "sector": "記憶體",
+        "date": "2026-12-07",
+        "ret_pct": -6.34,
+        "diff_pct": -5.19
+      },
+      {
+        "id": "6770",
+        "name": "力積電",
+        "sector": "記憶體",
+        "date": "2026-12-08",
+        "ret_pct": -7.42,
+        "diff_pct": -6.04
+      },
+      {
+        "id": "2344",
+        "name": "華邦電",
+        "sector": "記憶體",
+        "date": "2026-12-08",
+        "ret_pct": -8.56,
+        "diff_pct": -7.17
+      },
+      {
+        "id": "3231",
+        "name": "緯創",
+        "sector": "AI伺服器",
+        "date": "2026-12-04",
+        "ret_pct": -9.45,
+        "diff_pct": -3.28
+      },
+      {
+        "id": "8358",
+        "name": "金居",
+        "sector": "銅箔/CCL",
+        "date": "2026-12-07",
+        "ret_pct": -9.55,
+        "diff_pct": -8.39
+      },
+      {
+        "id": "2441",
+        "name": "超豐",
+        "sector": "封測",
+        "date": "2026-12-04",
+        "ret_pct": -10.0,
+        "diff_pct": -3.83
+      },
+      {
+        "id": "2455",
+        "name": "全新",
+        "sector": "光通訊",
+        "date": "2026-12-10",
+        "ret_pct": -13.1,
+        "diff_pct": -11.96
+      },
+      {
+        "id": "2408",
+        "name": "南亞科",
+        "sector": "記憶體",
+        "date": "2026-12-07",
+        "ret_pct": -13.47,
+        "diff_pct": -12.32
+      },
+      {
+        "id": "1303",
+        "name": "南亞",
+        "sector": "銅箔/CCL",
+        "date": "2026-12-07",
+        "ret_pct": -16.88,
+        "diff_pct": -15.72
+      },
+      {
+        "id": "3189",
+        "name": "景碩",
+        "sector": "ABF載板",
+        "date": "2026-12-07",
+        "ret_pct": -20.96,
+        "diff_pct": -19.81
+      }
+    ],
+    "excluded": [],
+    "note": "23 檔平均 -2.55%，同期大盤 -0.68%，差距 -1.87 個百分點；7 檔贏大盤"
+  },
   "positions": {
     "entries": [
       {
         "id": "3661",
         "name": "世芯-KY",
-        "status": "pending_entry",
-        "date": "20261215"
-      },
-      {
-        "id": "3661",
-        "name": "世芯-KY",
         "entry_price": 4495.0,
-        "date": "20261216"
+        "date": "2026-12-16"
       }
     ],
     "exits": [],
@@ -209,380 +539,11 @@
         "phase": 1,
         "days_since_high": 0
       }
+    ],
+    "lines": [
+      "進場：3661 世芯-KY（4,495）",
+      "持有：3661 世芯-KY（+2.00%）"
     ]
   },
-  "alerts": [
-    {
-      "id": "3529",
-      "name": "力旺",
-      "type": "RSI過熱",
-      "days": 2,
-      "detail": "RSI=76.4"
-    },
-    {
-      "id": "3661",
-      "name": "世芯-KY",
-      "type": "RSI過熱",
-      "days": 2,
-      "detail": "RSI=73.5"
-    },
-    {
-      "id": "2345",
-      "name": "智邦",
-      "type": "RSI過熱",
-      "days": 2,
-      "detail": "RSI=71.0"
-    },
-    {
-      "id": "2451",
-      "name": "創見",
-      "type": "RSI過熱",
-      "days": 2,
-      "detail": "RSI=74.2"
-    },
-    {
-      "id": "3260",
-      "name": "威剛",
-      "type": "RSI過熱",
-      "days": 2,
-      "detail": "RSI=79.8"
-    },
-    {
-      "id": "7734",
-      "name": "印能科技",
-      "type": "RSI過熱",
-      "days": 1,
-      "detail": "RSI=71.4"
-    },
-    {
-      "id": "3715",
-      "name": "定穎投控",
-      "type": "RSI過熱",
-      "days": 1,
-      "detail": "RSI=70.8"
-    },
-    {
-      "id": "3443",
-      "name": "創意",
-      "type": "RSI過熱",
-      "days": 1,
-      "detail": "RSI=70.8"
-    },
-    {
-      "id": "2382",
-      "name": "廣達",
-      "type": "RSI過熱",
-      "days": 1,
-      "detail": "RSI=72.8"
-    },
-    {
-      "id": "5269",
-      "name": "祥碩",
-      "type": "RSI過熱",
-      "days": 1,
-      "detail": "RSI=71.2"
-    }
-  ],
-  "monthActions": [
-    {
-      "id": "2451",
-      "name": "創見",
-      "sector": "記憶體",
-      "first_date": "20261202",
-      "entry_price": 238.5,
-      "days_listed": 1,
-      "last_price": 260.5,
-      "max_price": 264.5,
-      "last_listed": "20261202",
-      "ret_pct": 9.22,
-      "max_ret_pct": 10.9
-    },
-    {
-      "id": "2441",
-      "name": "超豐",
-      "sector": "封測",
-      "first_date": "20261204",
-      "entry_price": 100.0,
-      "days_listed": 1,
-      "last_price": 90.0,
-      "max_price": 100.0,
-      "last_listed": "20261204",
-      "ret_pct": -10.0,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "3231",
-      "name": "緯創",
-      "sector": "AI伺服器",
-      "first_date": "20261204",
-      "entry_price": 164.0,
-      "days_listed": 1,
-      "last_price": 148.5,
-      "max_price": 164.0,
-      "last_listed": "20261204",
-      "ret_pct": -9.45,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "1303",
-      "name": "南亞",
-      "sector": "銅箔/CCL",
-      "first_date": "20261207",
-      "entry_price": 237.0,
-      "days_listed": 1,
-      "last_price": 197.0,
-      "max_price": 247.0,
-      "last_listed": "20261207",
-      "ret_pct": -16.88,
-      "max_ret_pct": 4.22
-    },
-    {
-      "id": "2408",
-      "name": "南亞科",
-      "sector": "記憶體",
-      "first_date": "20261207",
-      "entry_price": 334.0,
-      "days_listed": 2,
-      "last_price": 289.0,
-      "max_price": 334.0,
-      "last_listed": "20261208",
-      "ret_pct": -13.47,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "2467",
-      "name": "志聖",
-      "sector": "CoPoS封裝",
-      "first_date": "20261207",
-      "entry_price": 249.0,
-      "days_listed": 2,
-      "last_price": 271.5,
-      "max_price": 290.5,
-      "last_listed": "20261208",
-      "ret_pct": 9.04,
-      "max_ret_pct": 16.67
-    },
-    {
-      "id": "3189",
-      "name": "景碩",
-      "sector": "ABF載板",
-      "first_date": "20261207",
-      "entry_price": 520.0,
-      "days_listed": 1,
-      "last_price": 411.0,
-      "max_price": 520.0,
-      "last_listed": "20261207",
-      "ret_pct": -20.96,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "3711",
-      "name": "日月光投控",
-      "sector": "封測",
-      "first_date": "20261207",
-      "entry_price": 542.0,
-      "days_listed": 2,
-      "last_price": 526.0,
-      "max_price": 542.0,
-      "last_listed": "20261208",
-      "ret_pct": -2.95,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "5289",
-      "name": "宜鼎",
-      "sector": "記憶體",
-      "first_date": "20261207",
-      "entry_price": 804.0,
-      "days_listed": 2,
-      "last_price": 753.0,
-      "max_price": 805.0,
-      "last_listed": "20261208",
-      "ret_pct": -6.34,
-      "max_ret_pct": 0.12
-    },
-    {
-      "id": "6239",
-      "name": "力成",
-      "sector": "封測",
-      "first_date": "20261207",
-      "entry_price": 199.5,
-      "days_listed": 1,
-      "last_price": 192.5,
-      "max_price": 205.5,
-      "last_listed": "20261207",
-      "ret_pct": -3.51,
-      "max_ret_pct": 3.01
-    },
-    {
-      "id": "8086",
-      "name": "宏捷科",
-      "sector": "光通訊",
-      "first_date": "20261207",
-      "entry_price": 84.1,
-      "days_listed": 1,
-      "last_price": 81.8,
-      "max_price": 86.3,
-      "last_listed": "20261207",
-      "ret_pct": -2.73,
-      "max_ret_pct": 2.62
-    },
-    {
-      "id": "8358",
-      "name": "金居",
-      "sector": "銅箔/CCL",
-      "first_date": "20261207",
-      "entry_price": 288.0,
-      "days_listed": 3,
-      "last_price": 260.5,
-      "max_price": 290.5,
-      "last_listed": "20261209",
-      "ret_pct": -9.55,
-      "max_ret_pct": 0.87
-    },
-    {
-      "id": "2344",
-      "name": "華邦電",
-      "sector": "記憶體",
-      "first_date": "20261208",
-      "entry_price": 111.0,
-      "days_listed": 2,
-      "last_price": 101.5,
-      "max_price": 112.5,
-      "last_listed": "20261209",
-      "ret_pct": -8.56,
-      "max_ret_pct": 1.35
-    },
-    {
-      "id": "6770",
-      "name": "力積電",
-      "sector": "記憶體",
-      "first_date": "20261208",
-      "entry_price": 51.2,
-      "days_listed": 1,
-      "last_price": 47.4,
-      "max_price": 51.2,
-      "last_listed": "20261208",
-      "ret_pct": -7.42,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "2455",
-      "name": "全新",
-      "sector": "光通訊",
-      "first_date": "20261210",
-      "entry_price": 332.0,
-      "days_listed": 1,
-      "last_price": 288.5,
-      "max_price": 332.0,
-      "last_listed": "20261210",
-      "ret_pct": -13.1,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "3044",
-      "name": "健鼎",
-      "sector": "PCB",
-      "first_date": "20261210",
-      "entry_price": 518.0,
-      "days_listed": 2,
-      "last_price": 524.0,
-      "max_price": 534.0,
-      "last_listed": "20261216",
-      "ret_pct": 1.16,
-      "max_ret_pct": 3.09
-    },
-    {
-      "id": "3653",
-      "name": "健策",
-      "sector": "AI 散熱",
-      "first_date": "20261210",
-      "entry_price": 5100.0,
-      "days_listed": 3,
-      "last_price": 5425.0,
-      "max_price": 5505.0,
-      "last_listed": "20261216",
-      "ret_pct": 6.37,
-      "max_ret_pct": 7.94
-    },
-    {
-      "id": "6664",
-      "name": "群翊",
-      "sector": "CoPoS封裝",
-      "first_date": "20261210",
-      "entry_price": 268.0,
-      "days_listed": 1,
-      "last_price": 256.0,
-      "max_price": 268.0,
-      "last_listed": "20261210",
-      "ret_pct": -4.48,
-      "max_ret_pct": 0.0
-    },
-    {
-      "id": "3443",
-      "name": "創意",
-      "sector": "AI ASIC/IP",
-      "first_date": "20261211",
-      "entry_price": 5915.0,
-      "days_listed": 1,
-      "last_price": 6760.0,
-      "max_price": 6895.0,
-      "last_listed": "20261211",
-      "ret_pct": 14.29,
-      "max_ret_pct": 16.57
-    },
-    {
-      "id": "3715",
-      "name": "定穎投控",
-      "sector": "PCB",
-      "first_date": "20261211",
-      "entry_price": 155.5,
-      "days_listed": 1,
-      "last_price": 160.5,
-      "max_price": 170.0,
-      "last_listed": "20261211",
-      "ret_pct": 3.22,
-      "max_ret_pct": 9.32
-    },
-    {
-      "id": "3661",
-      "name": "世芯-KY",
-      "sector": "AI ASIC/IP",
-      "first_date": "20261214",
-      "entry_price": 4040.0,
-      "days_listed": 2,
-      "last_price": 4585.0,
-      "max_price": 4585.0,
-      "last_listed": "20261215",
-      "ret_pct": 13.49,
-      "max_ret_pct": 13.49
-    },
-    {
-      "id": "3105",
-      "name": "穩懋",
-      "sector": "光通訊",
-      "first_date": "20261216",
-      "entry_price": 532.0,
-      "days_listed": 1,
-      "last_price": 586.0,
-      "max_price": 586.0,
-      "last_listed": "20261216",
-      "ret_pct": 10.15,
-      "max_ret_pct": 10.15
-    },
-    {
-      "id": "4906",
-      "name": "正文",
-      "sector": "光通訊",
-      "first_date": "20261216",
-      "entry_price": 31.65,
-      "days_listed": 1,
-      "last_price": 32.85,
-      "max_price": 33.3,
-      "last_listed": "20261216",
-      "ret_pct": 3.79,
-      "max_ret_pct": 5.21
-    }
-  ],
-  "narrative": "本週輪動回顧\n大盤強勢反彈，加權指數週漲幅達4.41%，櫃買指數亦收漲3.25%。資金全面回流科技主流，AI散熱、被動元件與銅箔/CCL等族群加速飆漲，漲幅均突破31%。AI ASIC/IP、光學與銅箔/CCL等則呈現強勢V轉，整體類股以多方領漲格局為主，僅綠能環保與顯示等傳產表現相對平緩。\n\n本月行動清單追蹤\n本月入榜個股共23檔，其中9檔上漲，平均報酬率-2.55%。表現最佳為創意（3443），收盤報酬率達14.29%（最高達16.57%）；回落最多則為景碩（3189），收盤報酬率跌幅達20.96%。整體個股表現分歧，高價AI IP與散熱指標股延續強勢，部分記憶體與基板類股波動劇烈。\n\n下週聚焦\n下週持續聚焦強勢主流與資金回補族群，重點關注AI散熱的健策、AI ASIC/IP的世芯-KY與創意，以及PCB族群的定穎投控與健鼎。此外，光通訊的穩懋與正文短期動能轉強，具備買進訊號，後續若量能續航，有望帶動相關供應鏈接棒表現。\n\n風險提醒\n近期短線漲幅過快，多檔個股面臨技術面過熱風險。根據監控資料，力旺、世芯-KY、智邦、創見、威剛等個股已連續2日出現RSI過熱警示，廣達、創意、定穎投控等亦同步亮燈。操作上應嚴控持股水位，慎防高檔震盪與追高回檔風險。"
+  "narrative": ""
 }

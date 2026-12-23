@@ -192,35 +192,46 @@ def upload_daily_report(summary: dict) -> str:
 
 # ── 週報 ──────────────────────────────────────────────────────────────────────
 
-def upload_weekly_report(summary: dict) -> str:
+def upload_weekly_report(weekly: dict) -> str:
+    from weekly_summary import fmt_price, pct
+
     notion = get_notion_client()
-    week_ending = summary.get('week_ending', '')
-    title = f"📅 週報 {week_ending}"
-    days = summary.get('days_covered', 0)
+    blocks = [_p(f"{weekly['week_start']}～{weekly['week_ending']}（{weekly['days_covered']} 個交易日）"),
+              _h2(weekly['headline'])]
+    if weekly['subline']:
+        blocks.append(_p(weekly['subline']))
 
-    changes  = summary.get('sector_changes', [])
-    top_buys = summary.get('top_buys', [])
+    def stock_table(rows):
+        # Notion 單一表格最多 100 列（含標題）
+        return _table([['股票', '族群', '漲跌', '比大盤（百分點）']] +
+                      [[f"{r['id']} {r['name']}", r['sector'], pct(r['ret_pct']), pct(r['diff_pct'], '')]
+                       for r in rows[:99]], has_row_header=False)
 
-    blocks = []
+    blocks += [_div(), _h2('上週名單對帳'), _p(weekly['last_list']['note'])]
+    if weekly['last_list']['rows']:
+        blocks.append(stock_table(weekly['last_list']['rows']))
+    blocks += [_div(), _h2('族群本週漲跌')]
+    blocks += [_li(f"{s['sector']}：{pct(s['ret_pct'])}") for s in weekly['sectors']]
+    blocks += [_div(), _h2('下週看什麼')]
+    blocks += [_li(f"{x['label']}：{x['text']}") for x in weekly['watch']['lines']]
+    blocks += [_li(f"{p['id']} {p['name']}：收盤 {fmt_price(p['price'])}，回到 {fmt_price(p['need_price'])} 才符合")
+               for p in weekly['watch']['pullback']]
+    blocks += [_div(), _h2('本月名單累計'), _p(weekly['month']['note'])]
+    if weekly['month']['rows']:
+        blocks.append(stock_table(weekly['month']['rows']))
+    if weekly['positions']['lines']:
+        blocks += [_div(), _h2('持倉動態')] + [_li(x) for x in weekly['positions']['lines']]
+    if weekly['narrative']:
+        blocks += [_div(), _h2('週評'), _p(weekly['narrative'])]
 
-    blocks.append(_p(f"涵蓋 {days} 個交易日"))
-
-    blocks.append(_div())
-    blocks.append(_h2('族群一週動能變化'))
-    for c in changes:
-        arrow = '▲' if c['change'] > 0 else '▼' if c['change'] < 0 else '─'
-        blocks.append(_li(f"{arrow} {c['sector']}：{c['change']:+.2f} pp"))
-
-    blocks.append(_div())
-    blocks.append(_h2('本週累計 BUY 訊號 Top 10'))
-    for i, b in enumerate(top_buys, 1):
-        blocks.append(_li(f"{i}. {b['stock']} — {b['buy_days']} 次"))
-
+    # 單次建立上限 100 個 block，其餘追加
     page = notion.pages.create(
         parent={"page_id": PARENT_PAGE_ID},
-        properties={"title": {"title": [{"text": {"content": title}}]}},
-        children=blocks,
+        properties={"title": {"title": [{"text": {"content": f"📅 週報 {weekly['week_ending']}"}}]}},
+        children=blocks[:100],
     )
+    for i in range(100, len(blocks), 100):
+        notion.blocks.children.append(page['id'], children=blocks[i:i + 100])
     return page['id']
 
 
