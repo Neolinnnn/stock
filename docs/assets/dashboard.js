@@ -49,9 +49,9 @@
   // 故顯示前累加成門檻級距。key 仍是原始區間，累加由 cumulativeHolders()
   // 處理；順序必須由大到小，累加才對。
   const HOLDER_LEVELS = [
-    { key: 'lv1000_up',  label: '1000 張以上', color: '#e74c3c' },
-    { key: 'lv800_1000', label: '800 張以上',  color: '#f1b143' },
-    { key: 'lv600_800',  label: '600 張以上',  color: '#4ea1f3' },
+    { key: 'lv1000_up',  label: '1000 張以上', get color() { return THEME.red; } },
+    { key: 'lv800_1000', label: '800 張以上',  get color() { return THEME.yellow; } },
+    { key: 'lv600_800',  label: '600 張以上',  get color() { return THEME.blue; } },
   ];
 
   /**
@@ -251,11 +251,11 @@
     const off = circ * (1 - clamp(pct, 0, 100) / 100);
     return `<div class="ring">
       <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-        <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#0f1319" stroke-width="8"/>
+        <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${THEME.raise}" stroke-width="8"/>
         <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${color}" stroke-width="8"
           stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round"
           transform="rotate(-90 ${cx} ${cx})"/>
-        <text x="${cx}" y="${cx + 4}" text-anchor="middle" fill="#e8eaed"
+        <text x="${cx}" y="${cx + 4}" text-anchor="middle" fill="${THEME.text}"
           font-size="19" font-weight="700">${Math.round(pct)}%</text>
       </svg>
       <div class="rl">${label}</div></div>`;
@@ -286,7 +286,7 @@
     };
 
     // 背景網格
-    ctx.strokeStyle = '#272c37'; ctx.lineWidth = 1;
+    ctx.strokeStyle = THEME.border; ctx.lineWidth = 1;
     [0.25, 0.5, 0.75, 1].forEach(f => {
       ctx.beginPath();
       for (let i = 0; i < N; i++) { const [x, y] = pt(i, R * f); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
@@ -308,7 +308,7 @@
     ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
 
     // 軸標籤
-    ctx.fillStyle = '#a8b2c1'; ctx.font = '14px sans-serif';
+    ctx.fillStyle = THEME.sub; ctx.font = '14px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     axes.forEach((a, i) => {
       const [x, y] = pt(i, R + 14);
@@ -343,14 +343,14 @@
       // 成交量已由橫條長度表達，顏色再分三段（藍/黃/紅）等於同一個量編碼三次，
       // 且紅色在台股語境代表上漲，用在「量大」上語意衝突。改為單一色相以明度表強弱。
       const t = b.ratio;
-      ctx.fillStyle = '#4ea1f3';
+      ctx.fillStyle = THEME.blue;
       ctx.globalAlpha = 0.25 + t * 0.7;
       ctx.fillRect(padL, y + 0.5, Math.max(2, barW * t), bh - 1);
       ctx.globalAlpha = 1;
     });
 
     // 價格刻度（上中下三點）
-    ctx.fillStyle = '#a8b2c1'; ctx.font = '13px sans-serif';
+    ctx.fillStyle = THEME.sub; ctx.font = '13px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     // y 取 8 與 h-8：textBaseline 為 middle，貼齊 0 或 h 會讓字被畫布邊緣切掉一半
     [[8, profile.hi], [h / 2, (profile.hi + profile.lo) / 2], [h - 8, profile.lo]]
@@ -360,7 +360,7 @@
     const span = profile.hi - profile.lo || 1;
     const cy = h - (curPrice - profile.lo) / span * h;
     if (cy >= 0 && cy <= h) {
-      ctx.strokeStyle = '#e8eaed'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = THEME.text; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w, cy); ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -370,7 +370,7 @@
       x: 0, y: h - (i + 1) * bh, w: w, h: bh,
       title: `${fmt(b.lo, 1)} ~ ${fmt(b.hi, 1)} 元`,
       rows: [
-        { label: '累計成交量', value: fmtInt(b.vol / 1000) + ' 張', color: '#4ea1f3' },
+        { label: '累計成交量', value: fmtInt(b.vol / 1000) + ' 張', color: THEME.blue },
         { label: '佔最大量', value: Math.round(b.ratio * 100) + '%' },
         { label: '佔總量', value: (profile.total ? b.vol / profile.total * 100 : 0).toFixed(1) + '%' },
       ],
@@ -402,22 +402,22 @@
     });
     const t = profit + near + trapped || 1;
     const segs = [
-      { lab: '獲利區（成本低於現價 5%）', v: profit / t * 100, c: '#e74c3c', vol: profit },
-      { lab: '成本區（現價 ±5%）', v: near / t * 100, c: '#f1b143', vol: near },
-      { lab: '套牢區（成本高於現價 5%）', v: trapped / t * 100, c: '#3d8bfd', vol: trapped },
+      { lab: '獲利區（成本低於現價 5%）', v: profit / t * 100, c: THEME.red, vol: profit },
+      { lab: '成本區（現價 ±5%）', v: near / t * 100, c: THEME['yellow-fill'], vol: near },
+      { lab: '套牢區（成本高於現價 5%）', v: trapped / t * 100, c: THEME.accent, vol: trapped },
     ];
     const marks = [];
 
     let y = 14;
     ctx.font = '14px sans-serif'; ctx.textBaseline = 'middle';
     segs.forEach(s => {
-      ctx.fillStyle = '#a8b2c1'; ctx.textAlign = 'left';
+      ctx.fillStyle = THEME.sub; ctx.textAlign = 'left';
       ctx.fillText(s.lab, 2, y);
-      ctx.fillStyle = '#0f1319';
+      ctx.fillStyle = THEME.raise;
       ctx.fillRect(2, y + 10, w - 4, 12);
       ctx.fillStyle = s.c;
       ctx.fillRect(2, y + 10, (w - 4) * s.v / 100, 12);
-      ctx.fillStyle = '#e8eaed'; ctx.textAlign = 'right';
+      ctx.fillStyle = THEME.text; ctx.textAlign = 'right';
       ctx.fillText(s.v.toFixed(1) + '%', w - 6, y + 16);
       marks.push({
         x: 0, y: y - 12, w: w, h: 40,
@@ -432,7 +432,7 @@
 
     // 現價 vs VWAP 偏離
     const dev = vwapPrice ? (curPrice - vwapPrice) / vwapPrice * 100 : 0;
-    ctx.textAlign = 'left'; ctx.fillStyle = dev >= 0 ? '#e74c3c' : '#2ecc71';
+    ctx.textAlign = 'left'; ctx.fillStyle = dev >= 0 ? THEME.up : THEME.dn;
     ctx.font = '13px sans-serif';
     ctx.fillText(`現價偏離 VWAP ${dev >= 0 ? '+' : ''}${dev.toFixed(2)}%`, 2, y + 4);
 
@@ -470,7 +470,7 @@
     }).filter(p => p.vals.some(ok));
     if (!panels.length) return;
     const bw = (w - AXIS_W) / dates.length;
-    const barColor = d => d === null ? '#5b6472' : d >= 0 ? '#e74c3c' : '#2ecc71';
+    const barColor = d => d === null ? THEME.faint : d >= 0 ? THEME.up : THEME.dn;
 
     panels.forEach((p, pi) => {
       const top = pi * PANEL_H;
@@ -481,14 +481,14 @@
       // 標題列：色標 + 級距 + 最新比例
       ctx.font = '13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       ctx.fillStyle = p.color; ctx.fillRect(2, top + 6, 9, 3);
-      ctx.fillStyle = '#e8eaed';
+      ctx.fillStyle = THEME.text;
       ctx.fillText(p.label + (ok(cur) ? '  ' + cur.toFixed(2) + '%' : ''), 15, top + 1);
 
       // 左側軸：起訖值，提醒此軸非從 0 起算
-      ctx.font = '11px sans-serif'; ctx.fillStyle = '#a8b2c1';
+      ctx.font = '11px sans-serif'; ctx.fillStyle = THEME.sub;
       ctx.textBaseline = 'top';    ctx.fillText(p.hi.toFixed(2), 2, plotTop);
       ctx.textBaseline = 'bottom'; ctx.fillText(p.lo.toFixed(2), 2, plotBot);
-      ctx.strokeStyle = '#272c37'; ctx.lineWidth = 1;
+      ctx.strokeStyle = THEME.border; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(AXIS_W, plotBot + .5); ctx.lineTo(w, plotBot + .5); ctx.stroke();
 
       p.vals.forEach((v, i) => {
@@ -559,16 +559,16 @@
 
       // 標題列：格名 + 該格的尺度。柱高只在同一格內可比
       ctx.font = '13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = '#e8eaed'; ctx.fillText(p.label, 2, top + 1);
-      ctx.fillStyle = '#a8b2c1'; ctx.textAlign = 'right';
+      ctx.fillStyle = THEME.text; ctx.fillText(p.label, 2, top + 1);
+      ctx.fillStyle = THEME.sub; ctx.textAlign = 'right';
       ctx.fillText('±' + fmtInt(mx) + ' 張', w - 2, top + 1);
 
-      ctx.strokeStyle = '#272c37'; ctx.lineWidth = 1;
+      ctx.strokeStyle = THEME.border; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, zero + .5); ctx.lineTo(w, zero + .5); ctx.stroke();
 
       vals.forEach((v, k) => {
         const bh = Math.abs(v) / mx * half;
-        ctx.fillStyle = v >= 0 ? '#e74c3c' : '#2ecc71';
+        ctx.fillStyle = v >= 0 ? THEME.up : THEME.dn;
         ctx.fillRect(k * bw + 1, v >= 0 ? zero - bh : zero, bw - 2, bh);
       });
     });
@@ -580,7 +580,7 @@
       rows: PANELS.map(pn => {
         const v = at(chip[pn.key], p.i);
         return { label: pn.label, value: fmtInt(v) + ' 張',
-                 color: v >= 0 ? '#e74c3c' : '#2ecc71' };
+                 color: v >= 0 ? THEME.up : THEME.dn };
       }).concat([{ label: '三大法人合計', value: fmtInt(p.v) + ' 張' }]),
     })), { label: `法人買賣超：近 ${pairs.length} 個交易日，外資／投信／自營商各一格，`
       + PANELS.map(pn => `${pn.label}單日最大 ${fmtInt(maxes[pn.key])} 張`).join('、')
@@ -612,11 +612,11 @@
 
     const title = (label, sub, top) => {
       ctx.font = '13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = '#e8eaed'; ctx.fillText(label, 2, top + 1);
-      ctx.fillStyle = '#a8b2c1'; ctx.textAlign = 'right'; ctx.fillText(sub, w - 2, top + 1);
+      ctx.fillStyle = THEME.text; ctx.fillText(label, 2, top + 1);
+      ctx.fillStyle = THEME.sub; ctx.textAlign = 'right'; ctx.fillText(sub, w - 2, top + 1);
     };
     const zeroLine = y => {
-      ctx.strokeStyle = '#272c37'; ctx.lineWidth = 1;
+      ctx.strokeStyle = THEME.border; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke();
     };
     const linePath = (top, valToY, key, color) => {
@@ -641,36 +641,36 @@
       const v = at(ind.macd_hist, p.i);
       if (v === null) return;
       const bh = Math.abs(v) / macdMax * half1;
-      ctx.fillStyle = v >= 0 ? '#e74c3c' : '#2ecc71';
+      ctx.fillStyle = v >= 0 ? THEME.up : THEME.dn;
       ctx.fillRect(k * bw + 1, v >= 0 ? zero1 - bh : zero1, Math.max(bw - 2, 1), bh);
     });
-    linePath(0, v => zero1 - (v / macdMax) * half1, 'macd', '#f1b143');
-    linePath(0, v => zero1 - (v / macdMax) * half1, 'macd_signal', '#4ea1f3');
+    linePath(0, v => zero1 - (v / macdMax) * half1, 'macd', THEME.yellow);
+    linePath(0, v => zero1 - (v / macdMax) * half1, 'macd_signal', THEME.blue);
 
     // ── KD(J)：0/100 參考帶 + K/D/J 折線。J 可能衝出 0~100，量尺放寬到 -30~130 ──
     const kdTop = MACD_H, plotH2 = KD_H - TITLE_H - 3;
     const rMin = -30, rMax = 130, span = rMax - rMin;
     const kdY = v => kdTop + TITLE_H + (rMax - clamp(v, rMin, rMax)) / span * plotH2;
     title('KD(J)', `K ${fmt(last(ind.kd_k), 1)}　D ${fmt(last(ind.kd_d), 1)}　J ${fmt(last(ind.kd_j), 1)}`, kdTop);
-    ctx.strokeStyle = 'rgba(231,76,60,.4)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = THEME.up + '66'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, kdY(80) + .5); ctx.lineTo(w, kdY(80) + .5); ctx.stroke();
-    ctx.strokeStyle = 'rgba(46,204,113,.4)';
+    ctx.strokeStyle = THEME.dn + '66';
     ctx.beginPath(); ctx.moveTo(0, kdY(20) + .5); ctx.lineTo(w, kdY(20) + .5); ctx.stroke();
-    linePath(kdTop, kdY, 'kd_k', '#f1b143');
-    linePath(kdTop, kdY, 'kd_d', '#4ea1f3');
-    linePath(kdTop, kdY, 'kd_j', '#ff6b6b');
+    linePath(kdTop, kdY, 'kd_k', THEME.yellow);
+    linePath(kdTop, kdY, 'kd_d', THEME.blue);
+    linePath(kdTop, kdY, 'kd_j', THEME.red);
 
     attachTooltip(canvas, pairs.map((p, k) => ({
       x: k * bw, y: 0, w: bw, h,
       title: p.d,
       rows: [
-        { label: 'DIF', value: fmt(at(ind.macd, p.i), 2), color: '#f1b143' },
-        { label: 'DEA', value: fmt(at(ind.macd_signal, p.i), 2), color: '#4ea1f3' },
+        { label: 'DIF', value: fmt(at(ind.macd, p.i), 2), color: THEME.yellow },
+        { label: 'DEA', value: fmt(at(ind.macd_signal, p.i), 2), color: THEME.blue },
         { label: 'OSC', value: fmt(at(ind.macd_hist, p.i), 2),
-          color: nz(at(ind.macd_hist, p.i)) >= 0 ? '#e74c3c' : '#2ecc71' },
-        { label: 'K', value: fmt(at(ind.kd_k, p.i), 1), color: '#f1b143' },
-        { label: 'D', value: fmt(at(ind.kd_d, p.i), 1), color: '#4ea1f3' },
-        { label: 'J', value: fmt(at(ind.kd_j, p.i), 1), color: '#ff6b6b' },
+          color: nz(at(ind.macd_hist, p.i)) >= 0 ? THEME.up : THEME.dn },
+        { label: 'K', value: fmt(at(ind.kd_k, p.i), 1), color: THEME.yellow },
+        { label: 'D', value: fmt(at(ind.kd_d, p.i), 1), color: THEME.blue },
+        { label: 'J', value: fmt(at(ind.kd_j, p.i), 1), color: THEME.red },
       ],
     })), { label: `技術指標：近 ${pairs.length} 個交易日的 MACD 與 KD(J)，可用方向鍵逐日讀值` });
   }
@@ -905,10 +905,10 @@
     }
     if (_mainChart) { _mainChart.remove(); _mainChart = null; }
     _mainChart = LightweightCharts.createChart(el, {
-      layout: { background: { color: '#161a22' }, textColor: '#a8b2c1', fontSize: 10 },
-      grid: { vertLines: { color: '#1e232c' }, horzLines: { color: '#1e232c' } },
-      rightPriceScale: { borderColor: '#272c37' },
-      timeScale: { borderColor: '#272c37' },
+      layout: { background: { color: THEME.card }, textColor: THEME.sub, fontSize: 10 },
+      grid: { vertLines: { color: THEME.line }, horzLines: { color: THEME.line } },
+      rightPriceScale: { borderColor: THEME.border },
+      timeScale: { borderColor: THEME.border },
       crosshair: { mode: 0 },
       height: el.clientHeight,
     });
@@ -918,19 +918,19 @@
       time: t, open: o.open[i], high: o.high[i], low: o.low[i], close: o.close[i]
     }));
     const candleSeries = _mainChart.addCandlestickSeries({
-      upColor: '#e74c3c', downColor: '#2ecc71',
-      borderUpColor: '#e74c3c', borderDownColor: '#2ecc71',
-      wickUpColor: '#e74c3c', wickDownColor: '#2ecc71',
+      upColor: THEME['up-fill'], downColor: THEME['dn-fill'],
+      borderUpColor: THEME['up-fill'], borderDownColor: THEME['dn-fill'],
+      wickUpColor: THEME['up-fill'], wickDownColor: THEME['dn-fill'],
     });
     candleSeries.setData(candles);
 
     // MA10 後端未提供，於此補算
     const ma10 = sma(o.close, 10);
     const lines = [
-      [d.indicators?.ma5, '#f1b143', 'MA5'],
-      [ma10, '#7c5cff', 'MA10'],
-      [d.indicators?.ma20, '#4ea1f3', 'MA20'],
-      [d.indicators?.ma60, '#a8b2c1', 'MA60'],
+      [d.indicators?.ma5, THEME.yellow, 'MA5'],
+      [ma10, THEME.purple, 'MA10'],
+      [d.indicators?.ma20, THEME.blue, 'MA20'],
+      [d.indicators?.ma60, THEME.sub, 'MA60'],
     ];
     lines.forEach(([vals, color]) => {
       if (!vals) return;
@@ -950,9 +950,9 @@
         s.setData(o.date.map((t, i) => ({ time: t, value: vals[i] }))
           .filter(p => p.value !== null && p.value !== undefined));
       };
-      bbLine(ind.bb_upper, { color: 'rgba(241,177,67,.55)', lineStyle: 2 });
-      bbLine(ind.bb_lower, { color: 'rgba(241,177,67,.55)', lineStyle: 2 });
-      if (ind.bb_mid) bbLine(ind.bb_mid, { color: 'rgba(241,177,67,.25)' });
+      bbLine(ind.bb_upper, { color: THEME.yellow + '8c', lineStyle: 2 });
+      bbLine(ind.bb_lower, { color: THEME.yellow + '8c', lineStyle: 2 });
+      if (ind.bb_mid) bbLine(ind.bb_mid, { color: THEME.yellow + '40' });
     }
 
     // v4 的 scaleMargins 屬於價格軸而非 series：疊加軸（priceScaleId ''）要用 priceScale().applyOptions 設，
@@ -964,7 +964,7 @@
     _mainChart.priceScale('').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     volSeries.setData(o.date.map((t, i) => ({
       time: t, value: o.volume[i] / 1000,
-      color: o.close[i] >= o.open[i] ? 'rgba(231,76,60,.45)' : 'rgba(46,204,113,.45)'
+      color: o.close[i] >= o.open[i] ? THEME['up-fill'] + '88' : THEME['dn-fill'] + '88'
     })));
     _mainChart.timeScale().fitContent();
 
@@ -1062,9 +1062,9 @@
     const p = d.prediction || {};
     return `<div class="card c4"><h3><span class="no"></span>多空傾向
       <span class="sub">技術面指標加總，非預測機率</span></h3>
-      ${barRow('偏多', nz(p.up) * 100, '#e74c3c')}
-      ${barRow('中性', nz(p.sideways) * 100, '#f1b143')}
-      ${barRow('偏空', nz(p.down) * 100, '#2ecc71')}
+      ${barRow('偏多', nz(p.up) * 100, THEME.red)}
+      ${barRow('中性', nz(p.sideways) * 100, THEME['yellow-fill'])}
+      ${barRow('偏空', nz(p.down) * 100, THEME.green)}
       ${(d.patterns || []).map(pt =>
         `<div class="note">◆ <b>${pt.label}</b>：${pt.desc}</div>`).join('')}
     </div>`;
@@ -1103,11 +1103,11 @@
   function cardDaytradeRisk(rk) {
     return `<div class="card c4"><h3><span class="no"></span>隔日沖風險分析
       <span class="sub">估算值</span></h3>
-      ${barRow('主力出貨壓力', rk.distribute, '#e74c3c')}
-      ${barRow('籌碼換手率', rk.turnover, '#f1b143')}
-      ${barRow('追價意願', rk.chase, '#4ea1f3')}
-      ${barRow('隔日沖風險度', rk.daytrade, '#e74c3c')}
-      ${barRow('日內波動率', rk.intraday, '#7c5cff')}
+      ${barRow('主力出貨壓力', rk.distribute, THEME.red)}
+      ${barRow('籌碼換手率', rk.turnover, THEME['yellow-fill'])}
+      ${barRow('追價意願', rk.chase, THEME.blue)}
+      ${barRow('隔日沖風險度', rk.daytrade, THEME.red)}
+      ${barRow('日內波動率', rk.intraday, THEME.purple)}
       <div class="note">⚠ 台股當沖／隔日沖明細無免費資料源，本卡以振幅與量能倍數推估，僅供相對比較。</div></div>`;
   }
 
@@ -1115,8 +1115,8 @@
   function cardEnergy(en) {
     return `<div class="card c4"><h3><span class="no"></span>AI 多空能量條
       <span class="sub">近 20 日量能歸屬</span></h3>
-      ${barRow('多方量能', en.bull, '#e74c3c')}
-      ${barRow('空方量能', en.bear, '#2ecc71')}
+      ${barRow('多方量能', en.bull, THEME.red)}
+      ${barRow('空方量能', en.bear, THEME.green)}
       <div class="row" style="margin-top:8px;"><span class="k">多空比</span>
         <span class="v ${en.ratio >= 1 ? 'up' : 'dn'}">${fmt(en.ratio, 2)} 倍${en.ratio >= 1 ? '多' : '空'}</span></div>
       <div class="note">以紅 K／黑 K 當日成交量加總切分。</div></div>`;
@@ -1127,11 +1127,11 @@
     // 五項同為 0~100 的分數：環形圖比較相近數值的辨識度最差，且五種顏色
     // 編碼的是「項目身分」而非量值。改橫條後可直接比長短，與隔日沖風險、AI 信心維度兩卡一致。
     const items = [
-      ['籌碼健康度', sc.chip, '#4ea1f3'],
-      ['技術面健康', sc.trend, '#e74c3c'],
-      ['資金動能度', sc.volume, '#f1b143'],
-      ['波動穩定度', sc.volatility, '#2ecc71'],
-      ['動能強度', sc.momentum, '#7c5cff'],
+      ['籌碼健康度', sc.chip, THEME.blue],
+      ['技術面健康', sc.trend, THEME.red],
+      ['資金動能度', sc.volume, THEME['yellow-fill']],
+      ['波動穩定度', sc.volatility, THEME.green],
+      ['動能強度', sc.momentum, THEME.purple],
     ];
     const avg = Math.round(mean(items.map(i => i[1])));
     return `<div class="card c4"><h3><span class="no"></span>健康度綜合評估</h3>
@@ -1162,9 +1162,9 @@
   function cardConfidence(d, sc) {
     const completeness = (d.ohlcv?.close?.length >= 60 ? 100 : 60);
     const items = [
-      ['資料完整度', completeness, '#2ecc71'],
-      ['訊號穩定度', clamp(100 - Math.abs(50 - sc.momentum) * 2, 0, 100), '#f1b143'],
-      ['策略適用度', clamp(sc.total, 0, 100), '#7c5cff'],
+      ['資料完整度', completeness, THEME.green],
+      ['訊號穩定度', clamp(100 - Math.abs(50 - sc.momentum) * 2, 0, 100), THEME['yellow-fill']],
+      ['策略適用度', clamp(sc.total, 0, 100), THEME.purple],
     ];
     const conf = Math.round(mean(items.map(i => i[1])));
     return `<div class="card c4"><h3><span class="no"></span>AI 信心維度
@@ -1204,9 +1204,9 @@
     return `<div class="card c4"><h3><span class="no"></span>買賣力分佈
       <span class="sub">法人流向強度（推估）</span></h3>
       <div class="rings">
-        ${ringSVG(instRatio, '#e74c3c', '法人主導度')}
-        ${ringSVG(retailRatio, '#4ea1f3', '其他籌碼')}
-        ${ringSVG(clamp(sc.volume, 0, 100), '#f1b143', '量能強度')}
+        ${ringSVG(instRatio, THEME.red, '法人主導度')}
+        ${ringSVG(retailRatio, THEME.blue, '其他籌碼')}
+        ${ringSVG(clamp(sc.volume, 0, 100), THEME['yellow-fill'], '量能強度')}
       </div>
       <div class="row" style="margin-top:6px;"><span class="k">近 5 日法人淨額</span>
         <span class="v ${net5 >= 0 ? 'up' : 'dn'}">${fmtInt(net5)} 張</span></div>
@@ -1218,9 +1218,9 @@
   function cardStrength(sc, en) {
     return `<div class="card c4"><h3><span class="no"></span>多空強度分佈</h3>
       <div class="rings">
-        ${ringSVG(en.bull, '#e74c3c', '多方強度')}
-        ${ringSVG(en.bear, '#2ecc71', '空方強度')}
-        ${ringSVG(sc.volume, '#f1b143', '量能強度')}
+        ${ringSVG(en.bull, THEME.red, '多方強度')}
+        ${ringSVG(en.bear, THEME.green, '空方強度')}
+        ${ringSVG(sc.volume, THEME['yellow-fill'], '量能強度')}
       </div>
       <div class="row" style="margin-top:8px;"><span class="k">信號強度</span>
         <span class="v">${sc.grade} 級（1~5 級，目前綜合 ${sc.total}）</span></div></div>`;
@@ -1334,7 +1334,7 @@
           <th style="text-align:left;">日期</th><th>開</th><th>高</th><th>低</th>
           <th>收</th><th>量(張)</th><th>法人(張)</th></tr></thead>
         <tbody style="text-align:right;">${rows}</tbody></table></div>
-      <style>#grid td{padding:6px 6px;border-bottom:1px solid rgba(255,255,255,.04);}
+      <style>#grid td{padding:6px 6px;border-bottom:1px solid var(--line);}
         #grid td:first-child{text-align:left;color:var(--sub);}
         #grid th{padding:6px 6px;font-weight:500;}</style></div>`;
   }
@@ -1380,12 +1380,12 @@
       { label: '趨勢', value: sc.trend }, { label: '動能', value: sc.momentum },
       { label: '籌碼', value: sc.chip }, { label: '量能', value: sc.volume },
       { label: '穩定', value: sc.volatility },
-    ], '#e74c3c'));
+    ], THEME.red));
     safe('radar-risk', () => drawRadar($('radar-risk'), [
       { label: '波動風險', value: rk.volRisk }, { label: '隔日沖', value: rk.daytrade },
       { label: '換手風險', value: rk.turnover }, { label: '出貨壓力', value: rk.distribute },
       { label: '日內波動', value: rk.intraday },
-    ], '#f1b143'));
+    ], THEME.yellow));
     const vp = volumeProfile(d.ohlcv, 60, 24);
     safe('heatmap', () => drawHeatmap($('heatmap'), vp, cur));
     safe('coststruct', () => drawCostStruct($('coststruct'), vp, vw, cur));

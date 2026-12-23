@@ -4,13 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>回測結果 · 台股研究</title>
+<link rel="stylesheet" href="./assets/theme.css">
+<script src="./assets/theme.js"></script>
 <style>
-:root {
-  --bg:#0e1117; --card:#1a1d24; --border:#2d3139;
-  --text:#e0e0e0; --sub:#888; --green:#27ae60;
-  --red:#e74c3c; --yellow:#f39c12; --blue:#3498db;
-  --accent:#1f77b4; --purple:#9b59b6;
-}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;font-size:14px;}
 a{color:var(--accent);text-decoration:none;}
@@ -41,12 +37,12 @@ main{padding:20px 24px;max-width:1300px;margin:0 auto;}
 .metric.yellow .val{color:var(--yellow);}
 
 .ma10-tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--border);font-size:13px;}
-.ma10-tbl th{background:#13161d;color:var(--sub);padding:9px 12px;text-align:left;font-weight:600;font-size:11px;border-bottom:1px solid var(--border);}
-.ma10-tbl td{padding:8px 12px;border-bottom:1px solid #1e2128;vertical-align:middle;}
+.ma10-tbl th{background:var(--inset);color:var(--sub);padding:9px 12px;text-align:left;font-weight:600;font-size:11px;border-bottom:1px solid var(--border);}
+.ma10-tbl td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle;}
 .ma10-tbl tr:last-child td{border-bottom:none;}
-.ma10-tbl tr:hover td{background:#1e2330;}
+.ma10-tbl tr:hover td{background:var(--raise);}
 /* 最佳策略卡 */
-.hero{background:linear-gradient(135deg,#1a2332,#1a1d24);border:1px solid var(--accent);border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;}
+.hero{background:linear-gradient(135deg,rgba(61,139,253,.10),var(--card));border:1px solid var(--accent);border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;}
 .hero-signal{font-size:36px;font-weight:800;color:var(--green);}
 .hero-label{font-size:13px;color:var(--sub);margin-top:2px;}
 .hero-stat{text-align:center;min-width:90px;}
@@ -60,8 +56,8 @@ main{padding:20px 24px;max-width:1300px;margin:0 auto;}
 @media(max-width:540px){.combo-grid{grid-template-columns:1fr;}}
 .combo-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:.15s;}
 .combo-card:hover{border-color:var(--accent);}
-.combo-card.best{border-color:var(--green);background:#1a2820;}
-.combo-card.active{border-color:var(--accent);background:#161e2e;}
+.combo-card.best{border-color:var(--green);background:rgba(39,174,96,.10);}
+.combo-card.active{border-color:var(--accent);background:rgba(61,139,253,.10);}
 .combo-title{font-size:13px;font-weight:600;margin-bottom:8px;}
 .combo-badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;margin-left:6px;font-weight:700;}
 .badge-best{background:rgba(39,174,96,.2);color:var(--green);}
@@ -71,7 +67,7 @@ main{padding:20px 24px;max-width:1300px;margin:0 auto;}
 .combo-stat-item .l{color:var(--sub);font-size:10px;}
 
 /* 勝率條 */
-.win-bar-wrap{height:6px;background:#1e2128;border-radius:3px;overflow:hidden;margin:8px 0;}
+.win-bar-wrap{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0;}
 .win-bar{height:100%;border-radius:3px;background:var(--green);}
 
 /* 交易紀錄（三區） */
@@ -84,10 +80,10 @@ main{padding:20px 24px;max-width:1300px;margin:0 auto;}
 .tag-mom{background:rgba(39,174,96,.18);color:var(--green);}
 .tag-dual{background:rgba(52,152,219,.18);color:var(--blue);}
 .tag-al{background:rgba(243,156,18,.18);color:var(--yellow);}
-.tag-unk{background:#1e2330;color:var(--sub);}
+.tag-unk{background:var(--raise);color:var(--sub);}
 
 /* 說明框 */
-.explain-box{background:#13161d;border:1px solid var(--border);border-radius:8px;padding:14px 18px;font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:20px;}
+.explain-box{background:var(--inset);border:1px solid var(--border);border-radius:8px;padding:14px 18px;font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:20px;}
 .explain-box summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:600;list-style:none;user-select:none;}
 .explain-box summary::before{content:'ℹ️ ';}
 
@@ -121,8 +117,8 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
       <summary>名詞說明（看不懂先點這裡）</summary>
       <table style="margin-top:10px;border-collapse:collapse;width:100%">
         <tr><th style="text-align:left;padding:4px 10px;color:var(--text);border-bottom:1px solid var(--border)">名詞</th><th style="text-align:left;padding:4px 10px;color:var(--text);border-bottom:1px solid var(--border)">意思</th></tr>
-        <tr><td style="padding:4px 10px;color:#f1c40f;font-weight:600">停利（TP）</td><td style="padding:4px 10px">股票漲到設定幅度就賣出，例如 TP15% = 漲15%就賣</td></tr>
-        <tr><td style="padding:4px 10px;color:#e98080;font-weight:600">停損（SL）</td><td style="padding:4px 10px">虧損到設定幅度就賣出，例如 SL10%。期間按鈕會標明用哪一種：<b>固定停損</b>＝比買進價跌 10% 就賣；<b>追蹤停損</b>＝從買進後的最高收盤價回落 10% 就賣。兩種算法不同，數字不要互相比較</td></tr>
+        <tr><td style="padding:4px 10px;color:var(--yellow);font-weight:600">停利（TP）</td><td style="padding:4px 10px">股票漲到設定幅度就賣出，例如 TP15% = 漲15%就賣</td></tr>
+        <tr><td style="padding:4px 10px;color:var(--red-soft);font-weight:600">停損（SL）</td><td style="padding:4px 10px">虧損到設定幅度就賣出，例如 SL10%。期間按鈕會標明用哪一種：<b>固定停損</b>＝比買進價跌 10% 就賣；<b>追蹤停損</b>＝從買進後的最高收盤價回落 10% 就賣。兩種算法不同，數字不要互相比較</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">勝率</td><td style="padding:4px 10px">在所有「已結算」交易中，獲利的比例（不含持倉中）</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">平均報酬</td><td style="padding:4px 10px">已結算交易的平均獲利/虧損幅度</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">持倉中</td><td style="padding:4px 10px">尚未達到停利或停損，目前還持有的部位</td></tr>
@@ -138,7 +134,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 
     <!-- ⚡ 動能確認進場（新策略） -->
     <div class="section-title">⚡ 動能確認進場（新進場策略・回測佐證）</div>
-    <div class="card" id="momentum-card" style="border-color:rgba(39,174,96,.45);background:linear-gradient(135deg,rgba(39,174,96,.07),#1a1d24);">
+    <div class="card" id="momentum-card" style="border-color:rgba(39,174,96,.45);background:linear-gradient(135deg,rgba(39,174,96,.07),var(--card));">
       <div style="color:var(--sub);font-size:12px;">載入 entry_lab.json…</div>
     </div>
 
@@ -179,7 +175,7 @@ function sign(v){ return v > 0 ? '+' : ''; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 // 報酬率：自帶正負號並依正負上色，不可硬寫 '+' 與綠色
 function fmtRet(v, digits=1){ return (v >= 0 ? '+' : '') + v.toFixed(digits) + '%'; }
-function retColor(v){ return v >= 0 ? 'var(--green)' : 'var(--red)'; }
+function retColor(v){ return v >= 0 ? 'var(--up)' : 'var(--dn)'; }
 // 超額報酬（百分點）：舊版結果無此欄時顯示「—」
 function fmtPP(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + 'pp'; }
 
@@ -269,7 +265,7 @@ function renderHero(pd){
       <div style="font-size:11px;color:var(--sub);margin-top:6px;line-height:1.7">
         含持倉中區間：<br>
         <span style="color:var(--red)">${wrP}%</span>（悲觀）～
-        <span style="color:#5cb85c">${wrO}%</span>（樂觀）
+        <span style="color:var(--green-mid)">${wrO}%</span>（樂觀）
       </div>
     </div>
     <div class="hero-divider"></div>
@@ -298,14 +294,14 @@ function renderHero(pd){
         </div>
       </div>
       ${pd.benchmark ? `<div style="font-size:11px;color:var(--sub);margin-bottom:10px">大盤背景：0050 同期間買進持有 ${fmtRet(pd.benchmark.return_pct)}（${fmtDate(pd.benchmark.start)}～${fmtDate(pd.benchmark.end)}）。與上方「每筆平均」尺度不同，勝負以逐筆超額報酬為準。</div>` : ''}
-      <div style="display:flex;gap:0;background:#13161d;border-radius:8px;overflow:hidden;font-size:13px">
+      <div style="display:flex;gap:0;background:var(--inset);border-radius:8px;overflow:hidden;font-size:13px">
         <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
           <div style="color:var(--sub);font-size:10px;margin-bottom:4px">✅ 已獲利出場</div>
-          <div style="font-size:20px;font-weight:700;color:var(--green)">${s.wins} 筆</div>
+          <div style="font-size:20px;font-weight:700;color:var(--up)">${s.wins} 筆</div>
         </div>
         <div style="flex:1;padding:10px 14px;border-right:1px solid var(--border)">
           <div style="color:var(--sub);font-size:10px;margin-bottom:4px">❌ 已虧損出場</div>
-          <div style="font-size:20px;font-weight:700;color:var(--red)">${s.losses} 筆</div>
+          <div style="font-size:20px;font-weight:700;color:var(--dn)">${s.losses} 筆</div>
         </div>
         <div style="flex:1;padding:10px 14px">
           <div style="color:var(--sub);font-size:10px;margin-bottom:4px">⏳ 持倉中（未定）</div>
@@ -375,9 +371,9 @@ async function renderMomentum(){
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
       <div class="metric"><div class="val" style="color:var(--green)">${pct(base.win_rate)} → ${pct(momS.win_rate)}</div><div class="lbl">勝率（基準 → 動能進場）</div></div>
-      <div class="metric"><div class="val" style="color:var(--green)">${sgn(base.avg_ret)} → ${sgn(momS.avg_ret)}</div><div class="lbl">平均報酬</div></div>
+      <div class="metric"><div class="val" style="color:${retColor(momS.avg_ret)}">${sgn(base.avg_ret)} → ${sgn(momS.avg_ret)}</div><div class="lbl">平均報酬</div></div>
       <div class="metric"><div class="val" style="color:var(--blue)">${base.profit_factor} → ${momS.profit_factor}</div><div class="lbl">獲利因子</div></div>
-      <div class="metric"><div class="val" style="color:var(--green)">${sgn(momT.avg_ret)}</div><div class="lbl">搭配追蹤停損15%（勝率 ${pct(momT.win_rate)}）</div></div>
+      <div class="metric"><div class="val" style="color:${retColor(momT.avg_ret)}">${sgn(momT.avg_ret)}</div><div class="lbl">搭配追蹤停損15%（勝率 ${pct(momT.win_rate)}）</div></div>
     </div>
     <div style="font-size:12px;color:var(--sub);line-height:1.8;">
       回測 ${lab.period.start}~${lab.period.end}・${lab.period.signals} 筆訊號・出場 TP18/SL15・
@@ -403,9 +399,9 @@ function tagCell(tags){
 }
 
 const TRADE_GROUPS = [
-  {result: 'WIN',  title: '✅ 已獲利', color: 'var(--green)', pnl: '已實現損益'},
+  {result: 'WIN',  title: '✅ 已獲利', color: 'var(--up)', pnl: '已實現損益'},
   {result: 'OPEN', title: '⏳ 持倉中', color: 'var(--blue)',  pnl: '未實現損益'},
-  {result: 'LOSS', title: '❌ 已虧損', color: 'var(--red)',   pnl: '已實現損益'},
+  {result: 'LOSS', title: '❌ 已虧損', color: 'var(--dn)',   pnl: '已實現損益'},
 ];
 
 function renderTrades(pd){

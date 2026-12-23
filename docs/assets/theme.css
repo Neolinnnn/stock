@@ -1,0 +1,29 @@
+/* 全站共用色票。深色為預設，html[data-theme=light] 為淺色；切換由 theme.js 處理。
+   up／dn：漲跌與正負數，紅漲綠跌。green／red：狀態（通過、BUY、偏多／未通過、SELL、偏空）。
+   兩組不可混用；*-fill 給長條等色塊。頁面不要再寫死顏色，也不要另立 :root 色票。 */
+:root{
+  color-scheme:dark;
+  --bg:#0b0e14; --card:#161a22; --card-hover:#1b2029; --inset:#13161d; --raise:#1e2330;
+  --line:#1e2128; --border:#272c37; --border-strong:#39414f;
+  --text:#e8eaed; --sub:#a8b2c1; --faint:#7d8798;
+  --green:#2ecc71; --green-mid:#5cb85c; --green-soft:#8fdcb0;
+  --red:#ff6b5e; --red-soft:#f0a097; --yellow:#f1b143; --blue:#4ea1f3; --purple:#a78bfa;
+  --accent:#3d8bfd; --accent2:#7c5cff;
+  --up:#ff6b5e; --dn:#2ecc71; --up-fill:#e85d52; --dn-fill:#1f9d5a; --yellow-fill:#f1b143;
+  --header:rgba(17,21,29,.92); --shadow:rgba(0,0,0,.4);
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f4f6f9; --card:#ffffff; --card-hover:#edf1f7; --inset:#f2f5f9; --raise:#e9eef5;
+  --line:#e6eaf0; --border:#d9dfe8; --border-strong:#b8c1ce;
+  --text:#1a2130; --sub:#556070; --faint:#667184;
+  --green:#0f6b3a; --green-mid:#2a702d; --green-soft:#0f6b3a;
+  --red:#b3261e; --red-soft:#b3261e; --yellow:#7a4f00; --blue:#1f5fd0; --purple:#9333b8;
+  --accent:#1f5fd0; --accent2:#6a48e0;
+  --up:#b3261e; --dn:#0f6b3a; --up-fill:#c8322b; --dn-fill:#137a43; --yellow-fill:#d1931f;
+  --header:rgba(255,255,255,.92); --shadow:rgba(26,33,48,.16);
+}
+#theme-toggle{margin-left:auto;background:var(--raise);color:var(--text);border:1px solid var(--border);
+  border-radius:8px;padding:5px 11px;font:inherit;font-size:12.5px;line-height:1.4;cursor:pointer;white-space:nowrap;}
+#theme-toggle:hover{border-color:var(--border-strong);}
+#theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
