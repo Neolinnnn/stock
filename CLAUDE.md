@@ -181,7 +181,7 @@ Key 收集規則：依序讀 `<PREFIX>`、`<PREFIX>_1`、`<PREFIX>_2`…，**序
 - 報酬一律扣成本，賺賠也以扣完成本判定；未平倉另列「含未平倉」平均
 - HYBRID 直接呼叫正式持倉的 `position_tracker.step_holding()`；回測頁的「現行規則」＝持倉閘門＋HYBRID＋持倉上限
 - 正式持倉也以次日開盤價記錄進出場（`pending_entry`／`pending_exit`）；沒有 `trigger_date` 的舊平倉紀錄是當日收盤價，不回頭改
-- 實驗室（`backtest_entry_lab.py` 等）仍用自己的模擬，排在第 3 批改用引擎，spec 見
+- 實驗室（`backtest_entry_lab.py`、`backtest_market_exit.py` 等）仍用自己的模擬，排在第 3 批改用引擎，spec 見
   `docs/superpowers/specs/2026-12-23-strategy-engine-rules-design.md`
 
 ### 規則只寫在一個地方

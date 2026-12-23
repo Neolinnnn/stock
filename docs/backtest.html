@@ -293,7 +293,7 @@ function renderHero(pd){
       <div style="font-size:12px;color:var(--sub);margin-bottom:10px">
         回測期間 ${fmtDate(dr.start)} ～ ${fmtDate(dr.end)}
       </div>
-      ${CUR_COMBO === 'CURRENT' ? `<div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.7">買：${RULES.gate}<br>賣：${RULES.exit}<br>不受上方「訊號來源」切換影響</div>` : ''}
+      ${CUR_COMBO === 'CURRENT' ? `<div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.7">買：${RULES.gate}<br>賣：${RULES.exit}<br>BUY 訊號取自當時的每日報告，不受上方「訊號來源」切換影響。下方「大盤轉弱時怎麼做」是用現在的選股規則回頭重算全部追蹤股，筆數較多也較樂觀，兩邊數字不能直接比。</div>` : ''}
       ${ruleNote(pd, combo)}
       ${Object.values(pd.combos).every(c => c.stats.avg_ret == null || c.stats.avg_ret < 0)
         ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間所有出場方式平均報酬皆為負${isBest ? '，此為「虧損最少」的一種，不代表可獲利' : ''}</div>` : ''}
