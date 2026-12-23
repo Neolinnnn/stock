@@ -129,18 +129,20 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
       <table style="margin-top:10px;border-collapse:collapse;width:100%">
         <tr><th style="text-align:left;padding:4px 10px;color:var(--text);border-bottom:1px solid var(--border)">名詞</th><th style="text-align:left;padding:4px 10px;color:var(--text);border-bottom:1px solid var(--border)">意思</th></tr>
         <tr><td style="padding:4px 10px;color:var(--yellow);font-weight:600">停利（TP）</td><td style="padding:4px 10px">股票漲到設定幅度就賣出，例如 TP15% = 漲15%就賣</td></tr>
-        <tr><td style="padding:4px 10px;color:var(--red-soft);font-weight:600">停損（SL）</td><td style="padding:4px 10px">虧損到設定幅度就賣出，例如 SL10%。期間按鈕會標明用哪一種：<b>固定停損</b>＝比買進價跌 10% 就賣；<b>追蹤停損</b>＝從買進後的最高收盤價回落 10% 就賣。兩種算法不同，數字不要互相比較</td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">勝率</td><td style="padding:4px 10px">在所有「已結算」交易中，獲利的比例（不含持倉中）</td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">平均報酬</td><td style="padding:4px 10px">已結算交易的平均獲利/虧損幅度</td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">持倉中</td><td style="padding:4px 10px">尚未達到停利或停損，目前還持有的部位</td></tr>
+        <tr><td style="padding:4px 10px;color:var(--red-soft);font-weight:600">停損（SL）</td><td style="padding:4px 10px">比買進價跌到設定幅度就賣出，例如停損10% = 跌10%就賣</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">勝率</td><td style="padding:4px 10px">在所有「已結算」交易中，扣掉成本後仍獲利的比例（不含持倉中）</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">平均報酬</td><td style="padding:4px 10px">已結算交易的平均獲利/虧損幅度，已扣來回成本（<span data-rule="cost"></span>）</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">含未平倉</td><td style="padding:4px 10px">把持倉中的部位也用最後收盤價算進來的平均。和「平均報酬」差很多時，代表還有大賺或大賠沒賣掉</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">現行規則</td><td style="padding:4px 10px">網站正式持倉實際使用的規則。買：<span data-rule="gate"></span>。賣：<span data-rule="exit"></span></td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">持倉中</td><td style="padding:4px 10px">還沒觸發賣出，目前還持有的部位</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">雙篩選</td><td style="padding:4px 10px"><span data-rule="dual"></span></td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">追蹤停損</td><td style="padding:4px 10px">停損價格隨著股價創新高而往上調、不會往下，鎖住利潤</td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">vs 0050（超額報酬）</td><td style="padding:4px 10px">每筆交易對照「同一天買進、同一天賣出 0050」的報酬，策略報酬減去 0050 報酬後取平均。大於 0 才算勝過 0050；小於 0 代表同樣的錢放 0050 更好</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">追蹤停損</td><td style="padding:4px 10px">從買進後的最高收盤價回落到設定幅度就賣，不設停利</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">vs 0050（超額報酬）</td><td style="padding:4px 10px">每筆交易對照「同一天開盤買進、同一天開盤賣出 0050」的報酬，兩邊都扣成本，相減後取平均。大於 0 才算勝過 0050；小於 0 代表同樣的錢放 0050 更好</td></tr>
       </table>
     </details>
 
     <!-- 組合摘要 Hero：預設當期最佳，隨下方表格選取連動 -->
-    <div class="section-title" id="hero-title">🏆 當期最佳停利停損組合</div>
+    <div class="section-title" id="hero-title">🏆 當期最佳出場方式</div>
     <div class="hero" id="hero"></div>
 
     <!-- 🛡️ 大盤轉弱規則比較（docs/market_exit.json） -->
@@ -154,7 +156,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
     </div>
 
     <!-- 所有組合比較 -->
-    <div class="section-title">📋 停利停損組合比較（點擊列，上方摘要與下方交易明細會一起切換）</div>
+    <div class="section-title">📋 出場方式比較（點擊列，上方摘要與下方交易明細會一起切換）</div>
     <div class="card" style="overflow-x:auto;padding:0;" id="combo-grid"></div>
 
     <!-- 交易紀錄：依結果分三區，同股多次買入分列 -->
@@ -167,8 +169,8 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 </main>
 
 <footer>
-  ⚠️ 回測使用雙條件篩選訊號，停利停損以收盤價模擬執行。價格為含息還原價（除權息、減資、分割已還原），0050 同期比較亦同。<br>
-  勝率與平均報酬未扣手續費、稅金與滑價；「vs 0050」兩邊都已扣來回手續費與證交稅。同一檔最多同時投入 10,000 元，出場後可再進場。<br>
+  ⚠️ 訊號隔天開盤買進，之後每天用收盤價判斷，觸發後隔天開盤賣出。同一檔賣出前不重複買；除 HYBRID 外最長持有 60 個交易日。<br>
+  報酬都已扣來回手續費與證交稅（<span data-rule="cost"></span>），未計滑價。價格為含息還原價（除權息、減資、分割已還原）。<br>
   過去績效不代表未來結果，僅供研究參考。
 </footer>
 
@@ -177,7 +179,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 <script>
 let DATA = null;
 // 現行規則文字：scripts/rules.py → docs/rules.json。規則只在那裡改，頁面不要寫死門檻
-const RULES = {dual:'（規則載入失敗）', bias:'（規則載入失敗）'};
+const RULES = Object.fromEntries(['dual','bias','gate','exit','cost'].map(k => [k, '（規則載入失敗）']));
 let CUR_PERIOD = '1m';
 let CUR_COMBO = null;
 let CUR_SOURCE = 'all';   // 'all' = 當日全部 BUY；'al' = 只進今日行動清單（backtest.py --action-list）
@@ -191,10 +193,11 @@ const SOURCES = {
 function fmtDate(d){ return d ? d.slice(0,4)+'/'+d.slice(4,6)+'/'+d.slice(6,8) : '—'; }
 function sign(v){ return v > 0 ? '+' : ''; }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-// 報酬率：自帶正負號並依正負上色，不可硬寫 '+' 與綠色
-function fmtRet(v, digits=1){ return (v >= 0 ? '+' : '') + v.toFixed(digits) + '%'; }
-function retColor(v){ return v >= 0 ? 'var(--up)' : 'var(--dn)'; }
-// 超額報酬（百分點）：舊版結果無此欄時顯示「—」
+// 報酬率：自帶正負號並依正負上色，不可硬寫 '+' 與綠色；沒有已結算交易時為 null，顯示「—」
+function fmtRet(v, digits=1){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(digits) + '%'; }
+function retColor(v){ return v == null ? 'var(--sub)' : v >= 0 ? 'var(--up)' : 'var(--dn)'; }
+function fmtWin(v){ return v == null ? '—' : (v * 100).toFixed(0) + '%'; }
+// 超額報酬（百分點）
 function fmtPP(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + 'pp'; }
 
 async function init(){
@@ -247,7 +250,7 @@ function setPeriod(){
 
   const pd = DATA.periods[CUR_PERIOD];
   if(!pd) return;
-  if(!CUR_COMBO) CUR_COMBO = pd.best_combo;
+  if(!CUR_COMBO) CUR_COMBO = pd.best_combo || 'CURRENT';   // 各出場方式都不足 5 筆時沒有最佳
 
   renderHero(pd);
   renderComboGrid(pd);
@@ -259,9 +262,9 @@ const LIVE_FROM = '20260511', RULE_FROM = '20260921';
 function ruleNote(pd, combo){
   const sig = t => t.signal_date || t.entry_date;
   if(!combo.trades.some(t => sig(t) < RULE_FROM)) return '';
-  const cur = combo.trades.filter(t => sig(t) >= RULE_FROM && t.result !== 'OPEN');
-  const wins = cur.filter(t => t.result === 'WIN').length;
-  const avg = cur.reduce((a, t) => a + t.return_pct, 0) / cur.length;
+  const cur = combo.trades.filter(t => sig(t) >= RULE_FROM && !t.open);
+  const wins = cur.filter(t => t.ret_pct > 0).length;
+  const avg = cur.reduce((a, t) => a + t.ret_pct, 0) / cur.length;
   return `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間混用不同訊號規則，整體勝率不代表現行策略。${
     combo.trades.some(t => sig(t) < LIVE_FROM) ? '2026/05/08 以前為事後補建（RSI14 舊規則）；' : ''}現行規則自 2026/09/21 起：${
     cur.length ? `已結算 ${cur.length} 筆，勝率 ${(wins/cur.length*100).toFixed(0)}%，平均 ${fmtRet(avg)}` : '尚無已結算交易'}</div>`;
@@ -271,22 +274,17 @@ function renderHero(pd){
   const combo = pd.combos[CUR_COMBO];
   const isBest = CUR_COMBO === pd.best_combo;
   document.getElementById('hero-title').textContent = isBest
-    ? '🏆 當期最佳停利停損組合' : '📌 目前所選組合（點下方表格標示「最佳」的列可切回）';
+    ? '🏆 當期最佳出場方式' : '📌 目前所選（點下方表格標示「最佳」的列可切回）';
   if(!combo){ document.getElementById('hero').innerHTML='<div style="color:var(--sub)">無資料</div>'; return; }
   const s = combo.stats;
   const dr = pd.date_range;
   const el = document.getElementById('hero');
-  const wrS = (s.win_rate_settled*100).toFixed(1);
-  const wrP = (s.win_rate_pessimistic*100).toFixed(1);
-  const wrO = (s.win_rate_optimistic*100).toFixed(1);
   el.innerHTML = `
     <div style="min-width:160px;text-align:center">
-      <div style="font-size:38px;font-weight:800;color:var(--green)">${wrS}%</div>
+      <div style="font-size:38px;font-weight:800;color:var(--green)">${fmtWin(s.win_rate)}</div>
       <div style="font-size:12px;color:var(--sub);margin-top:2px">已結算勝率</div>
       <div style="font-size:11px;color:var(--sub);margin-top:6px;line-height:1.7">
-        含持倉中區間：<br>
-        <span style="color:var(--red)">${wrP}%</span>（悲觀）～
-        <span style="color:var(--green-mid)">${wrO}%</span>（樂觀）
+        考慮樣本數後，至少 ${fmtWin(s.wilson_lb)}
       </div>
     </div>
     <div class="hero-divider"></div>
@@ -295,22 +293,27 @@ function renderHero(pd){
       <div style="font-size:12px;color:var(--sub);margin-bottom:10px">
         回測期間 ${fmtDate(dr.start)} ～ ${fmtDate(dr.end)}
       </div>
+      ${CUR_COMBO === 'CURRENT' ? `<div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.7">買：${RULES.gate}<br>賣：${RULES.exit}<br>BUY 訊號取自當時的每日報告，不受上方「訊號來源」切換影響。下方「大盤轉弱時怎麼做」是用現在的選股規則回頭重算全部追蹤股，筆數較多也較樂觀，兩邊數字不能直接比。</div>` : ''}
       ${ruleNote(pd, combo)}
-      ${Object.values(pd.combos).every(c => c.stats.avg_return < 0)
-        ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間所有組合平均報酬皆為負${isBest ? '，此為「虧損最少」的組合，不代表可獲利' : ''}</div>` : ''}
+      ${Object.values(pd.combos).every(c => c.stats.avg_ret == null || c.stats.avg_ret < 0)
+        ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 本期間所有出場方式平均報酬皆為負${isBest ? '，此為「虧損最少」的一種，不代表可獲利' : ''}</div>` : ''}
       ${s.excess_return != null && s.excess_return <= 0
-        ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 未勝過 0050：同樣的進出場日改買 0050，平均 ${fmtRet(s.bench_avg_return)}，扣除兩邊成本後比本組合多 ${(-s.excess_return).toFixed(1)}pp</div>` : ''}
+        ? `<div style="font-size:12px;color:var(--yellow);margin-bottom:10px">⚠️ 未勝過 0050：同樣的進出場日改買 0050，平均 ${fmtRet(s.bench_avg_return)}，比這裡多 ${(-s.excess_return).toFixed(1)}pp</div>` : ''}
       <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px">
         <div class="hero-stat">
-          <div class="val" style="color:${retColor(s.avg_return)}">${fmtRet(s.avg_return)}</div>
+          <div class="val" style="color:${retColor(s.avg_ret)}">${fmtRet(s.avg_ret)}</div>
           <div class="lbl">已結算平均報酬</div>
         </div>
+        <div class="hero-stat" title="持倉中的部位以最後收盤價評價">
+          <div class="val" style="color:${retColor(s.avg_ret_with_open)}">${fmtRet(s.avg_ret_with_open)}</div>
+          <div class="lbl">含未平倉平均</div>
+        </div>
         <div class="hero-stat">
-          <div class="val">${s.avg_holding_days.toFixed(0)} 天</div>
-          <div class="lbl">平均持股天數</div>
+          <div class="val">${s.avg_days == null ? '—' : s.avg_days.toFixed(0) + ' 天'}</div>
+          <div class="lbl">平均持有交易日</div>
         </div>
         <div class="hero-stat" title="每筆交易對照同進出場日買 0050 的報酬">
-          <div class="val" style="color:${s.excess_return == null ? 'var(--sub)' : retColor(s.excess_return)}">${fmtPP(s.excess_return)}</div>
+          <div class="val" style="color:${retColor(s.excess_return)}">${fmtPP(s.excess_return)}</div>
           <div class="lbl">vs 0050 同期${s.beat_rate != null ? `（${(s.beat_rate*100).toFixed(0)}% 筆勝出）` : ''}</div>
         </div>
       </div>
@@ -336,29 +339,27 @@ function renderHero(pd){
 function renderComboGrid(pd){
   const el = document.getElementById('combo-grid');
   const combos = Object.values(pd.combos)
-    .sort((a,b) => b.stats.win_rate_settled - a.stats.win_rate_settled);
+    .sort((a,b) => (b.id === 'CURRENT') - (a.id === 'CURRENT') || (b.stats.win_rate ?? -1) - (a.stats.win_rate ?? -1));
   let html = `<table class="ma10-tbl" style="border:none;">
     <thead><tr>
-      <th>組合</th><th>已結算勝率</th><th style="min-width:110px"></th>
-      <th>悲觀勝率</th><th>均報酬</th><th title="逐筆減去同期 0050 報酬後平均">vs 0050</th><th>勝/敗/持倉</th><th>均持倉</th>
+      <th>出場方式</th><th>已結算勝率</th><th style="min-width:110px"></th>
+      <th>均報酬</th><th title="持倉中的部位以最後收盤價評價">含未平倉</th><th title="逐筆減去同期 0050 報酬後平均">vs 0050</th><th>勝/敗/持倉</th><th>均持有</th>
     </tr></thead><tbody>`;
   combos.forEach(combo => {
     const s = combo.stats;
     const isBest = combo.id === pd.best_combo;
     const isActive = combo.id === CUR_COMBO;
-    const wrS = (s.win_rate_settled*100).toFixed(0);
-    const wrP = (s.win_rate_pessimistic*100).toFixed(0);
     html += `<tr onclick="selectCombo('${esc(combo.id)}')" style="cursor:pointer;
         ${isActive?'background:rgba(31,119,180,.12);':''}${isBest&&!isActive?'background:rgba(39,174,96,.06);':''}">
       <td style="font-weight:600;">${isActive?'▶ ':''}${esc(combo.label)}
         ${isBest?'<span class="combo-badge badge-best">最佳</span>':''}</td>
-      <td style="color:var(--green);font-weight:700;">${wrS}%</td>
-      <td><div class="win-bar-wrap" style="margin:0;"><div class="win-bar" style="width:${wrS}%"></div></div></td>
-      <td style="color:var(--sub);">${wrP}%</td>
-      <td style="color:${retColor(s.avg_return)};font-weight:600;">${fmtRet(s.avg_return)}</td>
-      <td style="color:${s.excess_return == null ? 'var(--sub)' : retColor(s.excess_return)};">${fmtPP(s.excess_return)}</td>
+      <td style="color:var(--green);font-weight:700;">${fmtWin(s.win_rate)}</td>
+      <td><div class="win-bar-wrap" style="margin:0;"><div class="win-bar" style="width:${(s.win_rate ?? 0)*100}%"></div></div></td>
+      <td style="color:${retColor(s.avg_ret)};font-weight:600;">${fmtRet(s.avg_ret)}</td>
+      <td style="color:${retColor(s.avg_ret_with_open)};">${fmtRet(s.avg_ret_with_open)}</td>
+      <td style="color:${retColor(s.excess_return)};">${fmtPP(s.excess_return)}</td>
       <td style="font-size:12px;">${s.wins}✅ ${s.losses}❌ ${s.open_count}⏳</td>
-      <td style="color:var(--sub);">${s.avg_holding_days.toFixed(0)}天</td>
+      <td style="color:var(--sub);">${s.avg_days == null ? '—' : s.avg_days.toFixed(0) + '天'}</td>
     </tr>`;
   });
   html += '</tbody></table>';
@@ -420,9 +421,9 @@ function tagCell(tags){
 }
 
 const TRADE_GROUPS = [
-  {result: 'WIN',  title: '✅ 已獲利', color: 'var(--up)', pnl: '已實現損益'},
-  {result: 'OPEN', title: '⏳ 持倉中', color: 'var(--blue)',  pnl: '未實現損益'},
-  {result: 'LOSS', title: '❌ 已虧損', color: 'var(--dn)',   pnl: '已實現損益'},
+  {pick: t => !t.open && t.ret_pct > 0,  title: '✅ 已獲利', color: 'var(--up)', pnl: '已實現損益'},
+  {pick: t => t.open,                    title: '⏳ 持倉中', color: 'var(--blue)',  pnl: '未實現損益'},
+  {pick: t => !t.open && t.ret_pct <= 0, title: '❌ 已虧損', color: 'var(--dn)',   pnl: '已實現損益'},
 ];
 
 function renderTrades(pd){
@@ -435,7 +436,7 @@ function renderTrades(pd){
   const curPrice = sid => prices[sid]?.close ?? analysis[sid]?.current_price ?? null;
   const pxDate = Object.values(prices).reduce((m, p) => p.date > m ? p.date : m, '');
   document.getElementById('trade-note').innerHTML =
-    `依目前所選組合（${esc(combo.label)}）列出；同一檔重複買入分開列示。`
+    `依目前所選（${esc(combo.label)}）列出；損益已扣成本。`
     + (pxDate ? `現價為 ${fmtDate(pxDate)} 收盤。` : '')
     + `買入成本為含息還原價，之後若有除權息會低於當時實際成交價。`
     + `<br>參考訊號為進場訊號日當天的狀態：<span class="tag tag-mom">動能進場</span>量比≥1.2 或 MACD柱&gt;0且增長；`
@@ -447,19 +448,16 @@ function renderTrades(pd){
     (b.entry_date||'').localeCompare(a.entry_date||'') || a.stock_id.localeCompare(b.stock_id));
 
   el.innerHTML = TRADE_GROUPS.map(g => {
-    const rows = trades.filter(t => t.result === g.result);
+    const rows = trades.filter(g.pick);
     const body = rows.length ? rows.map(t => {
       const cur = curPrice(t.stock_id);
-      const pnl = g.result === 'OPEN'
-        ? (cur != null && t.entry_price ? (cur - t.entry_price) / t.entry_price * 100 : null)
-        : t.return_pct;
       const tags = t.signal_date ? tagMap[`${t.stock_id}_${t.signal_date}`] : null;
       return `<tr>
         <td style="white-space:nowrap;"><b>${esc(t.stock_id)}</b> ${esc(t.stock_name)}</td>
         <td class="num">${cur != null ? cur : '—'}</td>
         <td class="num">${t.entry_price}</td>
-        <td class="num" style="font-weight:700;color:${pnl == null ? 'var(--sub)' : retColor(pnl)}">${pnl == null ? '—' : fmtRet(pnl)}</td>
-        <td class="num" style="color:var(--sub)">${t.bench_return_pct == null ? '—' : fmtRet(t.bench_return_pct)}</td>
+        <td class="num" style="font-weight:700;color:${retColor(t.ret_pct)}">${fmtRet(t.ret_pct)}</td>
+        <td class="num" style="color:var(--sub)">${fmtRet(t.bench_pct)}</td>
         <td class="num">${fmtDate(t.entry_date)}</td>
         <td class="num">${t.exit_date ? fmtDate(t.exit_date) : '<span style="color:var(--sub)">持有中</span>'}</td>
         <td>${tagCell(tags)}</td>

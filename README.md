@@ -36,7 +36,7 @@ Apps Script（gas/dispatch.gs，交易日 20:15～20:45）
 | Workflow | 觸發 | 內容 |
 |----------|------|------|
 | 台股每日掃描 `daily_scan.yml` | Apps Script dispatch；`schedule` 備援 | 每日掃描全流程，漏跑自動補建前一交易日 |
-| 每週回測更新 `weekly_backtest.yml` | 當週最後交易日晚間 | `backtest_all.py` 重跑 18 份 `backtest_results*.json` → `build_backtest_docs.py` |
+| 每週回測更新 `weekly_backtest.yml` | 當週最後交易日晚間 | `backtest_all.py` 重跑 12 份 `backtest_results*.json` → `build_backtest_docs.py` |
 | 策略實驗室回測更新 `lab_backtest.yml` | 週六上午 | 進場過濾器、領頭羊突破、全池分年、族群輪動回測 |
 | 單檔即時掃描 `scan_one.yml` | `workflow_dispatch`（輸入代號） | 單一股票技術面＋基本面＋產銷組合 |
 | 單檔基本面功課 `homework_one.yml` | 手動 | `fundamental_homework.py` |
@@ -73,7 +73,7 @@ Apps Script（gas/dispatch.gs，交易日 20:15～20:45）
 | `docs/` | GitHub Pages 靜態網站與其 JSON |
 | `data/` | 集保快照（`holders/`）、全市場行情快取 |
 | `paper_trading/` | 模擬交易狀態與報告 |
-| `backtest_results/` | 每週回測 18 份原始結果，`build_backtest_docs.py` 的輸入 |
+| `backtest_results/` | 每週回測 12 份原始結果，`build_backtest_docs.py` 的輸入 |
 | `gas/` | Google Apps Script 排程觸發 |
 | `tests/` | pytest |
 | `回測數據/`、`notes/` | 研究筆記與一次性回測報告 |

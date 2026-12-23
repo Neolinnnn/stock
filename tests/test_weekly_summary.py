@@ -144,6 +144,18 @@ def test_holding_second_phase_shows_floor():
     assert w['positions']['holding'][0]['pnl_pct'] == 20.0
 
 
+def test_exit_order_and_fill_count_as_one():
+    """觸發當天掛單、隔天開盤成交是同一筆出場，只列一次，報酬取成交後的數字。"""
+    order = {'id': '1', 'name': '股1', 'status': 'pending_exit', 'return_pct': -16.0, 'exit_reason': 'SL'}
+    fill = {'id': '1', 'name': '股1', 'exit_price': 82.0, 'return_pct': -18.0, 'exit_reason': 'SL'}
+    reps = [_rep('20261211', {'1': 100.0}), _rep('20261217', {'1': 84.0}, positions={'new_exits': [order]}),
+            _rep('20261218', {'1': 82.0}, positions={'new_exits': [fill]})]
+    exits = ws.build_weekly(reps)['positions']['exits']
+    assert [(x['return_pct'], x['date'], 'pending' in x) for x in exits] == [(-18.0, '2026-12-18', False)]
+    waiting = ws.build_weekly(reps[:2])['positions']
+    assert waiting['exits'][0]['pending'] and '待次日成交' in ''.join(ws._position_lines(waiting))
+
+
 # ── 週評與輸出 ───────────────────────────────────────────────────────────────
 
 class _Writer:

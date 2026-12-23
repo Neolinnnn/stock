@@ -134,7 +134,7 @@ def test_missing_prices_abort_without_overwriting(tmp_path, monkeypatch):
     (docs / 'stocks_index.json').write_text(json.dumps([{'id': '1101', 'name': 'A', 'sector': 'X'}]), encoding='utf-8')
     (docs / 'market_exit.json').write_text('{"old": 1}', encoding='utf-8')
     monkeypatch.setattr(mx, 'ROOT', tmp_path)
-    monkeypatch.setattr(mx, 'fetch_price_data', lambda dl, ids, s, e: {i: {} for i in ids})
+    monkeypatch.setattr(mx, 'fetch_price_data', lambda ids, s, e: {i: {} for i in ids})
     with pytest.raises(RuntimeError, match='股價抓取失敗'):
         mx.main()
     assert json.loads((docs / 'market_exit.json').read_text(encoding='utf-8')) == {'old': 1}

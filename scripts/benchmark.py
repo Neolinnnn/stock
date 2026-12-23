@@ -83,6 +83,19 @@ class Benchmark:
             return None
         return round((b[1] / a[1] - 1) * 100, 2)
 
+    def open_ret_pct(self, entry_date: str, exit_date: str) -> float | None:
+        """entry_date 開盤買進、exit_date 開盤賣出 0050 的毛報酬（%）；無法對照回 None。
+
+        賣出日 0050 停牌時取之前最後收盤，不可用策略出場之後才有的價格。
+        """
+        a = self._open_on_or_after(entry_date)
+        b = self._open_on_or_after(exit_date)
+        if b is None or b[0] != exit_date:
+            b = self._close_on_or_before(exit_date)
+        if a is None or b is None or a[0] > b[0]:
+            return None
+        return (b[1] / a[1] - 1) * 100
+
     def period(self, start: str, end: str) -> dict | None:
         """整段買進持有（start 後首日開盤 → end 前末日收盤），供頁面標示大盤背景。"""
         a = self._open_on_or_after(start)

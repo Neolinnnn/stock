@@ -115,12 +115,12 @@ def upload_daily_report(summary: dict) -> str:
     else:
         blocks.append(_p('今日無符合雙條件個股'))
 
-    # ── HYBRID 策略訊號（進場閘門 + 持倉追蹤出場，回測勝率63%/avg+8.6%/PF2.83）──
+    # ── HYBRID 策略訊號（進場閘門 + 持倉追蹤出場）──
     pos = summary.get('positions')
     if pos:
         blocks.append(_div())
         import rules
-        from position_tracker import market_label
+        from position_tracker import exit_text, market_label
         bull = market_label(pos.get('taiex_bull'))
         blocks.append(_h2(f'HYBRID 策略訊號（大盤{bull}）'))
         gate = pos.get('gate_buys', [])
@@ -134,9 +134,7 @@ def upload_daily_report(summary: dict) -> str:
         if exits:
             blocks.append(_h3(f'🔴 出場訊號（{len(exits)} 檔）'))
             for e in exits:
-                blocks.append(_li(
-                    f"{e['id']} {e.get('name','')}  {e.get('return_pct'):+.1f}%  "
-                    f"（{e.get('exit_reason')}，持有約{e.get('holding_days','?')}日）"))
+                blocks.append(_li(exit_text(e)))
         hold = pos.get('holding', [])
         if hold:
             blocks.append(_h3(f'📌 持有中（{len(hold)} 檔）'))
@@ -267,60 +265,20 @@ def _table(rows: list, has_col_header=True, has_row_header=True):
     }
 
 
-def _open_positions_blocks(combos: dict, latest_prices: dict | None = None,
-                           price_date: str = '') -> list:
-    """
-    建立「未實現倉位明細」區塊。
-    latest_prices: {stock_id: close_price}，用於計算當下損益。
-    每個 TP/SL 組合各一個小表，列出所有 result==OPEN 的交易。
-    """
-    tp_list = [15, 18, 20]
-    sl_list = [10, 12, 15]
-    latest_prices = latest_prices or {}
-    price_label   = f"（{price_date} 收盤）" if price_date else ''
-
-    blocks = []
-    blocks.append(_h2(f"📂 未實現倉位明細{price_label}（尚未觸發 TP/SL）"))
-    blocks.append(_p("資料末端仍在持倉中，尚未出場；不計入勝率統計。"))
-
-    for tp in tp_list:
-        for sl in sl_list:
-            key    = f"TP{tp}_SL{sl}"
-            trades = combos.get(key, {}).get('trades', [])
-            opens  = [t for t in trades if t.get('result') == 'OPEN']
-            blocks.append(_h3(f"TP {tp}% / SL {sl}%　（{len(opens)} 筆未實現）"))
-            if not opens:
-                blocks.append(_p("無未實現倉位"))
-                continue
-
-            has_price = bool(latest_prices)
-            header = ["訊號日", "進場日", "代號", "名稱", "進場價", "持有天數", "狀態"]
-            if has_price:
-                header += ["現價", "損益%"]
-            rows = [header]
-            for t in sorted(opens, key=lambda x: x.get('signal_date', '')):
-                sid         = t.get('stock_id', '')
-                entry_price = t.get('entry_price') or 0
-                row = [
-                    t.get('signal_date', ''),
-                    t.get('entry_date',  ''),
-                    sid,
-                    t.get('stock_name',  ''),
-                    str(entry_price),
-                    str(t.get('holding_days', '')),
-                    t.get('exit_state', 'HOLDING'),
-                ]
-                if has_price:
-                    cur = latest_prices.get(sid)
-                    if cur and entry_price:
-                        pnl = (cur - entry_price) / entry_price * 100
-                        sign = '+' if pnl >= 0 else ''
-                        row += [str(cur), f"{sign}{pnl:.1f}%"]
-                    else:
-                        row += ['N/A', 'N/A']
-                rows.append(row)
-            blocks.append(_table(rows))
-
+def _open_positions_blocks(combos: dict) -> list:
+    """「未平倉明細」區塊：每個停利停損組合一個小表，損益以最後收盤價評價並扣成本。"""
+    blocks = [_h2("📂 未平倉明細"), _p("資料末端還沒賣出，不計入勝率。")]
+    for key, combo in combos.items():
+        if not key.startswith('TP'):
+            continue
+        opens = sorted((t for t in combo['trades'] if t['open']), key=lambda t: t['signal_date'])
+        blocks.append(_h3(f"{key.replace('_', ' / ')}　（{len(opens)} 筆）"))
+        if not opens:
+            blocks.append(_p("無"))
+            continue
+        blocks.append(_table([["訊號日", "進場日", "代號", "名稱", "進場價", "持有天數", "損益%"]] + [
+            [t['signal_date'], t['entry_date'], t['stock_id'], t['stock_name'], str(t['entry_price']),
+             str(t['days']), f"{t['ret_pct']:+.1f}%"] for t in opens]))
     return blocks
 
 
@@ -344,7 +302,7 @@ def upload_backtest_results(results: dict) -> str:
     blocks = []
     blocks.append(_p(f"資料範圍：{start} ~ {end}"))
     blocks.append(_p(
-        f"總 BUY 訊號：{results.get('total_signals', 0)} 筆"
+        f"訊號：{results.get('total_signals', 0)} 筆"
     ))
     blocks.append(_p("* 未實現倉位（資料末端尚未觸發 TP/SL）不計入勝率統計"))
 
@@ -357,8 +315,8 @@ def upload_backtest_results(results: dict) -> str:
         for sl in sl_list:
             key   = f"TP{tp}_SL{sl}"
             stats = combos.get(key, {}).get('stats', {})
-            wr    = stats.get('win_rate', 0)
-            total = stats.get('total', 0)
+            wr    = stats.get('win_rate') or 0
+            total = stats.get('n', 0)
             row.append(f"{wr:.1%} ({total}筆)")
         matrix_rows.append(row)
     blocks.append(_table(matrix_rows))
@@ -372,8 +330,8 @@ def upload_backtest_results(results: dict) -> str:
         for sl in sl_list:
             key      = f"TP{tp}_SL{sl}"
             stats    = combos.get(key, {}).get('stats', {})
-            avg_ret  = stats.get('avg_return', 0)
-            avg_hold = stats.get('avg_holding_days', 0)
+            avg_ret  = stats.get('avg_ret') or 0
+            avg_hold = stats.get('avg_days') or 0
             row.append(f"{avg_ret:+.1f}% / {avg_hold:.0f}天")
         ret_rows.append(row)
     blocks.append(_table(ret_rows))
@@ -387,50 +345,17 @@ def upload_backtest_results(results: dict) -> str:
             stats = combos.get(key, {}).get('stats', {})
             blocks.append(_h3(f"TP {tp}% / SL {sl}%"))
             blocks.append(_li(
-                f"勝率：{stats.get('win_rate', 0):.1%}　"
+                f"勝率：{stats.get('win_rate') or 0:.1%}　"
                 f"勝/敗/未實現：{stats.get('wins',0)} / "
                 f"{stats.get('losses',0)} / {stats.get('open_count',0)}"
             ))
             blocks.append(_li(
-                f"平均報酬：{stats.get('avg_return', 0):+.2f}%　"
-                f"平均持有：{stats.get('avg_holding_days', 0):.1f} 天"
+                f"平均報酬（扣成本）：{stats.get('avg_ret') or 0:+.2f}%　"
+                f"平均持有：{stats.get('avg_days') or 0:.1f} 個交易日"
             ))
 
-    # ── 未實現倉位明細（抓最新收盤價計算損益） ──
-    if combos:
-        blocks.append(_div())
-        # 收集所有 OPEN 倉位的 stock_id
-        open_ids: set = set()
-        for v in combos.values():
-            for t in v.get('trades', []):
-                if t.get('result') == 'OPEN':
-                    open_ids.add(t['stock_id'])
-
-        latest_prices: dict = {}
-        price_date = ''
-        if open_ids:
-            try:
-                from finmind_client import get_dataloader
-                from datetime import date as _date
-                dl  = get_dataloader()
-                today_str = _date.today().strftime('%Y-%m-%d')
-                # 往回找最近 5 個交易日
-                from datetime import timedelta
-                for delta in range(5):
-                    d = (_date.today() - timedelta(days=delta)).strftime('%Y-%m-%d')
-                    for sid in list(open_ids):
-                        if sid in latest_prices:
-                            continue
-                        df = dl.taiwan_stock_daily(stock_id=sid, start_date=d, end_date=d)
-                        if df is not None and not df.empty:
-                            latest_prices[sid] = float(df.iloc[0]['close'])
-                            price_date = d.replace('-', '/')
-                    if len(latest_prices) == len(open_ids):
-                        break
-            except Exception as e:
-                print(f"  ⚠️  抓最新收盤價失敗：{e}")
-
-        blocks += _open_positions_blocks(combos, latest_prices, price_date)
+    blocks.append(_div())
+    blocks += _open_positions_blocks(combos)
 
     # 上傳（Notion 單次上限 100 blocks，分批）
     page = notion.pages.create(

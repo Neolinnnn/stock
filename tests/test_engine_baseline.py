@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
 import backtest_entry_lab as lab
-from position_tracker import _step_holding
+from position_tracker import step_holding
 
 FIXTURES = Path(__file__).parent / 'fixtures'
 LIVE = json.loads((FIXTURES / 'engine_live_positions.json').read_text(encoding='utf-8'))
@@ -35,9 +35,9 @@ def test_live_positions_replay(p):
     for d, c, m in zip(df['date'], df['close'], ma10):
         if d <= p['entry_date']:
             continue
-        out = _step_holding(pos, c, None if pd.isna(m) else m)
+        out = step_holding(pos, c, None if pd.isna(m) else m)
         if out:
-            assert (d, out['exit_reason']) == (p['exit_date'], p['exit_reason'])
+            assert (d, out) == (p['exit_date'], p['exit_reason'])
             return
     pytest.fail('重放後沒有出場')
 

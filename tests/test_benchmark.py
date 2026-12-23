@@ -51,6 +51,14 @@ def test_ret_pct_snaps_to_nearest_trading_days_during_halt():
     assert b.ret_pct('20250611', '20250613') is None
 
 
+def test_open_ret_pct_exit_during_halt_uses_last_price_before_exit():
+    """策略在 0050 停牌期間賣出：取停牌前最後收盤，不可用復牌後的價格。"""
+    b = Benchmark(SPLIT_BARS)
+    assert math.isclose(b.open_ret_pct('20250609', '20250619'), (47.5 / 46.5 - 1) * 100)   # 有開盤：開盤 → 開盤
+    assert math.isclose(b.open_ret_pct('20250609', '20250612'), (188.65 / 186.0 - 1) * 100)
+    assert b.open_ret_pct('20250612', '20250613') is None   # 整段都在停牌期間
+
+
 def test_ret_pct_missing_dates_and_out_of_range():
     b = Benchmark(SPLIT_BARS)
     assert b.ret_pct(None, '20250619') is None

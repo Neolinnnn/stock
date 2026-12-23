@@ -52,6 +52,9 @@ def test_agents_page_palette():
     """靜態頁連到共用色票；單檔預覽不在 docs/ 底下，須內嵌。"""
     from agents.build_preview import _render
     data = {'date': '20261223'}
-    assert '../assets/theme.css' in _render(data, None, ['20261223'], back_link=True)
+    page = _render(data, None, ['20261223'], back_link=True)
+    assert '../assets/theme.css' in page and '../assets/dashboard.css' in page and '← 回主站' in page
+    assert not re.search(r'--(bg|card|text|green|red)\s*:', page)
     preview = _render(data, None, ['20261223'], back_link=False)
-    assert 'assets/theme' not in preview and '--card:#161a22' in preview and 'stock-theme' in preview
+    assert '../assets/' not in preview and '回主站' not in preview
+    assert '--card:#161a22' in preview and '.sdash .quotebar' in preview and 'stock-theme' in preview

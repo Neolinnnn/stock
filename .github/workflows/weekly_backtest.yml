@@ -1,6 +1,6 @@
 name: 每週回測更新
 
-# 回測頁 18 份結果更新到最新（scripts/backtest_all.py）。
+# 回測頁 12 份結果更新到最新（scripts/backtest_all.py）。
 # 只在當週最後一個交易日執行（週五休市則提前，見 scripts/trading_calendar.py）。
 # 與日掃描分開、排在晚間：FinMind 額度以小時計，日掃描會用盡當下額度，
 # 接在同一個 job 跑會抓價失敗（2026-09-24 實測 15 檔被拒，由安全閥中止未發佈）。
@@ -76,7 +76,7 @@ jobs:
           # -X theirs：rebase 時 theirs 才是本 job 的 commit（ours 是 main），衝突時保留剛產出的結果
           pushed=false
           for i in 1 2 3; do
-            if git pull --rebase -X theirs origin main && git push; then pushed=true; break; fi
+            if git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push; then pushed=true; break; fi   # 在分支上手動跑時推回該分支
             git rebase --abort 2>/dev/null || true
             echo "Push 失敗，第 ${i} 次重試..."
             sleep $((i * 5))

@@ -37,6 +37,16 @@ def test_indicators_importable_from_scan(tmp_path):
     assert r.returncode == 0, r.stderr[-800:]
 
 
+def test_suspended_stock_does_not_fill_with_old_bar():
+    """停牌個股拿到的是前一根 K 棒，不可當成今日開盤價成交；當日有 K 棒的照常。"""
+    gate = {'signal': 'BUY', 'price': 101.0, 'ma5': 100.0, 'ma10': 100.0, 'ma20': 98.0, 'ma60': 95.0, 'open': 100.5}
+    summary = {'strong_sectors': [], 'sectors': {'X': {'stocks': [{'id': 'A', 'name': 'A', **gate}, {'id': 'B', 'name': 'B', **gate}]}}}
+    results = {'X': [_res('A', '2026-12-24', None), _res('B', '2026-12-23', None)]}
+    lookup, gate_buys = ds['positions_input'](summary, results, '2026-12-24', True)
+    assert list(lookup) == ['A'] and lookup['A']['open'] == 100.5
+    assert [g['id'] for g in gate_buys] == ['A', 'B']
+
+
 def _res(sid, price_date, chip_date):
     return {'id': sid, 'price_date': price_date,
             'chip': {'date': chip_date, '合計': 1} if chip_date else {}}
