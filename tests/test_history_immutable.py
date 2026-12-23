@@ -32,7 +32,8 @@ def changed_paths(old, new, path=''):
     if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         return [p for i, (a, b) in enumerate(zip(old, new))
                 for p in changed_paths(a, b, f'{path}[{i}]')]
-    return [] if old == new else [path]
+    both_nan = old != old and new != new    # NaN 不等於自己，兩邊都是 NaN 才算沒改
+    return [] if old == new or both_nan else [path]
 
 
 def history_rewrites(root, today):
@@ -51,9 +52,8 @@ def history_rewrites(root, today):
         if not path.exists():
             problems.append(f'{name} 被刪除')
             continue
-        # NaN 讀成字串：float 的 NaN 不等於自己，會把沒改的值當成改寫
-        changed = changed_paths(json.loads(git(root, 'show', f'{base}:{name}'), parse_constant=str),
-                                json.loads(path.read_text(encoding='utf-8'), parse_constant=str))
+        changed = changed_paths(json.loads(git(root, 'show', f'{base}:{name}')),
+                                json.loads(path.read_text(encoding='utf-8')))
         if changed:
             where = '、'.join(p.lstrip('.') for p in changed[:3])
             problems.append(f'{name} 改了 {len(changed)} 處原有內容：{where}')
@@ -129,8 +129,9 @@ def test_unchanged_nan_is_not_a_rewrite(repo):
     git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
     write(repo, '20260511', {**OLD, 'rsi': float('nan'), 'chip': 5})
     assert history_rewrites(repo, TODAY) == []
-    write(repo, '20260511', {**OLD, 'rsi': 50.0})
-    assert len(history_rewrites(repo, TODAY)) == 1
+    for rewritten in (50.0, 'NaN', None):
+        write(repo, '20260511', {**OLD, 'rsi': rewritten})
+        assert len(history_rewrites(repo, TODAY)) == 1
 
 
 @pytest.mark.parametrize('line, allowed', [
