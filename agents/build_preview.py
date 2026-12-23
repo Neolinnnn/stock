@@ -336,7 +336,7 @@ function renderStocks(){
       <td>${actionTag(st.decision.action)}</td></tr>`).join('');
   document.getElementById('stock-list').innerHTML=`
     <div class="sbar"><div class="section-title">選族群與個股</div>
-      <input class="hsearch" id="h-search" list="stk-list" placeholder="搜尋代號或名稱" aria-label="搜尋個股" autocomplete="off" onchange="searchJump(this)">
+      <input class="hsearch" id="h-search" list="stk-list" placeholder="搜尋代號或名稱" aria-label="搜尋個股" autocomplete="off" onchange="searchJump(this)" onkeydown="if(event.key==='Enter')searchJump(this)">
       <datalist id="stk-list">${DATA.sectors.flatMap(s=>s.stocks.map(st=>`<option value="${st.id} ${esc(st.name)}">${esc(s.name)}</option>`)).join('')}</datalist></div>
     <div class="pills secs">${pills}</div>
     <div class="synth"><span><b>${esc(sec.name)}</b> <span class="${scoreClass(sec.sector_score)}">${sec.verdict} ${sec.sector_score}</span></span>
