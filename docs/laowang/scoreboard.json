@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22 21:01",
+ "generated_at": "2026-12-23 21:12",
  "horizons": [
   5,
   10
@@ -8,9 +8,9 @@
  "summary": {
   "overall": {
    "5": {
-    "n": 26,
-    "hit": 18,
-    "rate": 69.2,
+    "n": 28,
+    "hit": 20,
+    "rate": 71.4,
     "small_sample": false
    },
    "10": {
@@ -21,25 +21,11 @@
    }
   },
   "by_kind": {
-   "支撐": {
-    "5": {
-     "n": 5,
-     "hit": 3,
-     "rate": 60.0,
-     "small_sample": true
-    },
-    "10": {
-     "n": 5,
-     "hit": 3,
-     "rate": 60.0,
-     "small_sample": true
-    }
-   },
    "看多": {
     "5": {
-     "n": 12,
-     "hit": 9,
-     "rate": 75.0,
+     "n": 13,
+     "hit": 10,
+     "rate": 76.9,
      "small_sample": false
     },
     "10": {
@@ -62,20 +48,34 @@
      "rate": 22.2,
      "small_sample": true
     }
-   }
-  },
-  "by_basis": {
-   "破底翻": {
+   },
+   "支撐": {
     "5": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 6,
+     "hit": 4,
+     "rate": 66.7,
      "small_sample": true
     },
     "10": {
-     "n": 0,
-     "hit": 0,
-     "rate": null,
+     "n": 5,
+     "hit": 3,
+     "rate": 60.0,
+     "small_sample": true
+    }
+   }
+  },
+  "by_basis": {
+   "多方缺口": {
+    "5": {
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
+     "small_sample": true
+    },
+    "10": {
+     "n": 1,
+     "hit": 1,
+     "rate": 100.0,
      "small_sample": true
     }
    },
@@ -90,6 +90,34 @@
      "n": 2,
      "hit": 0,
      "rate": 0.0,
+     "small_sample": true
+    }
+   },
+   "四海遊龍": {
+    "5": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "small_sample": true
+    },
+    "10": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "small_sample": true
+    }
+   },
+   "破底翻": {
+    "5": {
+     "n": 2,
+     "hit": 2,
+     "rate": 100.0,
+     "small_sample": true
+    },
+    "10": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
      "small_sample": true
     }
    },
@@ -177,20 +205,6 @@
      "small_sample": true
     }
    },
-   "多方缺口": {
-    "5": {
-     "n": 1,
-     "hit": 1,
-     "rate": 100.0,
-     "small_sample": true
-    },
-    "10": {
-     "n": 1,
-     "hit": 1,
-     "rate": 100.0,
-     "small_sample": true
-    }
-   },
    "反彈訊號": {
     "5": {
      "n": 1,
@@ -251,9 +265,9 @@
   "by_target": {
    "TAIEX": {
     "5": {
-     "n": 23,
-     "hit": 16,
-     "rate": 69.6,
+     "n": 25,
+     "hit": 18,
+     "rate": 72.0,
      "small_sample": false
     },
     "10": {
@@ -261,6 +275,34 @@
      "hit": 9,
      "rate": 39.1,
      "small_sample": false
+    }
+   },
+   "3037": {
+    "5": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "small_sample": true
+    },
+    "10": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "small_sample": true
+    }
+   },
+   "2464": {
+    "5": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "small_sample": true
+    },
+    "10": {
+     "n": 0,
+     "hit": 0,
+     "rate": null,
+     "small_sample": true
     }
    },
    "2327": {
@@ -295,12 +337,12 @@
  },
  "status_count": {
   "5": {
-   "pending": 2,
-   "hit": 18,
+   "pending": 5,
+   "hit": 20,
    "miss": 8
   },
   "10": {
-   "pending": 2,
+   "pending": 7,
    "miss": 14,
    "hit": 12
   }
@@ -309,26 +351,145 @@
   "2327": {
    "name": "國巨",
    "first": "2026-06-23",
-   "last": "2026-12-22",
-   "days": 125,
-   "finmind_through": "2026-12-17"
+   "last": "2026-12-23",
+   "days": 126,
+   "finmind_through": "2026-12-23"
+  },
+  "2464": {
+   "name": "",
+   "first": "2026-11-03",
+   "last": "2026-12-23",
+   "days": 37,
+   "finmind_through": "2026-12-23"
+  },
+  "3037": {
+   "name": "欣興",
+   "first": "2026-08-13",
+   "last": "2026-12-23",
+   "days": 90,
+   "finmind_through": "2026-12-23"
   },
   "TAIEX": {
    "name": "加權指數",
    "first": "2025-01-17",
-   "last": "2026-12-22",
-   "days": 467,
-   "finmind_through": "2026-12-17"
+   "last": "2026-12-23",
+   "days": 468,
+   "finmind_through": "2026-12-23"
   },
   "TPEx": {
    "name": "櫃買指數",
    "first": "2025-11-10",
-   "last": "2026-12-22",
-   "days": 272,
-   "finmind_through": "2026-12-17"
+   "last": "2026-12-23",
+   "days": 273,
+   "finmind_through": "2026-12-23"
   }
  },
  "calls": [
+  {
+   "id": "2026-12-22-taiex-rebound-continues",
+   "date": "2026-12-22",
+   "target": "TAIEX",
+   "kind": "看多",
+   "basis": "多方缺口",
+   "statement": "昨天大漲、今天大跌都不用管，12/17 多方缺口沒封、5／10 日線守住，反彈趨勢不變",
+   "source": "rules.md §4-4、§12（12/22）",
+   "date_note": "盤中錄影，以播出日 12/22 收盤當基準",
+   "target_name": "加權指數",
+   "results": {
+    "5": {
+     "status": "pending",
+     "detail": "還差 4 個交易日"
+    },
+    "10": {
+     "status": "pending",
+     "detail": "還差 9 個交易日"
+    }
+   }
+  },
+  {
+   "id": "2026-12-22-3037-rebound-over",
+   "date": "2026-12-22",
+   "target": "3037",
+   "kind": "看空",
+   "basis": "反彈結束",
+   "statement": "欣興收盤若封閉 12/17 缺口、跌破三短均就是三生無奈，反彈結束，往下測 12/16 低點",
+   "source": "rules.md §4-3、§12（12/22）",
+   "date_note": "盤中錄影的條件句；12/22 收盤 586 已封閉缺口（600）並跌破三短均，條件在基準日成立",
+   "target_name": "欣興",
+   "results": {
+    "5": {
+     "status": "pending",
+     "detail": "還差 4 個交易日"
+    },
+    "10": {
+     "status": "pending",
+     "detail": "還差 9 個交易日"
+    }
+   }
+  },
+  {
+   "id": "2026-12-18-taiex-gap-36947",
+   "date": "2026-12-18",
+   "target": "TAIEX",
+   "kind": "支撐",
+   "basis": "多方缺口",
+   "statement": "12/17 多方缺口（下緣 36,947）是反彈唯一要看的支撐，封閉就轉弱",
+   "source": "rules.md §4-4、§11（12/18）",
+   "level": 36947.41,
+   "target_name": "加權指數",
+   "results": {
+    "5": {
+     "status": "pending",
+     "detail": "還差 2 個交易日"
+    },
+    "10": {
+     "status": "pending",
+     "detail": "還差 7 個交易日"
+    }
+   }
+  },
+  {
+   "id": "2026-12-18-taiex-breakaway-gap",
+   "date": "2026-12-18",
+   "target": "TAIEX",
+   "kind": "看多",
+   "basis": "多方缺口",
+   "statement": "12/17 出現第一個多方缺口（突破缺口），下跌趨勢反轉，缺口沒封閉反彈就會持續",
+   "source": "rules.md §4-4、§11（12/18）",
+   "date_note": "盤中錄影，以播出日 12/18 收盤當基準",
+   "target_name": "加權指數",
+   "results": {
+    "5": {
+     "status": "pending",
+     "detail": "還差 2 個交易日"
+    },
+    "10": {
+     "status": "pending",
+     "detail": "還差 7 個交易日"
+    }
+   }
+  },
+  {
+   "id": "2026-12-18-2464-four-seas",
+   "date": "2026-12-18",
+   "target": "2464",
+   "kind": "看多",
+   "basis": "四海遊龍",
+   "statement": "盟立跳空站上所有均線（四海遊龍），弱勢股重新長線翻多，短線上漲力道特別強",
+   "source": "rules.md §4-2、§11（12/18 今日我最熱）",
+   "date_note": "盤中錄影，以播出日 12/18 收盤當基準",
+   "target_name": "",
+   "results": {
+    "5": {
+     "status": "pending",
+     "detail": "還差 2 個交易日"
+    },
+    "10": {
+     "status": "pending",
+     "detail": "還差 7 個交易日"
+    }
+   }
+  },
   {
    "id": "2026-12-16-taiex-stop-34848",
    "date": "2026-12-16",
@@ -341,12 +502,20 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "pending",
-     "detail": "還差 1 個交易日"
+     "base_date": "2026-12-16",
+     "base_close": 36866.52,
+     "end_date": "2026-12-23",
+     "end_close": 37271.13,
+     "change_pct": 1.1,
+     "level": 34848,
+     "min_close": 37271.13,
+     "min_date": "2026-12-23",
+     "broken_on": null,
+     "status": "hit"
     },
     "10": {
      "status": "pending",
-     "detail": "還差 6 個交易日"
+     "detail": "還差 5 個交易日"
     }
    }
   },
@@ -361,12 +530,16 @@
    "target_name": "加權指數",
    "results": {
     "5": {
-     "status": "pending",
-     "detail": "還差 1 個交易日"
+     "base_date": "2026-12-16",
+     "base_close": 36866.52,
+     "end_date": "2026-12-23",
+     "end_close": 37271.13,
+     "change_pct": 1.1,
+     "status": "hit"
     },
     "10": {
      "status": "pending",
-     "detail": "還差 6 個交易日"
+     "detail": "還差 5 個交易日"
     }
    }
   },
@@ -1148,6 +1321,72 @@
   }
  ],
  "unscored": [
+  {
+   "id": "2026-12-18-6285-four-seas",
+   "date": "2026-12-18",
+   "target": "6285",
+   "kind": "看多",
+   "basis": "四海遊龍",
+   "statement": "啟碁同為跳空四海遊龍，之後陸續上漲；成交量持續放大才續有高點，量縮就休息整理",
+   "source": "rules.md §4-2、§11（12/18，與盟立同型態舉例）",
+   "target_name": "",
+   "unscored_reason": "舉例描述已發生的漲勢（昨日漲停），往後附量能條件，不是收盤可驗證的判斷"
+  },
+  {
+   "id": "2026-12-18-2049-four-seas",
+   "date": "2026-12-18",
+   "target": "2049",
+   "kind": "看多",
+   "basis": "四海遊龍",
+   "statement": "上銀同為跳空四海遊龍；成交量持續放大才續有高點，量縮就休息整理",
+   "source": "rules.md §4-2、§11（12/18，與盟立同型態舉例）",
+   "target_name": "",
+   "unscored_reason": "舉例描述已發生的漲勢（盤中觸及漲停），往後附量能條件，不是收盤可驗證的判斷"
+  },
+  {
+   "id": "2026-12-18-nasdaq-gap",
+   "date": "2026-12-18",
+   "target": "那斯達克",
+   "kind": "看多",
+   "basis": "多方缺口",
+   "statement": "那斯達克、費半 12/17 封閉空方缺口、站上三短均並出現多方缺口，短線翻多、往季線挑戰",
+   "source": "rules.md §4-3、§11（12/18）",
+   "target_name": "",
+   "unscored_reason": "美股指數，repo 沒有價格資料"
+  },
+  {
+   "id": "2026-12-22-0050-hold",
+   "date": "2026-12-22",
+   "target": "0050",
+   "kind": "看多",
+   "basis": "多方缺口",
+   "statement": "短線 0050 不用出場，多方缺口（86.5～88.3）沒封就繼續往季線反彈",
+   "source": "rules.md §4-4、§12（12/22）",
+   "target_name": "",
+   "unscored_reason": "跟同一天的加權指數判斷依據相同、走勢幾乎一樣，避免同一個判斷算兩次"
+  },
+  {
+   "id": "2026-12-22-4919-four-seas",
+   "date": "2026-12-22",
+   "target": "4919",
+   "kind": "看多",
+   "basis": "四海遊龍",
+   "statement": "新唐漲停突破季線（四海遊龍），量能維持 2 萬張以上短線才有高點，快速量縮就轉弱",
+   "source": "rules.md §4-2、§12（12/22 今日我最熱）",
+   "target_name": "新唐",
+   "unscored_reason": "往後附量能條件，不是收盤可驗證的判斷（比照 12/18 啟碁、上銀）"
+  },
+  {
+   "id": "2026-12-22-nasdaq-gap",
+   "date": "2026-12-22",
+   "target": "那斯達克",
+   "kind": "看多",
+   "basis": "多方缺口",
+   "statement": "那斯達克、費半守住多方缺口就持續反彈、往季線挑戰",
+   "source": "rules.md §12（12/22）",
+   "target_name": "",
+   "unscored_reason": "美股指數，repo 沒有價格資料"
+  },
   {
    "id": "2025-05-13-taiex-ma60",
    "date": "2025-05-13",
