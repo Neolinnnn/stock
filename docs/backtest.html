@@ -234,7 +234,7 @@ function setPeriod(){
 
   const pd = DATA.periods[CUR_PERIOD];
   if(!pd) return;
-  if(!CUR_COMBO) CUR_COMBO = pd.best_combo;
+  if(!CUR_COMBO) CUR_COMBO = pd.best_combo || 'CURRENT';   // 各出場方式都不足 5 筆時沒有最佳
 
   renderHero(pd);
   renderComboGrid(pd);

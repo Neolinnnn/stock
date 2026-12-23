@@ -805,6 +805,27 @@ def check_freshness(today_iso, all_results):
     return ok, msg
 
 
+def positions_input(summary, all_results, today_iso, taiex_bull):
+    """持倉追蹤的輸入：(今日價格表, 通過閘門的新訊號)。
+
+    停牌個股拿到的是前一根 K 棒，不放進價格表：掛單順延、持有中不推進，與回測引擎一致。
+    """
+    traded = {r['id'] for results in all_results.values() for r in results if r.get('price_date') == today_iso}
+    strong_set = set(summary.get('strong_sectors', []))
+    lookup, gate_buys = {}, []
+    for sector, data in summary['sectors'].items():
+        # 族群強勢閘門：REQUIRE_STRONG_SECTOR=False 時不過濾
+        sector_strong = (not REQUIRE_STRONG_SECTOR) or (sector in strong_set)
+        for st in data['stocks']:
+            if st['id'] in traded:
+                lookup[st['id']] = {k: st.get(k) for k in ('open', 'price', 'ma5', 'ma10', 'ma20', 'ma60')}
+            if sector_strong and rules.passes_gate(st, taiex_bull):
+                gate_buys.append({'id': st['id'], 'name': st['name'],
+                                  'price': st.get('price'), 'sector': sector,
+                                  'sharpe': st.get('cv_sharpe')})
+    return lookup, gate_buys
+
+
 def drop_stale_chips(today_iso, all_results):
     """法人資料日期早於當日的個股清空籌碼，不沿用前一日（回傳清空檔數）。
 
@@ -949,21 +970,7 @@ def run_daily_scan(allow_stale=False):
     try:
         from position_tracker import exit_text, market_label, update_positions
         taiex_close, taiex_ma60, taiex_bull = fetch_taiex_ma60()
-        strong_set = set(summary.get('strong_sectors', []))
-        scan_lookup, gate_buys = {}, []
-        for sector, data in summary['sectors'].items():
-            # 族群強勢閘門：REQUIRE_STRONG_SECTOR=False 時不過濾
-            sector_strong = (not REQUIRE_STRONG_SECTOR) or (sector in strong_set)
-            for st in data['stocks']:
-                scan_lookup[st['id']] = {
-                    'open': st.get('open'), 'price': st.get('price'), 'ma5': st.get('ma5'),
-                    'ma10': st.get('ma10'), 'ma20': st.get('ma20'),
-                    'ma60': st.get('ma60'),
-                }
-                if sector_strong and rules.passes_gate(st, taiex_bull):
-                    gate_buys.append({'id': st['id'], 'name': st['name'],
-                                      'price': st.get('price'), 'sector': sector,
-                                      'sharpe': st.get('cv_sharpe')})
+        scan_lookup, gate_buys = positions_input(summary, all_results, today_iso, taiex_bull)
         track = update_positions(today, scan_lookup, taiex_bull, gate_buys)
         summary['positions'] = {
             'taiex_bull': taiex_bull, 'taiex_close': taiex_close, 'taiex_ma60': taiex_ma60,
