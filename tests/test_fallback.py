@@ -220,7 +220,7 @@ CLOSED = {'T86': {'stat': '很抱歉，沒有符合條件的資料!'}, 'dailyTra
 
 def test_institutional_matches_finmind_shape_and_skips_holidays(monkeypatch, no_quota):
     seen = _official(monkeypatch, {
-        'T86?date=20251128': _twse_day(A), 'dailyTrade?type=Daily&sect=AL&date=2025/11/28': _tpex_day(B),
+        'T86?date=20251128': _twse_day(A), 'dailyTrade?type=Daily&sect=EW&date=2025/11/28': _tpex_day(B),
         'T86?date=20251201': CLOSED['T86'], 'date=2025/12/01': CLOSED['dailyTrade']})
     kw = dict(start_date='2025-11-28', end_date='2025-12-01')
     df = datafeed.finmind_fetch('taiwan_stock_institutional_investors', stock_id='2330', **kw)
