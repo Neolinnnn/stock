@@ -52,9 +52,8 @@ Apps Script（gas/dispatch.gs，交易日 20:15～20:45）
 
 | 頁面 | 內容 |
 |------|------|
-| `index.html` | 今日掃描、行動清單、族群輪動、策略實驗室 |
+| `index.html` | 今日掃描、行動清單、族群輪動、個股分析（含戰情儀表板）、策略實驗室 |
 | `backtest.html` | 回測結果（全部 BUY／只進行動清單兩種來源） |
-| `stock_dashboard.html` | AI 個股戰情儀表板 |
 | `radar.html` | 全市場動能雷達 |
 | `homework.html` | 基本面功課 |
 
