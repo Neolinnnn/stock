@@ -483,6 +483,19 @@ def picked_trades(picked: list[dict], ex: str) -> list[dict]:
     return [{'result': e['exits'][ex], 'bench': e['bench'][ex]} for e in picked]
 
 
+def no_overlap(picked: list[dict], ex: str) -> list[dict]:
+    """同一檔未出場前不重複進場（同 backtest_condition_universe.run_filter）：
+    連續幾天的重複訊號其實是同一次行情，重複計入會讓樣本數虛胖、Wilson 下界偏高。"""
+    kept, busy_until = [], {}
+    for e in sorted(picked, key=lambda e: e['sig']['date']):
+        sid, res = e['sig']['stock_id'], e['exits'][ex]
+        if e['sig']['date'] < busy_until.get(sid, ''):
+            continue
+        busy_until[sid] = res['exit'] if res else '99999999'   # 未結算＝持有至今
+        kept.append(e)
+    return kept
+
+
 def load_benchmark(refresh=False) -> Benchmark:
     """0050 日 K（同快取機制）；抓不到時回空 Benchmark，結果不含 0050 比較。"""
     try:
@@ -559,24 +572,22 @@ def main():
         if fid in FILTER_SOURCES:
             row['source'] = FILTER_SOURCES[fid]
         for ex in ['TP18SL15', 'TRAIL15', 'MA10', 'MA5HALF']:
-            row['exits'][ex] = summarize(picked_trades(picked, ex))
+            kept = no_overlap(picked, ex)
+            row['exits'][ex] = summarize(picked_trades(kept, ex))
             # walk-forward
             row['exits'][ex]['wf_front'] = summarize(
-                picked_trades([e for e in picked if e['sig']['date'] <= mid], ex))
+                picked_trades([e for e in kept if e['sig']['date'] <= mid], ex))
             row['exits'][ex]['wf_back'] = summarize(
-                picked_trades([e for e in picked if e['sig']['date'] > mid], ex))
+                picked_trades([e for e in kept if e['sig']['date'] > mid], ex))
         results[fid] = row
 
     # 評分分層
     tier_stats = {}
     for lo, hi, tier in [(5, 7, 'A(5-7分)'), (3, 4, 'B(3-4分)'), (0, 2, 'C(0-2分)')]:
         picked = [e for e in enriched if lo <= e['score'] <= hi]
-        tier_stats[tier] = {
-            'picked': len(picked),
-            'TP18SL15': summarize(picked_trades(picked, 'TP18SL15')),
-            'TRAIL15': summarize(picked_trades(picked, 'TRAIL15')),
-            'MA5HALF': summarize(picked_trades(picked, 'MA5HALF')),
-        }
+        tier_stats[tier] = {'picked': len(picked), **{
+            ex: summarize(picked_trades(no_overlap(picked, ex), ex))
+            for ex in ('TP18SL15', 'TRAIL15', 'MA5HALF')}}
 
     # ── 報告 ──
     print('\n════════ 進場過濾器 × TP18SL15 ════════')

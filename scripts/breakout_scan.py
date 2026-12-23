@@ -102,10 +102,12 @@ def load_backtest_ref() -> dict:
         b = json.loads(BACKTEST_JSON.read_text(encoding='utf-8'))
         tp, tr = b['exits']['TP18SL15'], b['exits']['TRAIL15']
         start, gen = b['period']['start'], b['generated_at']
+        after = b.get('pool_split', {}).get('after', {}).get('TRAIL15', {})   # 入池後才是可執行的績效
         return {
             'n': b['period']['signals'], 'tp18sl15_win': tp['win_rate'],
             'trail15_avg': tr['avg_ret'], 'trail15_pf': tr['profit_factor'],
             'period': f'{start[:4]}/{start[4:6]}~{gen[:4]}/{gen[5:7]}',
+            'after_n': after.get('n'), 'after_avg': after.get('avg_ret'),
         }
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f'[breakout_scan] ⚠️ 讀不到回測摘要 {BACKTEST_JSON.name}：{e}')

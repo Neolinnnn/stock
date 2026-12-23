@@ -165,3 +165,16 @@ def test_bias_ma10_filter_matches_action_list_gate():
     assert f['dist_ma10'] == pytest.approx(102 / 100.2 - 1) and fn(f, {})
     assert not fn(_features(_ohlcv(last={'close': 103.0})), {})
     assert fn(_features(_ohlcv(last={'close': 95.0})), {})   # 跌破 MA10（負乖離）也算貼近、不擋
+
+
+def test_no_overlap_skips_same_stock_until_exit():
+    """同一檔未出場前的重複訊號不算新樣本：285 筆訊號曾有約 173 筆是重複進場，Wilson 下界因此偏高。"""
+    def e(sid, day, exit_day):
+        return {'sig': {'stock_id': sid, 'date': day},
+                'exits': {'TP18SL15': {'exit': exit_day} if exit_day else None}}
+    picked = [e('A', '20260101', '20260110'), e('A', '20260105', '20260112'),   # 持有中 → 略過
+              e('B', '20260105', None), e('B', '20260301', '20260310'),          # 至今未出場 → 之後全略過
+              e('A', '20260110', '20260120')]                                     # 出場日的新訊號可進場
+    kept = lab.no_overlap(picked, 'TP18SL15')
+    assert [(x['sig']['stock_id'], x['sig']['date']) for x in kept] == [
+        ('A', '20260101'), ('B', '20260105'), ('A', '20260110')]

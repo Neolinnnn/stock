@@ -15,7 +15,9 @@
 出場：追蹤停損 15%（主）/ TP18SL15、MA5賣半+MA10清倉（對照），硬停損 -20%，最長 60 日。
 0050 同期：每筆以相同進出場日改買 0050，報酬差取平均＝excess_return（回測標準③）。
 
-範圍：84 檔追蹤池（docs/stocks/）、2024-10 起暖身、訊號期 2025-01 ~ 今。
+範圍：追蹤池（docs/stocks/）、2024-10 起暖身、訊號期 2025-01 ~ 今。
+後見之明：追蹤池是 2026-05 起才陸續選定，多半是已經漲過的股票；拿它回測 2025 年等於先知道答案。
+故另以「股票首次出現在即時報告」為界分前後兩段（pool_split），只有後段可當作可執行的績效。
 用法：python scripts/backtest_breakout_lab.py [--refresh]
 輸出：docs/breakout_lab.json + console 報告
 """
@@ -40,10 +42,23 @@ VOL_RATIO_MIN = 1.5
 DIST_MA20_MAX = 0.10
 CHIP_DAYS = 5
 EXITS = ('TRAIL15', 'TP18SL15', 'MA5HALF')
+LIVE_FROM = '20260511'    # 此日起的 daily_reports 為當日即時產出，之前為事後補建（同 docs/backtest.html）
 
 
 def load_universe() -> list[str]:
     return sorted(p.stem for p in (ROOT / 'docs' / 'stocks').glob('*.json'))
+
+
+def pool_since() -> dict:
+    """{代號: 首次出現在即時每日報告的日期}，視為該股進入追蹤池的日子。"""
+    since = {}
+    for p in sorted((ROOT / 'daily_reports').glob('2*/summary.json')):
+        if p.parent.name < LIVE_FROM:
+            continue
+        for sec in json.loads(p.read_text(encoding='utf-8')).get('sectors', {}).values():
+            for st in sec.get('stocks', []):
+                since.setdefault(st['id'], p.parent.name)
+    return since
 
 
 def taiex_bull_map(taiex: pd.DataFrame) -> dict:
@@ -134,6 +149,15 @@ def exit_stats(trades: list[dict]) -> tuple[dict, str]:
     return out, mid
 
 
+def pool_split(trades: list[dict], since: dict) -> dict:
+    """依訊號日在入池之前（before，含後見之明）或之後（after）分開統計。"""
+    parts = {'before': [], 'after': []}
+    for t in trades:
+        joined = since.get(t['sig']['stock_id'], '99999999')
+        parts['after' if t['sig']['date'] >= joined else 'before'].append(t)
+    return {k: {ex: summarize(picked_trades(v, ex)) for ex in EXITS} for k, v in parts.items()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--refresh', action='store_true')
@@ -166,6 +190,7 @@ def main():
     trades = build_trades(all_signals, ohlcv_map, bench)
     print(f'實際進場 {len(trades)} 筆（同股不重複）')
     out_exits, mid = exit_stats(trades)
+    split = pool_split(trades, pool_since())
 
     # 報告
     print('\n════════ 領頭羊突破系統 ════════')
@@ -178,6 +203,9 @@ def main():
               f"平均={s['avg_ret']}% PF={s['profit_factor']} 持有={s['avg_days']}天 vs0050={vs}")
         print(f"  walk-forward: 前段 {f.get('win_rate', 0):.0%}(n={f.get('n', 0)}) / "
               f"後段 {b.get('win_rate', 0):.0%}(n={b.get('n', 0)})")
+
+    for k, label in (('before', '入池前（後見之明）'), ('after', '入池後')):
+        print(f'{label}：' + '｜'.join(f"{ex} n={s['n']} 平均={s.get('avg_ret', '—')}%" for ex, s in split[k].items()))
 
     # 交易明細（給 UI）
     trade_rows = []
@@ -209,6 +237,7 @@ def main():
         # 0050 整段買進持有，僅供大盤背景；勝負以各出場的逐筆超額報酬（excess_return）為準
         'benchmark': bench.period(trades[0]['entry_date'], taiex['date'].max()) if trades else None,
         'exits': out_exits,
+        'pool_split': split,
         'trades': trade_rows,
     }
     (ROOT / 'docs' / 'breakout_lab.json').write_text(
