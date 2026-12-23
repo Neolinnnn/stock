@@ -332,8 +332,7 @@ def upload_backtest_results(results: dict) -> str:
     blocks = []
     blocks.append(_p(f"資料範圍：{start} ~ {end}"))
     blocks.append(_p(
-        f"總 BUY 訊號：{results.get('total_signals', 0)} 筆　"
-        f"投資上限過濾後：{results.get('signals_after_limit', 0)} 筆"
+        f"總 BUY 訊號：{results.get('total_signals', 0)} 筆"
     ))
     blocks.append(_p("* 未實現倉位（資料末端尚未觸發 TP/SL）不計入勝率統計"))
 

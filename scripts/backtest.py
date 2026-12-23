@@ -14,6 +14,9 @@ from price_adjust import adjust_bars, fetch_events
 TP_LIST = [0.15, 0.18, 0.20]
 SL_LIST = [0.10, 0.12, 0.15]
 BACKTEST_START = '20260301'
+PER_TRADE = 3000         # 每筆投入
+MAX_PER_STOCK = 10000    # 同一檔同時持有的投入上限；出場後釋放
+WARMUP_DAYS = 120        # 起始日前多抓的日曆天數：動能標籤需 60 根 K 棒、均線出場需 MA10
 
 
 # ── 工具函式 ──────────────────────────────────────────────────────────────────
@@ -319,27 +322,40 @@ def filter_bias_ma10(signals: list[dict], price_data: dict, max_bias: float = 2.
     return out
 
 
-def apply_position_limits(
-    signals: list[dict],
-    per_trade: float = 3000,
-    max_per_stock: float = 10000,
-) -> list[dict]:
-    """
-    為每筆訊號計算實際投入金額（考慮累計上限）。
-    回傳含 'amount' 欄位的訊號清單；累積已達上限的個股跳過。
-    """
-    stock_invested: dict[str, float] = {}
-    result = []
-    for sig in signals:
-        sid = sig['stock_id']
-        invested = stock_invested.get(sid, 0.0)
-        remaining = max_per_stock - invested
-        if remaining <= 0:
-            continue
-        amount = min(per_trade, remaining)
-        stock_invested[sid] = invested + amount
-        result.append({**sig, 'amount': amount})
-    return result
+def _ema(values: list[float], span: int) -> list[float]:
+    """同 pandas ewm(span, adjust=False)。"""
+    a = 2 / (span + 1)
+    out = [values[0]]
+    for v in values[1:]:
+        out.append(a * v + (1 - a) * out[-1])
+    return out
+
+
+def signal_tags(sig: dict, bars: dict) -> dict:
+    """訊號日當天的參考訊號，定義與線上一致，供網頁交易紀錄標示：
+      momentum    動能進場：量比≥1.2 或 MACD柱>0且增長（build_docs.entry_strategy）
+      dual        雙篩選：cv_sharpe≥0.3 且 cv_win_rate≥0.4
+      action_list 今日行動清單：雙篩選＋乖離MA10≤2%（filter_bias_ma10）
+    值為 True/False；訊號日前股價不足以判定時為 None（前端顯示「?」），不當成未命中。"""
+    dual = sig['cv_sharpe'] >= 0.3 and sig['cv_win_rate'] >= 0.4
+    days = [d for d in sorted(bars) if d <= sig['date'] and bars[d]['close'] > 0]
+    if not days or days[-1] != sig['date']:
+        return {'momentum': None, 'dual': dual, 'action_list': None if dual else False}
+    closes = [bars[d]['close'] for d in days]
+
+    momentum = None
+    if len(days) >= 60:                    # MACD 暖身，同 backtest_entry_lab.build_features
+        vols = [bars[d].get('volume') or 0 for d in days[-20:]]
+        vma20 = sum(vols) / 20
+        macd = [f - s for f, s in zip(_ema(closes, 12), _ema(closes, 26))]
+        hist = [m - s for m, s in zip(macd, _ema(macd, 9))]
+        momentum = (vma20 > 0 and vols[-1] / vma20 >= 1.2) or (hist[-1] > 0 and hist[-1] > hist[-2])
+
+    action_list = dual
+    if dual:
+        ma10 = sum(closes[-10:]) / 10
+        action_list = (closes[-1] - ma10) / ma10 * 100 <= 2.0 if len(closes) >= 10 else None
+    return {'momentum': momentum, 'dual': dual, 'action_list': action_list}
 
 
 # ── 價格抓取 ──────────────────────────────────────────────────────────────────
@@ -348,7 +364,7 @@ def fetch_price_data(dl, stock_ids: list[str],
                      start: str, end: str) -> dict:
     """
     從 FinMind 批次下載 OHLC，回傳含息還原價（除權息、減資、分割、面額變更，見 price_adjust）：
-    {stock_id: {date_str: {'open','high','low','close': float}}}
+    {stock_id: {date_str: {'open','high','low','close','volume': float}}}
     start/end 格式：'YYYY-MM-DD'
     FinMind 欄名：max=high, min=low
     股價或事件表任一抓取失敗即回空資料（backtest_all 據此中止，不發佈半還原的結果）。
@@ -368,6 +384,7 @@ def fetch_price_data(dl, stock_ids: list[str],
                     'high' : float(row.get('max', row['open'])),
                     'low'  : float(row.get('min', row['close'])),
                     'close': float(row['close']),
+                    'volume': float(row.get('Trading_Volume') or 0),
                 }
                 for _, row in df.iterrows()
             }
@@ -389,7 +406,7 @@ def get_sorted_trading_days(price_data: dict) -> list[str]:
 # ── 完整回測 ──────────────────────────────────────────────────────────────────
 
 def run_backtest_combo(
-    signals_with_amount: list[dict],
+    signals: list[dict],
     price_data: dict,
     trading_days: list[str],
     tp: float,
@@ -401,14 +418,15 @@ def run_backtest_combo(
     """
     執行單一 (TP, SL) 組合的完整回測。fixed=True 用固定停利停損（收盤判斷），否則追蹤止損。
     ma_exit=True 改用均線分批出場（忽略 tp/sl）。
+    同一檔可重複買入，但同時持有的投入不超過 MAX_PER_STOCK；各組合出場日不同，故在此逐筆判斷。
     bench 有值時，已出場交易附 bench_return_pct（同一進出場日買 0050 的報酬）。
     回傳 {'stats': {...}, 'trades': [...]}
     """
     trades = []
-    for sig in signals_with_amount:
+    lots: dict[str, list[dict]] = {}   # 各股已進場的交易，用來計算進場日仍持有的投入
+    for sig in sorted(signals, key=lambda s: s['date']):
         sid = sig['stock_id']
         signal_date = sig['date']
-        amount = sig['amount']
 
         # 找進場日（訊號日的下一交易日）
         entry_date = calc_next_trading_day(signal_date, trading_days)
@@ -423,6 +441,12 @@ def run_backtest_combo(
             continue
         entry_price = entry_info['open']
         if entry_price <= 0 or math.isnan(entry_price):
+            continue
+
+        held = sum(t['amount'] for t in lots.get(sid, [])
+                   if not t['exit_date'] or t['exit_date'] >= entry_date)
+        amount = min(PER_TRADE, MAX_PER_STOCK - held)
+        if amount <= 0:
             continue
 
         # 收集進場日之後的 OHLC 序列
@@ -455,12 +479,13 @@ def run_backtest_combo(
         if bench is not None and trade['exit_date']:
             trade['bench_return_pct'] = bench.ret_pct(entry_date, trade['exit_date'])
         trades.append(trade)
+        lots.setdefault(sid, []).append(trade)
 
     return {'stats': calc_stats(trades), 'trades': trades}
 
 
 def run_all_backtests(
-    signals_with_amount: list[dict],
+    signals: list[dict],
     price_data: dict,
     trading_days: list[str],
     fixed: bool = False,
@@ -472,7 +497,7 @@ def run_all_backtests(
         for sl in SL_LIST:
             key = f"TP{int(tp*100)}_SL{int(sl*100)}"
             print(f"  🔄 回測 {key} ...")
-            result = run_backtest_combo(signals_with_amount, price_data, trading_days, tp, sl, fixed,
+            result = run_backtest_combo(signals, price_data, trading_days, tp, sl, fixed,
                                         bench=bench)
             combinations[key] = result
             s = result['stats']
@@ -481,7 +506,7 @@ def run_all_backtests(
                   f"未實現 {s['open_count']}  avg報酬 {s['avg_return']:+.1f}%{vs}")
     print("  🔄 回測 MA5_MA10（跌破MA5賣半、跌破MA10清倉）...")
     combinations['MA5_MA10'] = run_backtest_combo(
-        signals_with_amount, price_data, trading_days, None, None, ma_exit=True, bench=bench)
+        signals, price_data, trading_days, None, None, ma_exit=True, bench=bench)
     return combinations
 
 
@@ -517,8 +542,7 @@ def main():
     print("\n【Step 2】抓取開盤/收盤價")
     from finmind_client import get_dataloader
     dl = get_dataloader()
-    # 往前多抓 30 天供均線（出場 MA5/MA10、乖離閘門 MA10）暖身
-    start_fmt = (datetime.strptime(args.start, '%Y%m%d') - pd.Timedelta(days=30)).strftime('%Y-%m-%d')
+    start_fmt = (datetime.strptime(args.start, '%Y%m%d') - pd.Timedelta(days=WARMUP_DAYS)).strftime('%Y-%m-%d')
     end_fmt = dt_date.today().strftime('%Y-%m-%d')
     price_data = fetch_price_data(dl, sorted({s['stock_id'] for s in signals_all}), start_fmt, end_fmt)
     trading_days = get_sorted_trading_days(price_data)
@@ -531,10 +555,8 @@ def main():
     if args.action_list:
         signals_all = signals_qual = filter_bias_ma10(signals_all, price_data)
 
-    swa_all  = apply_position_limits(signals_all)
-    swa_qual = apply_position_limits(signals_qual)
-    print(f"  全 BUY 投資上限後：{len(swa_all)} 筆　雙條件達標：{len(swa_qual)} 筆")
-    if not swa_all:
+    print(f"  全 BUY：{len(signals_all)} 筆　雙條件達標：{len(signals_qual)} 筆")
+    if not signals_all:
         print("  ❌ 無訊號，終止")
         return
 
@@ -542,18 +564,18 @@ def main():
     if args.qualified_only:
         # 只跑雙條件
         print("\n【Step 3】執行 9 組回測（雙條件達標）")
-        combos_qual = run_all_backtests(swa_qual, price_data, trading_days, args.fixed, bench)
+        combos_qual = run_all_backtests(signals_qual, price_data, trading_days, args.fixed, bench)
         combos_all  = None
     elif args.compare:
         # 兩組都跑
         print("\n【Step 3a】執行 9 組回測（全 BUY）")
-        combos_all  = run_all_backtests(swa_all,  price_data, trading_days, args.fixed, bench)
+        combos_all  = run_all_backtests(signals_all,  price_data, trading_days, args.fixed, bench)
         print("\n【Step 3b】執行 9 組回測（雙條件達標）")
-        combos_qual = run_all_backtests(swa_qual, price_data, trading_days, args.fixed, bench)
+        combos_qual = run_all_backtests(signals_qual, price_data, trading_days, args.fixed, bench)
     else:
         # 預設只跑全 BUY
         print("\n【Step 3】執行 9 組回測（全 BUY）")
-        combos_all  = run_all_backtests(swa_all,  price_data, trading_days, args.fixed, bench)
+        combos_all  = run_all_backtests(signals_all,  price_data, trading_days, args.fixed, bench)
         combos_qual = None
 
     # Step 4: 存檔
@@ -564,9 +586,10 @@ def main():
         # 0050 整段買進持有，僅供標示大盤背景；勝負以各組合 stats 的逐筆超額報酬為準
         'benchmark': bench.period(args.start, dt_date.today().strftime('%Y%m%d')),
         'total_signals':         len(signals_all),
-        'signals_after_limit':   len(swa_all),
         'qualified_signals':     len(signals_qual),
-        'qualified_after_limit': len(swa_qual),
+        # 網頁交易紀錄的參考訊號；在此計算是因為 build_backtest_docs 執行時已沒有股價
+        'signal_tags': {f"{s['stock_id']}_{s['date']}": signal_tags(s, price_data.get(s['stock_id'], {}))
+                        for s in signals_all},
         'combinations': {
             k: {'stats': v['stats'], 'trades': v['trades']}
             for k, v in (combos_all or {}).items()

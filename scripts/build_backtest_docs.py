@@ -23,13 +23,14 @@ except Exception as e:
     print(f'[WARN] 分析引擎載入失敗：{e}')
     _ANALYZER_OK = False
 
+# 停損方式須與 backtest_all.CONFIGS 的 --fixed 一致；兩種不可互相比較，故寫在標籤上
 PERIODS = [
-    ('1m',  'backtest_results.json',       '近1個月'),
-    ('3m',  'backtest_results_3m.json',    '近3個月'),
-    ('6m',  'backtest_results_6m.json',    '近6個月'),
-    ('9m',  'backtest_results_9m.json',    '近9個月'),
-    ('12m', 'backtest_results_12m.json',   '近12個月'),
-    ('36m', 'backtest_results_36m.json',   '近3年'),
+    ('1m',  'backtest_results.json',       '近1個月（追蹤停損）'),
+    ('3m',  'backtest_results_3m.json',    '近3個月（追蹤停損）'),
+    ('6m',  'backtest_results_6m.json',    '近6個月（固定停損）'),
+    ('9m',  'backtest_results_9m.json',    '近9個月（固定停損）'),
+    ('12m', 'backtest_results_12m.json',   '近12個月（固定停損）'),
+    ('36m', 'backtest_results_36m.json',   '近3年（追蹤停損）'),
 ]
 
 TRAILING = [
@@ -113,18 +114,10 @@ def _get_analysis(sid: str) -> dict:
     return d
 
 
-# ── 交易紀錄補充：現價與參考訊號 ──────────────────────────────────────────────
-# 回測結果只有進出場，這裡用本地資料回推：
-#   現價    → docs/stocks（每日更新）與 backtest_cache（回測抓價快取）取日期較新者
-#   參考訊號 → 訊號日當天的條件，定義與線上一致：
-#     雙篩選       cv_sharpe≥0.3 且 cv_win_rate≥0.4（backtest.load_buy_signals）
-#     今日行動清單 雙篩選＋乖離MA10≤2%（backtest.filter_bias_ma10）
-#     動能進場     量比≥1.2 或 MACD柱>0且增長（build_docs.entry_strategy）
-#   資料不足時為 None（前端顯示「?」），不當成未命中。
+# ── 交易紀錄補充：現價 ────────────────────────────────────────────────────────
+# 回測結果只有進出場，現價取 docs/stocks（每日更新）與 backtest_cache（回測抓價快取）日期較新者。
 
 _ohlcv_cache: dict = {}
-_summary_cache: dict = {}
-_tag_cache: dict = {}
 
 
 def _load_cache_ohlcv(sid: str) -> list[dict]:
@@ -161,74 +154,18 @@ def _latest_close(sid: str) -> dict | None:
     return best
 
 
-def _summary_buy(date: str, sid: str) -> dict | None:
-    """daily_reports/<date>/summary.json 中該股的 BUY 紀錄（同 load_buy_signals 取第一筆）。"""
-    if date not in _summary_cache:
-        path = ROOT / 'daily_reports' / date / 'summary.json'
-        buys = {}
-        if path.exists():
-            with open(path, encoding='utf-8') as f:
-                s = json.load(f)
-            for sec in s.get('sectors', {}).values():
-                for st in sec.get('stocks', []):
-                    if st.get('signal') == 'BUY' and st.get('id'):
-                        buys.setdefault(st['id'], st)
-        _summary_cache[date] = buys
-    return _summary_cache[date].get(sid)
+def pick_best(combos) -> str:
+    """最佳組合：有賺的依 勝率×平均報酬；虧損的直接比平均報酬——
+    負報酬乘上勝率時，勝率愈低分數反而愈高，曾選出勝率 0% 的組合。已結算不足 5 筆不參選。"""
+    def score(c):
+        s = c['stats']
+        if s['settled'] < 5:
+            return float('-inf')
+        return s['avg_return'] * (s['win_rate_settled'] if s['avg_return'] > 0 else 1)
+    return max(combos, key=score)['id']
 
 
-def _ema(values: list[float], span: int) -> list[float]:
-    """同 pandas ewm(span, adjust=False)。"""
-    a = 2 / (span + 1)
-    out = [values[0]]
-    for v in values[1:]:
-        out.append(a * v + (1 - a) * out[-1])
-    return out
-
-
-def _signal_tags(sid: str, date: str, action_list: bool) -> dict:
-    """訊號日 date 的參考訊號 {'momentum','dual','action_list'}，值為 True/False/None。
-    action_list=True（_al 回測）時該筆本就是依行動清單進場，直接標 True。"""
-    key = (sid, date, action_list)
-    if key in _tag_cache:
-        return _tag_cache[key]
-
-    st = _summary_buy(date, sid)
-    dual = None
-    if st is not None:
-        dual = (st.get('cv_sharpe') or 0) >= 0.3 and (st.get('cv_win_rate') or 0) >= 0.4
-
-    rows = [r for r in _load_cache_ohlcv(sid) if r['date'] <= date]
-    has_day = bool(rows) and rows[-1]['date'] == date
-    closes = [r['close'] for r in rows]
-
-    # 動能：量比與 MACD 柱，需 60 根暖身（同 backtest_entry_lab.build_features）
-    momentum = None
-    if has_day and len(rows) >= 60:
-        vols = [r['volume'] for r in rows[-20:]]
-        vma20 = sum(vols) / 20
-        vol_ok = bool(vma20) and vols[-1] / vma20 >= 1.2
-        macd = [f - s for f, s in zip(_ema(closes, 12), _ema(closes, 26))]
-        sig = _ema(macd, 9)
-        hist = [m - s for m, s in zip(macd, sig)]
-        momentum = vol_ok or (hist[-1] > 0 and hist[-1] > hist[-2])
-
-    if action_list:
-        al = True
-    elif dual is False:
-        al = False
-    elif dual and has_day and len(closes) >= 10:
-        ma10 = sum(closes[-10:]) / 10
-        al = (closes[-1] - ma10) / ma10 * 100 <= 2.0
-    else:
-        al = None
-
-    tags = {'momentum': momentum, 'dual': dual, 'action_list': al}
-    _tag_cache[key] = tags
-    return tags
-
-
-def _process_period(fname: str, label: str, action_list: bool = False) -> dict | None:
+def _process_period(fname: str, label: str) -> dict | None:
     path = ROOT / 'backtest_results' / fname
     if not path.exists():
         return None
@@ -237,7 +174,6 @@ def _process_period(fname: str, label: str, action_list: bool = False) -> dict |
 
     combos_out = {}
     all_open_ids = set()
-    signal_tags = {}   # '<stock_id>_<signal_date>' → 參考訊號；各組合共用，避免逐筆重複存
 
     for combo_id, combo_data in raw.get('combinations', {}).items():
         stats = combo_data['stats']
@@ -258,10 +194,6 @@ def _process_period(fname: str, label: str, action_list: bool = False) -> dict |
                 'signal_date': t.get('signal_date'),
                 'bench_return_pct': t.get('bench_return_pct'),
             })
-            if t.get('signal_date'):
-                tk = f"{t['stock_id']}_{t['signal_date']}"
-                if tk not in signal_tags:
-                    signal_tags[tk] = _signal_tags(t['stock_id'], t['signal_date'], action_list)
             if t['result'] == 'OPEN':
                 all_open_ids.add(t['stock_id'])
 
@@ -317,14 +249,7 @@ def _process_period(fname: str, label: str, action_list: bool = False) -> dict |
         if px:
             prices[sid] = px
 
-    # Pick best combo by win_rate * avg_return (balanced score)
-    def _score(c):
-        s = c['stats']
-        if s['settled'] < 5:
-            return 0
-        return s['win_rate_settled'] * s['avg_return']
-
-    best_id = max(combos_out.values(), key=_score)['id'] if combos_out else None
+    best_id = pick_best(combos_out.values()) if combos_out else None
 
     return {
         'label':       label,
@@ -334,7 +259,7 @@ def _process_period(fname: str, label: str, action_list: bool = False) -> dict |
         'combos':      combos_out,
         'open_analysis': open_analysis,
         'prices':      prices,
-        'signal_tags': signal_tags,
+        'signal_tags': raw.get('signal_tags', {}),   # '<stock_id>_<signal_date>' → 參考訊號（backtest.signal_tags）
     }
 
 
@@ -343,8 +268,7 @@ def build(suffix: str = '', dest_name: str = 'backtest_summary.json'):
     out = {'periods': {}}
 
     for key, fname, label in PERIODS + TRAILING:
-        result = _process_period(fname.replace('.json', suffix + '.json'), label,
-                                 action_list=(suffix == '_al'))
+        result = _process_period(fname.replace('.json', suffix + '.json'), label)
         if result:
             out['periods'][key] = result
             print(f'  [{key}] {label} — {len(result["combos"])} 組合, '

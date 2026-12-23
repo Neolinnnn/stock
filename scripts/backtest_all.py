@@ -49,7 +49,7 @@ def start_of(months: int, today: date) -> str:
 def main() -> int:
     today = date.today()
     earliest = min(start_of(m, today) for _, m, _ in CONFIGS)
-    fetch_from = (pd.Timestamp(earliest) - pd.Timedelta(days=30)).strftime('%Y-%m-%d')
+    fetch_from = (pd.Timestamp(earliest) - pd.Timedelta(days=backtest.WARMUP_DAYS)).strftime('%Y-%m-%d')
     cache: dict = {}
     fetch = backtest.fetch_price_data
 
