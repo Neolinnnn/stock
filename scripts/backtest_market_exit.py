@@ -81,7 +81,7 @@ def hold_stats(closes: list[float]) -> dict:
     return {'port_ret': round((closes[-1] / closes[0] - 1) * 100, 1), 'port_dd': round(worst * 100, 1)}
 
 
-def _run(hits: list[tuple], dates: list[str], sim, bench: dict[str, float]) -> dict:
+def _run(hits: list[tuple], dates: list[str], sim, bench: dict[str, dict]) -> dict:
     """持倉上限內的交易統計＋投組報酬與回撤＋每筆對 0050 同期的平均超額（百分點，兩邊各扣成本）。"""
     trades, _, port = lab.simulate_capped(hits, rules.MAX_CONCURRENT, sim=sim, dates=dates)
     series = {s.id: s for _, s, _, _ in hits}
@@ -91,15 +91,18 @@ def _run(hits: list[tuple], dates: list[str], sim, bench: dict[str, float]) -> d
             continue
         s = series[tr['id']]
         e = s.idx[tr['date']] + 1
-        hold = bench[s.dates[e + tr['days']]] / bench[s.dates[e]] - 1
+        # 0050 與個股同時點成交：大盤出場在開盤，其餘進出場在收盤
+        exit_px = bench['open' if tr['why'] == 'MARKET' else 'close'][s.dates[e + tr['days']]]
+        hold = exit_px / bench['close'][s.dates[e]] - 1
         excess.append(tr['ret'] * 100 - (hold * 100 - rules.BENCH_COST_PCT))
     return {**lab.summarize(trades), **port,
             'market_exits': sum(tr['why'] == 'MARKET' for tr in trades),
             'excess': round(sum(excess) / len(excess), 2) if excess else None}
 
 
-def compare(hits: list[tuple], dates: list[str], flags: tuple[set, set, set], bench: dict[str, float]) -> dict:
-    """hits：[(訊號日, 個股序列, 索引, CV 夏普)]，已過個股條件、未套大盤條件；bench：{日期: 0050 收盤}。"""
+def compare(hits: list[tuple], dates: list[str], flags: tuple[set, set, set], bench: dict[str, dict]) -> dict:
+    """hits：[(訊號日, 個股序列, 索引, CV 夏普)]，已過個股條件、未套大盤條件；
+    bench：0050 的 {'open': {日期: 價}, 'close': {日期: 價}}。"""
     bull, strong, weak = flags
     return {key: {
         'label': label,
@@ -154,10 +157,12 @@ def main() -> None:
     today = date.today()
     stocks, taiex, etf = load_data(today)
     flags = market_flags(taiex)
-    # 0050 停牌日沿用前一日收盤
+    # 0050 停牌日的開盤、收盤都沿用前一日收盤
     every_day = sorted({d for s in stocks for d in s.dates} | {r['date'] for r in taiex})
-    closes = pd.Series({d: (etf.get(d) or {}).get('close') for d in every_day}, dtype=float)
-    bench = closes.where(closes > 0).ffill().to_dict()
+    px = pd.DataFrame({d: etf.get(d, {}) for d in every_day}, index=['open', 'close'], dtype=float).T
+    px = px.where(px > 0)
+    px['close'] = px['close'].ffill()
+    bench = {'close': px['close'].to_dict(), 'open': px['open'].fillna(px['close']).to_dict()}
 
     last = taiex[-1]['date']
     start_3y = (pd.Timestamp(today) - pd.DateOffset(months=36)).strftime('%Y%m%d')
@@ -175,7 +180,7 @@ def main() -> None:
         span = [d for d in days if start <= d <= end]
         out['windows'].append({
             'label': label, 'start': span[0], 'end': span[-1],
-            'bench': hold_stats([bench[d] for d in span]),
+            'bench': hold_stats([bench['close'][d] for d in span]),
             'exits': compare([h for h in hits if start <= h[0] <= end], span, flags, bench),
         })
     (ROOT / 'docs' / 'market_exit.json').write_text(
