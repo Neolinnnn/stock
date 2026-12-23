@@ -59,11 +59,12 @@ jobs:
           pip install -r requirements.txt
 
       - name: Restore official data cache
-        # FinMind 額度用完時改抓證交所／櫃買，逐月逐日抓很慢；過去的資料不會再變，留給下次用
-        uses: actions/cache@v4
+        # FinMind 額度用完時改抓證交所／櫃買，逐月逐日抓很慢；過去的資料不會再變，留給下次用。
+        # used.json（今天用過哪些備援）不帶過去，否則沒用備援的執行也會被標示
+        uses: actions/cache/restore@v4
         with:
-          path: price_cache/official
-          key: official-data-${{ github.run_id }}
+          path: price_cache/official/*_*.json
+          key: official-data-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             official-data-
 
@@ -96,6 +97,14 @@ jobs:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
           FINMIND_TOKEN_1: ${{ secrets.FINMIND_TOKEN_1 }}
         run: python scripts/backtest_market_exit.py
+
+      - name: Save official data cache
+        # 中途失敗也要存，下次才能接著抓；actions/cache 的自動存檔只在整個 job 成功時執行
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: price_cache/official/*_*.json
+          key: official-data-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Commit
         id: commit
