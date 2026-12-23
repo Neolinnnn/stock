@@ -204,13 +204,18 @@ def _move(v):
     return f"{'漲' if v >= 0 else '跌'} {abs(v):.1f}%"
 
 
+def _measured(block):
+    """名單裡已有漲跌結果的檔數；剛入選或缺價的還沒有，不算進「N 檔平均」。"""
+    return sum(r['ret_pct'] is not None for r in block['rows'])
+
+
 def _headline(market_pct, last):
-    if not last['count']:
-        return f"{f'大盤{_move(market_pct)}，' if market_pct is not None else ''}上週沒有入選個股"
+    if not _measured(last):
+        return f"{f'大盤{_move(market_pct)}，' if market_pct is not None else ''}上週{'名單尚無結果' if last['count'] else '沒有入選個股'}"
     if last['beat'] is None:
         return f"上週名單平均{_move(last['avg_pct'])}（缺大盤資料，無法比較）"
     return (f"大盤{_move(market_pct)}，上週名單平均{_move(last['avg_pct'])}，"
-            f"{last['count']} 檔裡 {last['beat']} 檔贏大盤")
+            f"{_measured(last)} 檔裡 {last['beat']} 檔贏大盤")
 
 
 def build_weekly(reports):
@@ -311,10 +316,15 @@ def _list_note(block, what):
     """名單的一行摘要。"""
     if not block['count']:
         return f'{what}沒有入選個股'
-    text = f"{block['count']} 檔平均 {pct(block['avg_pct'])}"
+    done = _measured(block)
+    if not done:
+        return f"{block['count']} 檔剛入選，尚無結果"
+    text = f"{done} 檔平均 {pct(block['avg_pct'])}"
     if block['beat'] is not None:
         text += (f"，同期大盤 {pct(block['market_avg_pct'])}，差距 {pct(block['diff_pct'], ' 個百分點')}；"
                  f"{block['beat']} 檔贏大盤")
+    if done < block['count']:
+        text += f"。另 {block['count'] - done} 檔尚無結果"
     if block['excluded']:
         text += f"。疑似分割或大額除權，不列入：{'、'.join(block['excluded'])}"
     return text

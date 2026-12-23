@@ -119,6 +119,19 @@ def test_listed_on_last_day_has_no_result_yet():
     w = ws.build_weekly([_rep('20261211', {'1': 100.0, '2': 50.0}, qualified=['1']),
                          _rep('20261218', {'1': 110.0, '2': 50.0}, 102.0, qualified=['2'])])
     assert (w['month']['count'], w['month']['avg_pct']) == (2, 10.0)
+    assert w['month']['note'].startswith('1 檔平均 +10.00%') and '另 1 檔尚無結果' in w['month']['note']
+
+
+def test_list_with_no_results_at_all():
+    w = ws.build_weekly([_rep('20261211', {'1': 100.0}), _rep('20261218', {'1': 110.0}, qualified=['1'])])
+    assert w['month']['note'] == '1 檔剛入選，尚無結果'
+
+
+def test_five_limit_downs_are_a_real_loss():
+    """連續 5 根跌停（−40.95%）是真實下跌，排除會讓平均虛高；只有單日超出漲跌停才視為分割。"""
+    days = ['20261211', '20261214', '20261215', '20261216', '20261217', '20261218']
+    w = ws.build_weekly([_rep(d, {'1': 100 * .9 ** i}, qualified=['1'] if i == 0 else []) for i, d in enumerate(days)])
+    assert w['last_list']['avg_pct'] == -40.95 and w['last_list']['excluded'] == []
 
 
 def test_holding_second_phase_shows_floor():
