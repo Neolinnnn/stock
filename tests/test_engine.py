@@ -140,3 +140,55 @@ def test_triggers_match_pre_merge_engines():
         if got != (entry, tp_day, tp_why, ma_day, ma_why):
             diff.append((sid, signal, got, (tp_day, tp_why, ma_day, ma_why)))
     assert diff == []
+
+
+# ── 大盤轉弱強制出場、投組報酬（大盤轉弱比較、訊號實驗室用）────────────────────
+
+def _market(rows, weak, rule='HYBRID'):
+    r = engine.simulate([_sig('A')], {'A': _bars(rows)}, rule, NO_BENCH, exit_days={f'2026{d:04d}' for d in weak})
+    return r['trades'][0]
+
+
+def test_market_break_sells_at_next_open():
+    # 20260002 開盤 100 進場；20260003 大盤轉弱 → 20260004 開盤 97 賣出（不是收盤 95）
+    t = _market([100, 100, 98, (97, 95), 80], weak=[3, 4])
+    assert (t['reason'], t['trigger_date'], t['exit_date'], t['exit_price']) == ('MARKET', '20260003', '20260004', 97)
+
+
+def test_market_break_on_entry_day_counts():
+    t = _market([100, 100, 98, 95], weak=[2])
+    assert (t['reason'], t['exit_date']) == ('MARKET', '20260003')
+
+
+def test_stop_loss_before_market_break_is_kept():
+    t = _market([100, 100, 84, 80, 70], weak=[3, 4])
+    assert (t['reason'], t['exit_date']) == ('SL', '20260004')
+
+
+def test_market_break_on_last_bar_stays_open():
+    t = _market([100, 100, 98], weak=[3])
+    assert t['open'] and t['exit_date'] is None
+
+
+def test_portfolio_return_and_drawdown():
+    """上限 2 檔、一檔進場：100 → 收盤 110 → 收盤 84 停損 → 隔天開盤 85 賣出。"""
+    bars = {'A': _bars([100, (100, 100), 110, 84, (85, 90)])}
+    trades = engine.simulate([_sig('A')], bars, 'HYBRID', NO_BENCH)['trades']
+    p = engine.portfolio(trades, bars, _days(5), 2)
+    final = 1 + (-15 - rules.ROUND_TRIP_COST_PCT) / 100 / 2
+    assert p == {'port_ret': round((final - 1) * 100, 1), 'port_dd': round((0.92 / 1.05 - 1) * 100, 1)}
+
+
+def test_portfolio_keeps_last_price_while_suspended():
+    """持有中停牌（當天沒有日 K）沿用前一日收盤價，不可當成損益歸零；期間外的日子不計。"""
+    bars = {'A': _bars([100, 100, 90, 90, 90])}
+    del bars['A']['20260004']
+    trades = engine.simulate([_sig('A')], bars, 'HYBRID', NO_BENCH)['trades']
+    assert engine.portfolio(trades, bars, _days(4), 1) == {'port_ret': -10.0, 'port_dd': -10.0}
+
+
+def test_walk_forward_splits_by_signal_date():
+    bars = {'A': _bars([100, 100, 120, 120, 120]), 'B': _bars([100, 100, 100, 80, 80, 80])}
+    trades = engine.simulate([_sig('A', 1), _sig('B', 2)], bars, 'TP18_SL15', NO_BENCH)['trades']
+    s = engine.walk_forward(trades, '20260001')
+    assert (s['n'], s['wf_front']['win_rate'], s['wf_back']['win_rate']) == (2, 1.0, 0.0)

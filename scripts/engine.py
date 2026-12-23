@@ -1,4 +1,5 @@
-"""回測引擎：回測頁與各實驗室共用的唯一算法，入口是 simulate()。
+"""回測引擎：回測頁與各實驗室共用的唯一算法，入口是 simulate()；統計用 summarize()、
+walk_forward()，投組報酬用 portfolio()。
 
 - 進場：訊號日的下一個交易日開盤。進場隔天起，每天用收盤價判斷要不要賣
 - 出場：觸發後的下一個交易日開盤成交。收盤後才看得到訊號，當天已來不及用收盤價賣
@@ -65,7 +66,8 @@ def _tradable(bars: dict) -> tuple[list, list, list]:
     return days, [bars[d]['open'] for d in days], [bars[d]['close'] for d in days]
 
 
-def _trade(signal: dict, prices: tuple, step, max_hold: int | None, bench: Benchmark) -> dict | None:
+def _trade(signal: dict, prices: tuple, step, max_hold: int | None, bench: Benchmark,
+           exit_days: frozenset | set) -> dict | None:
     """一筆訊號從進場走到出場；訊號日之後沒有交易日時回傳 None。"""
     days, opens, closes = prices
     i = bisect_right(days, signal['date'])
@@ -78,14 +80,17 @@ def _trade(signal: dict, prices: tuple, step, max_hold: int | None, bench: Bench
         return sum(closes[j - n + 1:j + 1]) / n if j + 1 >= n else None
 
     reason, j = None, i
-    for j in range(i + 1, len(days)):
-        reason = step(pos, closes[j], ma(5, j), ma(10, j))
+    for j in range(i, len(days)):
+        if j > i:   # 個股條件從進場隔天開始判斷；大盤轉弱連進場當天也看
+            reason = step(pos, closes[j], ma(5, j), ma(10, j))
         if reason == HALF:
             if j + 1 < len(days):
                 pos['half_price'] = opens[j + 1]
             reason = None
         if reason is None and max_hold and j - i >= max_hold:
             reason = 'MAX'
+        if reason is None and days[j] in exit_days:
+            reason = 'MARKET'
         if reason:
             break
 
@@ -143,15 +148,46 @@ def summarize(trades: list[dict]) -> dict:
     }
 
 
+def walk_forward(trades: list[dict], mid: str) -> dict:
+    """全期統計，另附以訊號日 mid（含）為界的前段 wf_front、後段 wf_back。"""
+    return {**summarize(trades),
+            'wf_front': summarize([t for t in trades if t['signal_date'] <= mid]),
+            'wf_back': summarize([t for t in trades if t['signal_date'] > mid])}
+
+
+def portfolio(trades: list[dict], bars: dict, dates: list[str], max_positions: int) -> dict:
+    """等權投組在 dates 期間的累計報酬 port_ret 與最大回撤 port_dd（%）。
+
+    每檔固定用 1/max_positions 本金、不複利，閒置資金不計息。持有中以收盤價評價，賣出當天起改記扣成本後的報酬。
+    """
+    curve = [100.0] * len(dates)
+    for t in trades:
+        prices, pnl = bars[t['stock_id']], 0.0
+        for i, d in enumerate(dates):
+            if d < t['entry_date']:
+                continue
+            if not t['open'] and d >= t['exit_date']:
+                pnl = t['ret_pct']
+            elif d in prices and (prices[d]['close'] or 0) > 0:   # 停牌日沿用前一日
+                pnl = (prices[d]['close'] / t['entry_price'] - 1) * 100
+            curve[i] += pnl / max_positions
+    peak, worst = 100.0, 0.0
+    for v in curve:
+        peak = max(peak, v)
+        worst = min(worst, v / peak - 1)
+    return {'port_ret': round(curve[-1] - 100, 1), 'port_dd': round(worst * 100, 1)}
+
+
 # ── 入口 ──────────────────────────────────────────────────────────────────────
 
 def simulate(signals: list[dict], bars: dict, exit_rule: str, bench: Benchmark,
-             max_positions: int | None = None) -> dict:
+             max_positions: int | None = None, exit_days: frozenset | set = frozenset()) -> dict:
     """以同一批訊號跑一種出場方式，回傳 {'trades': [...], 'stats': {...}}。
 
     signals    [{date, stock_id, stock_name, sharpe}]；sharpe 只在名額不足時用來排序
     bars       {代號: {YYYYMMDD: {open, high, low, close}}}，含息還原價，須含進場前資料供均線暖身
     exit_rule  EXIT_RULES 的代號
+    exit_days  這些日子收盤後，不論個股條件一律賣出（原因 MARKET），供大盤轉弱比較用
     """
     _, step, max_hold = EXIT_RULES[exit_rule]
     prices, trades = {}, []
@@ -165,7 +201,7 @@ def simulate(signals: list[dict], bars: dict, exit_rule: str, bench: Benchmark,
             continue
         if sid not in prices:
             prices[sid] = _tradable(bars.get(sid) or {})
-        trade = _trade(s, prices[sid], step, max_hold, bench)
+        trade = _trade(s, prices[sid], step, max_hold, bench, exit_days)
         if trade:
             busy[sid] = trade['trigger_date'] or '99999999'
             trades.append(trade)

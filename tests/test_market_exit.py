@@ -1,58 +1,29 @@
 """大盤轉弱規則比較（docs/superpowers/specs/2026-12-23-market-exit-compare-design.md）。"""
 import json
-from types import SimpleNamespace
 
 import pytest
 
 import backtest_market_exit as mx
-import backtest_signal_lab as lab
+import engine
 import rules
+from benchmark import Benchmark
 
-COST = rules.ROUND_TRIP_COST_PCT / 100
 
-
-def _series(sid, closes, opens=None):
-    """最小可用的個股序列：日期 D000…，MA10 設為 None（不觸發 MA10 出場）。"""
-    dates = [f'D{i:03d}' for i in range(len(closes))]
-    return SimpleNamespace(id=sid, name=sid, sector='X', dates=dates, idx={d: i for i, d in enumerate(dates)},
-                           close=list(closes), open=list(opens or closes), ma10=[None] * len(closes))
+def _bars(closes, opens=None):
+    return {f'D{i:03d}': {'open': o, 'close': c} for i, (c, o) in enumerate(zip(closes, opens or closes))}
 
 
 def _index(closes):
     return [{'date': f'D{i:03d}', 'close': c} for i, c in enumerate(closes)]
 
 
-def _bench(dates, opens=None):
+def _sig(sid, day, sharpe=1.0):
+    return {'date': f'D{day:03d}', 'stock_id': sid, 'stock_name': sid, 'sharpe': sharpe}
+
+
+def _bench(n, opens=None):
     """0050：收盤固定 100，開盤預設也是 100。"""
-    return {'close': {d: 100.0 for d in dates}, 'open': {**{d: 100.0 for d in dates}, **(opens or {})}}
-
-
-# ── 大盤出場 ─────────────────────────────────────────────────────────────────
-
-def test_market_break_exits_next_day_net_of_cost():
-    # D000 訊號、D001 收盤 100 進場；大盤 D002 跌破 → D003 開盤 97 出場（不是收盤 95）
-    s = _series('A', [100, 100, 98, 95, 80], opens=[100, 100, 99, 97, 94])
-    r = mx.with_market_exit(lab.sim_hybrid, {'D002', 'D003'})(s, 0)
-    assert (r['why'], r['exit_i'], r['days']) == ('MARKET', 3, 2)
-    assert r['ret'] == pytest.approx(-0.03 - COST)
-
-
-def test_break_on_entry_day_exits_next_day():
-    s = _series('A', [100, 100, 98, 95])
-    r = mx.with_market_exit(lab.sim_hybrid, {'D001'})(s, 0)
-    assert (r['why'], r['exit_i']) == ('MARKET', 2)
-
-
-def test_earlier_stop_is_kept():
-    # D002 個股先停損（−16%），大盤 D003 才跌破
-    s = _series('A', [100, 100, 84, 80, 70])
-    r = mx.with_market_exit(lab.sim_hybrid, {'D003'})(s, 0)
-    assert (r['why'], r['exit_i']) == ('SL', 2)
-
-
-def test_break_on_last_bar_stays_open():
-    s = _series('A', [100, 100, 98])
-    assert mx.with_market_exit(lab.sim_hybrid, {'D002'})(s, 0) is None
+    return Benchmark({f'D{i:03d}': {'open': (opens or {}).get(i, 100.0), 'close': 100.0} for i in range(n)})
 
 
 # ── 大盤狀態 ─────────────────────────────────────────────────────────────────
@@ -73,57 +44,36 @@ def test_market_flags_need_60_days():
 # ── 並排比較 ─────────────────────────────────────────────────────────────────
 
 def test_new_rule_skips_entry_below_ma20_and_exits_on_break():
-    a = _series('A', [100, 100, 98, 95, 80, 80])     # D000 訊號：兩套都進場，新規則 D003 出場、現行抱到停損
-    b = _series('B', [100, 100, 100, 100, 100, 100])  # D001 訊號：大盤在 MA60 上、MA20 下，只有現行會進場
-    dates = a.dates
-    bench = _bench(dates)
+    # A：D000 訊號，兩套都進場；新做法 D002 轉弱、D003 開盤 95 賣出，現行做法抱到停損（D004 觸發、D005 開盤 80）
+    # B：D001 訊號，大盤在 MA60 上、MA20 下，只有現行做法會進場
+    bars = {'A': _bars([100, 100, 98, 95, 80, 80]), 'B': _bars([100] * 6)}
     flags = ({'D000', 'D001'}, {'D000'}, {'D002', 'D003', 'D004', 'D005'})
-    out = mx.compare([('D000', a, 0, 2.0), ('D001', b, 1, 1.0)], dates, flags, bench)['HYBRID']
+    out = mx.compare([_sig('A', 0, 2.0), _sig('B', 1)], bars, sorted(bars['A']), flags, _bench(6))['HYBRID']
     cur, new = out['current'], out['new']
-    assert (cur['n'], cur['n_open'], cur['market_exits']) == (1, 1, 0)
-    assert (new['n'], new['n_open'], new['market_exits']) == (1, 0, 1)
-    assert cur['avg_ret'] == pytest.approx(-20.585, abs=0.006)
-    assert new['avg_ret'] == pytest.approx(-5.585, abs=0.006)
-    # 0050 持平，只付 ETF 來回成本 0.385%
-    assert new['excess'] == pytest.approx(-5.2, abs=0.01)
+    assert (cur['n'], cur['open_count'], cur['market_exits']) == (1, 1, 0)
+    assert (new['n'], new['open_count'], new['market_exits']) == (1, 0, 1)
+    assert (cur['avg_ret'], new['avg_ret']) == pytest.approx((-20.585, -5.585), abs=0.006)
+    assert new['excess_return'] == -5.2          # 0050 持平，只付 ETF 來回成本 0.385%
     assert new['port_dd'] > cur['port_dd']
 
 
-def test_market_exit_compares_with_0050_open():
-    # 大盤 D002 跌破 → D003 開盤賣股；0050 也要用 D003 開盤 98（−2%），不是收盤 100
-    s = _series('A', [100, 100, 98, 95])
-    bench = _bench(s.dates, {'D003': 98.0})
-    out = mx.compare([('D000', s, 0, 1.0)], s.dates, ({'D000'}, {'D000'}, {'D002'}), bench)['HYBRID']['new']
-    # 個股 −5%−0.585%，0050 −2%−0.385%
-    assert out['excess'] == pytest.approx(-3.2, abs=0.01)
+def test_break_on_last_bar_is_not_counted_as_market_exit():
+    out = mx.compare([_sig('A', 0)], {'A': _bars([100, 100, 98])}, ['D000', 'D001', 'D002'],
+                     ({'D000'}, {'D000'}, {'D002'}), _bench(3))['HYBRID']['new']
+    assert (out['n'], out['open_count'], out['market_exits']) == (0, 1, 0)
 
 
-def test_close_exit_compares_with_0050_close():
-    # 個股 D002 收盤停損：0050 用 D002 收盤 100，不受當天開盤 90 影響
-    s = _series('A', [100, 100, 84, 80])
-    bench = _bench(s.dates, {'D002': 90.0})
-    out = mx.compare([('D000', s, 0, 1.0)], s.dates, ({'D000'}, set(), set()), bench)['HYBRID']['current']
-    assert out['excess'] == pytest.approx(-16.2, abs=0.01)
-
-
-def test_current_rule_matches_signal_lab():
-    a, b = _series('A', [100, 100, 118, 100]), _series('B', [100, 100, 84, 84])
-    hits = [('D000', a, 0, 2.0), ('D000', b, 0, 1.0)]
-    trades, _, port = lab.simulate_capped(hits, rules.MAX_CONCURRENT, dates=a.dates)
-    out = mx.compare(hits, a.dates, ({'D000'}, set(), set()), _bench(a.dates))['HYBRID']['current']
-    expected = {**lab.summarize(trades), **port}
-    assert {k: out[k] for k in expected} == expected
+def test_current_equals_engine_with_position_cap():
+    """只擋買進＝引擎的正式持倉規則＋持倉上限，沒有另一套算法。"""
+    bars = {'A': _bars([100, 100, 118, 100]), 'B': _bars([100, 100, 84, 84])}
+    signals = [_sig('A', 0, 2.0), _sig('B', 0)]
+    out = mx.compare(signals, bars, sorted(bars['A']), ({'D000'}, set(), set()), _bench(4))['HYBRID']['current']
+    stats = engine.simulate(signals, bars, 'HYBRID', _bench(4), rules.MAX_CONCURRENT)['stats']
+    assert {k: out[k] for k in stats} == stats
 
 
 def test_hold_return_and_drawdown():
     assert mx.hold_stats([100, 120, 90, 110]) == {'port_ret': 10.0, 'port_dd': -25.0}
-
-
-def test_signal_on_last_bar_is_not_entered():
-    # 訊號在最後一根：次日還沒開盤，不可進場也不可出錯
-    s = _series('A', [100, 100])
-    out = mx.compare([('D001', s, 1, 1.0)], s.dates, ({'D001'}, {'D001'}, set()), _bench(s.dates))
-    assert out['HYBRID']['current']['n_open'] == 0
 
 
 # ── 安全閥 ───────────────────────────────────────────────────────────────────

@@ -33,7 +33,7 @@ from backtest_combo_search import (
     sim_tpsl,
 )
 from regime_exit_analysis import clean_ohlcv, classify_regimes, sim_hybrid
-from backtest_entry_lab import wilson_lb
+from engine import wilson_lb
 
 
 def summarize(results: list) -> dict | None:

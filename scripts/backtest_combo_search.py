@@ -289,7 +289,7 @@ EXIT_CONFIGS = {
 # ── 統計 ──────────────────────────────────────────────────────────────────────
 
 def summarize(trades: list) -> dict | None:
-    from backtest_entry_lab import wilson_lb   # 頂層 import 會循環（entry_lab → regime_exit_analysis → 本檔）
+    from engine import wilson_lb
     settled = [t for t in trades if t['result'] is not None]
     if not settled:
         return None
