@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 import backtest
 import engine
 import rules
@@ -120,26 +122,44 @@ import pandas as pd
 
 
 class _FakeDL:
+    """第一組金鑰額度用完、第二組可用的 FinMind。"""
+    def __init__(self, token):
+        self.token = token
+
     def taiwan_stock_daily(self, stock_id, start_date, end_date):
+        if self.token == 0:
+            raise Exception('Requests reach the upper limit. https://finmindtrade.com/')
         return pd.DataFrame({'date': ['2025-08-13', '2025-08-25'], 'open': [540.0, 142.0],
                              'max': [550.0, 145.0], 'min': [535.0, 140.0], 'close': [546.0, 143.0],
                              'Trading_Volume': [1000, 4100]})
 
 
-def test_fetch_price_data_returns_adjusted_prices(monkeypatch):
+@pytest.fixture
+def two_tokens(monkeypatch):
+    """2026-12-23 每週回測曾因只用第一組金鑰抓股價而中止，第二組其實還有額度。"""
+    import datafeed
+    monkeypatch.setattr(datafeed, 'collect_tokens', lambda: None)
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['a', 'b'])
+    monkeypatch.setattr(datafeed, '_finmind_token_idx', 0)
+    monkeypatch.setattr(datafeed, '_finmind_tripped', None)
+    monkeypatch.setattr(datafeed, 'make_dataloader', lambda: _FakeDL(datafeed._finmind_token_idx))
+    monkeypatch.setattr(datafeed.time, 'sleep', lambda s: None)
+
+
+def test_fetch_price_data_returns_adjusted_prices(two_tokens, monkeypatch):
     import backtest
     monkeypatch.setattr(backtest, 'fetch_events',
                         lambda sid, s, e: [{'date': '20250825', 'factor': 0.25, 'shares': True}])
-    px = backtest.fetch_price_data(_FakeDL(), ['2327'], '2025-08-01', '2025-08-31')['2327']
+    px = backtest.fetch_price_data(['2327'], '2025-08-01', '2025-08-31')['2327']
     assert px['20250813']['close'] == 136.5 and px['20250825']['close'] == 143.0
     assert px['20250813']['volume'] == 4000     # 一拆四：舊股數換算成新股數，量比才可比
 
 
-def test_fetch_price_data_event_failure_empties_stock(monkeypatch):
+def test_fetch_price_data_event_failure_empties_stock(two_tokens, monkeypatch):
     # 事件表抓不到 → 該股回空，backtest_all 據此中止，不發佈半還原結果
     import backtest
 
     def down(sid, s, e):
         raise ConnectionError('quota')
     monkeypatch.setattr(backtest, 'fetch_events', down)
-    assert backtest.fetch_price_data(_FakeDL(), ['2327'], '2025-08-01', '2025-08-31') == {'2327': {}}
+    assert backtest.fetch_price_data(['2327'], '2025-08-01', '2025-08-31') == {'2327': {}}

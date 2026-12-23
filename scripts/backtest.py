@@ -14,6 +14,7 @@ import pandas as pd
 import engine
 import rules
 from benchmark import BENCH_ID, Benchmark
+from datafeed import finmind_fetch
 from price_adjust import adjust_bars, fetch_events
 
 BACKTEST_START = '20260301'
@@ -177,8 +178,7 @@ def signal_tags(sig: dict, bars: dict) -> dict:
 
 # ── 價格抓取 ──────────────────────────────────────────────────────────────────
 
-def fetch_price_data(dl, stock_ids: list[str],
-                     start: str, end: str) -> dict:
+def fetch_price_data(stock_ids: list[str], start: str, end: str) -> dict:
     """
     從 FinMind 批次下載 OHLC，回傳含息還原價（除權息、減資、分割、面額變更，見 price_adjust）：
     {stock_id: {date_str: {'open','high','low','close','volume': float}}}
@@ -190,7 +190,8 @@ def fetch_price_data(dl, stock_ids: list[str],
     price_data: dict[str, dict] = {}
     for sid in stock_ids:
         try:
-            df = dl.taiwan_stock_daily(stock_id=sid, start_date=start, end_date=end)
+            # finmind_fetch：第一組金鑰額度用完會自動換下一組
+            df = finmind_fetch('taiwan_stock_daily', stock_id=sid, start_date=start, end_date=end)
             if df is None or df.empty:
                 price_data[sid] = {}
                 continue
@@ -245,12 +246,10 @@ def main():
         return
 
     print("\n【Step 2】抓取股價")
-    from finmind_client import get_dataloader
-    dl = get_dataloader()
     start_fmt = (datetime.strptime(args.start, '%Y%m%d') - pd.Timedelta(days=WARMUP_DAYS)).strftime('%Y-%m-%d')
     end_fmt = today.strftime('%Y-%m-%d')
-    price_data = fetch_price_data(dl, ['TAIEX', *sorted({s['stock_id'] for s in buys})], start_fmt, end_fmt)
-    bench = Benchmark(fetch_price_data(dl, [BENCH_ID], start_fmt, end_fmt).get(BENCH_ID, {}))
+    price_data = fetch_price_data(['TAIEX', *sorted({s['stock_id'] for s in buys})], start_fmt, end_fmt)
+    bench = Benchmark(fetch_price_data([BENCH_ID], start_fmt, end_fmt).get(BENCH_ID, {}))
     if not bench.days:
         print(f"  ⚠️  {BENCH_ID} 股價抓取失敗，本次結果不含 0050 同期比較")
     if not price_data['TAIEX']:

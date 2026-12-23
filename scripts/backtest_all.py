@@ -42,10 +42,10 @@ def main() -> int:
     cache: dict = {}
     fetch = backtest.fetch_price_data
 
-    def fetch_shared(dl, stock_ids, start, end):
+    def fetch_shared(stock_ids, start, end):
         missing = [s for s in stock_ids if s not in cache]
         if missing:
-            cache.update(fetch(dl, missing, fetch_from, end))
+            cache.update(fetch(missing, fetch_from, end))
         empty = [s for s in stock_ids if not cache.get(s)]
         if empty:
             raise RuntimeError(f'股價抓取失敗 {len(empty)} 檔：{empty[:10]}，中止且不覆寫回測結果')
