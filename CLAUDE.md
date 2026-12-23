@@ -173,6 +173,15 @@ Key 收集規則：依序讀 `<PREFIX>`、`<PREFIX>_1`、`<PREFIX>_2`…，**序
 - 兩邊各扣自己的來回成本：個股 0.585%、0050 0.385%（ETF 證交稅 0.1%），2026-12-19 起生效
 - 每週回測（`backtest_all.py`）抓不到 0050 即中止不發佈，與個股缺價同一安全閥
 
+### 規則只寫在一個地方
+
+選股門檻、交易成本、HYBRID 出場參數與持倉上限都在 `scripts/rules.py`，每日掃描、正式持倉、回測、實驗室都讀它；
+網頁的現行規則文字由 `docs/rules.json` 帶入（`build_docs.py` 每日產生）。
+
+- 使用端寫 `rules.XXX`，不要 `from rules import XXX`，也不要另立同名常數；`tests/test_no_hardcoded_rules.py` 會擋
+- 改門檻等於改策略，先跟使用者確認；改完重產 `docs/rules.json`，只往後生效
+- 網站有兩份名單，條件不同：今日行動清單 `in_action_list()`、正式持倉閘門 `passes_gate()`
+
 ### 歷史報告不得事後改寫（前視偏差）
 
 `daily_reports/*/summary.json` 是回測的訊號來源，內容必須是**當日掃描產出**（或補建時以截至當日

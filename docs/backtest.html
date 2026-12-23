@@ -122,7 +122,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
         <tr><td style="padding:4px 10px;font-weight:600">勝率</td><td style="padding:4px 10px">在所有「已結算」交易中，獲利的比例（不含持倉中）</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">平均報酬</td><td style="padding:4px 10px">已結算交易的平均獲利/虧損幅度</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">持倉中</td><td style="padding:4px 10px">尚未達到停利或停損，目前還持有的部位</td></tr>
-        <tr><td style="padding:4px 10px;font-weight:600">雙篩訊號</td><td style="padding:4px 10px">同時滿足「族群強勢」和「個股技術買點」兩個條件才進場</td></tr>
+        <tr><td style="padding:4px 10px;font-weight:600">雙篩選</td><td style="padding:4px 10px"><span data-rule="dual"></span></td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">追蹤停損</td><td style="padding:4px 10px">停損價格隨著股價創新高而往上調、不會往下，鎖住利潤</td></tr>
         <tr><td style="padding:4px 10px;font-weight:600">vs 0050（超額報酬）</td><td style="padding:4px 10px">每筆交易對照「同一天買進、同一天賣出 0050」的報酬，策略報酬減去 0050 報酬後取平均。大於 0 才算勝過 0050；小於 0 代表同樣的錢放 0050 更好</td></tr>
       </table>
@@ -160,6 +160,8 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 <script src="./assets/wf_verdict.js"></script>
 <script>
 let DATA = null;
+// 現行規則文字：scripts/rules.py → docs/rules.json。規則只在那裡改，頁面不要寫死門檻
+const RULES = {dual:'（規則載入失敗）', bias:'（規則載入失敗）'};
 let CUR_PERIOD = '1m';
 let CUR_COMBO = null;
 let CUR_SOURCE = 'all';   // 'all' = 當日全部 BUY；'al' = 只進今日行動清單（backtest.py --action-list）
@@ -167,7 +169,7 @@ let CUR_SOURCE = 'all';   // 'all' = 當日全部 BUY；'al' = 只進今日行�
 if(new URLSearchParams(location.search).get('src') === 'al') CUR_SOURCE = 'al';
 const SOURCES = {
   all: {file: './backtest_summary.json',    note: '每日掃描中所有 BUY 訊號都進場（含「雙篩選命中、未進今日行動清單」的個股）。'},
-  al:  {file: './backtest_summary_al.json', note: '只在個股符合「今日行動清單」規則當天進場：BUY＋雙篩選＋乖離MA10≤2%（族群強弱自 2026-09-24 起只當標籤、不過濾）。歷史清單以現行規則重建，不直接使用存檔清單（各時期定義不同）。'},
+  al:  {file: './backtest_summary_al.json', get note(){ return `只在個股符合「今日行動清單」規則當天進場：${RULES.dual}＋${RULES.bias}（族群強弱自 2026-09-24 起只當標籤、不過濾）。歷史清單以現行規則重建，不直接使用存檔清單（各時期定義不同）；舊報告沒有存 CV最大回檔，不檢查這一項。`; }},
 };
 
 function fmtDate(d){ return d ? d.slice(0,4)+'/'+d.slice(4,6)+'/'+d.slice(6,8) : '—'; }
@@ -180,6 +182,9 @@ function retColor(v){ return v >= 0 ? 'var(--up)' : 'var(--dn)'; }
 function fmtPP(v){ return v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + 'pp'; }
 
 async function init(){
+  try{ Object.assign(RULES, await (await fetch('./rules.json?v='+Math.floor(Date.now()/3600000))).json()); }
+  catch(e){ console.warn('rules.json 載入失敗', e); }
+  document.querySelectorAll('[data-rule]').forEach(el => { el.textContent = RULES[el.dataset.rule]; });
   try{
     const src = SOURCES[CUR_SOURCE];
     const r = await fetch(src.file+'?v='+Math.floor(Date.now()/3600000));
@@ -418,8 +423,8 @@ function renderTrades(pd){
     + (pxDate ? `現價為 ${fmtDate(pxDate)} 收盤。` : '')
     + `買入成本為含息還原價，之後若有除權息會低於當時實際成交價。`
     + `<br>參考訊號為進場訊號日當天的狀態：<span class="tag tag-mom">動能進場</span>量比≥1.2 或 MACD柱&gt;0且增長；`
-    + `<span class="tag tag-dual">雙篩選</span>CV夏普≥0.3 且 CV勝率≥40%；`
-    + `<span class="tag tag-al">今日行動清單</span>雙篩選＋乖離MA10≤2%；帶「?」者為訊號日前價格資料不足。`;
+    + `<span class="tag tag-dual">雙篩選</span>${RULES.dual}；`
+    + `<span class="tag tag-al">今日行動清單</span>雙篩選＋${RULES.bias}；帶「?」者為訊號日前價格資料不足。`;
 
   // 新到舊；同日依代號
   const trades = combo.trades.slice().sort((a,b) =>

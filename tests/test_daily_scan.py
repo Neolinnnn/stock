@@ -127,6 +127,13 @@ def test_summary_keeps_zero_and_drops_nan():
     assert 'NaN' not in text
 
 
+def test_summary_stores_open_and_drawdown():
+    """回測要用次日開盤成交、重算雙篩選要用最大回檔，隨報告存下。"""
+    row = {**_row('1'), 'open': 99.5, 'cv_max_dd': 0.20491}
+    st = ds['build_summary']('20261224', {}, {'A': [row]}, None)['sectors']['A']['stocks'][0]
+    assert (st['open'], st['cv_max_dd']) == (99.5, 0.2049)
+
+
 def test_title_mentions_disambiguates_prefix_collision():
     names = {'南亞', '南亞科', '台積電', '日月光投控'}
     m = ds['_title_mentions']
@@ -390,8 +397,9 @@ def test_long_target_not_raised_by_high_pe(monkeypatch):
 def test_unknown_market_blocks_entries(monkeypatch):
     """20261215 案例：大盤資料抓不到時曾被當成多頭而買進；不明就不進場。"""
     import pandas as pd
-    from position_tracker import passes_gate
-    stock = {'signal': 'BUY', 'price': 100, 'ma5': 99, 'ma20': 95, 'ma60': 90}
+    from rules import passes_gate
+    stock = {'signal': 'BUY', 'price': 100, 'ma5': 99, 'ma10': 99, 'ma20': 95, 'ma60': 90}
+    assert passes_gate(stock, True)
     fn = ds['fetch_taiex_ma60']
 
     def boom(*a, **k):

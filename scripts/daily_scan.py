@@ -39,17 +39,13 @@ if _ROOT not in sys.path:
 
 # 取數統一走 datafeed（FinMind token 輪替 + 價格快取 + yfinance 備援）
 import datafeed
+import rules
 from datafeed import finmind_fetch as _finmind_fetch
 
 
 # 支援中文（跨平台自動偵測，CI 用 Noto CJK）
 from cjk_font import setup_cjk_font
 setup_cjk_font()
-
-# 進場乖離率上限：qualified 推薦只取「貼近 MA10」的個股，避免追高。
-# 依據 2026 全市場回測（136 筆訊號）：乖離 MA10 ≤2% 勝率 27% / 平均 +0.1%，
-# 對照全收 19% / -2.5%；乖離 2~6% 區間勝率僅 9~10%（追高重災區）。
-MAX_BIAS_MA10 = 2.0
 
 # 族群 regime 閘門：qualified 推薦只取「所屬族群正強勢」（avg_ret > 3，與
 # strong_sectors 同一定義）的個股。2026 回測顯示大盤 regime 無效（指數全程
@@ -309,11 +305,12 @@ def fetch_taiex_ma60():
     start = (datetime.now() - timedelta(days=130)).strftime('%Y-%m-%d')
     try:
         df = _finmind_fetch('taiwan_stock_daily', stock_id='TAIEX', start_date=start)
-        if df is None or len(df) < 60:
+        n = rules.TAIEX_MA_DAYS
+        if df is None or len(df) < n:
             return None, None, None
         closes = [float(x) for x in df['close'].tolist()]
         cur  = closes[-1]
-        ma60 = sum(closes[-60:]) / 60
+        ma60 = sum(closes[-n:]) / n
         return round(cur, 2), round(ma60, 2), bool(cur > ma60)
     except Exception as e:
         print(f'::warning::加權指數抓取失敗，今日不進場：{e}')
@@ -624,6 +621,7 @@ def scan_sector(sector_name, stocks, cache=None):
             except Exception as e:
                 print(f"  ⚠ {sid} K 棒日期讀取失敗：{e!r}")
                 r['price_date'] = None
+            r['open'] = hist.open[-1] if hist is not None and hist.open else None
             # 當日成交值（元）≈ 收盤 × 成交股數，供首頁熱力圖決定方塊面積
             try:
                 r['trade_value'] = (round(float(hist.price[-1]) * float(hist.volume[-1]))
@@ -949,7 +947,7 @@ def run_daily_scan(allow_stale=False):
 
     # 4.5 持倉追蹤 + 進場閘門（HYBRID 出場）
     try:
-        from position_tracker import market_label, passes_gate, update_positions
+        from position_tracker import market_label, update_positions
         taiex_close, taiex_ma60, taiex_bull = fetch_taiex_ma60()
         strong_set = set(summary.get('strong_sectors', []))
         scan_lookup, gate_buys = {}, []
@@ -962,8 +960,7 @@ def run_daily_scan(allow_stale=False):
                     'ma10': st.get('ma10'), 'ma20': st.get('ma20'),
                     'ma60': st.get('ma60'),
                 }
-                if passes_gate(st, taiex_bull, sector_strong=sector_strong,
-                               max_bias_ma10=MAX_BIAS_MA10):
+                if sector_strong and rules.passes_gate(st, taiex_bull):
                     gate_buys.append({'id': st['id'], 'name': st['name'],
                                       'price': st.get('price'), 'sector': sector,
                                       'sharpe': st.get('cv_sharpe')})
@@ -1081,7 +1078,7 @@ def build_summary(date, market, all_results, chart_path):
 
         # 當日漲跌（從 analyze_stock 若有提供）
         buy_signals = df[df['signal'] == 'BUY']
-        qualified = df[(df['cv_sharpe'] >= 0.3) & (df['cv_win_rate'] >= 0.4)]
+        qualified = df[(df['cv_sharpe'] >= rules.CV_SHARPE_MIN) & (df['cv_win_rate'] >= rules.CV_WIN_RATE_MIN)]
 
         # 過熱個股
         hot = df[df['rsi'] > 70]
@@ -1093,6 +1090,7 @@ def build_summary(date, market, all_results, chart_path):
             'stocks': [
                 {
                     'id': r['id'], 'name': r['name'], 'price': r['price'],
+                    'open': _nan_to_none(r.get('open')),
                     'rsi': round(r['rsi'], 1),
                     # 經 DataFrame 後缺值為 NaN；0 是有效值，不可用真假值判斷
                     'rsi10': (round(r['rsi10'], 1)
@@ -1106,6 +1104,7 @@ def build_summary(date, market, all_results, chart_path):
                     'ma60': r.get('ma60'),
                     'cv_sharpe': round(r['cv_sharpe'], 2),
                     'cv_win_rate': round(r['cv_win_rate'], 2),
+                    'cv_max_dd': round(r['cv_max_dd'], 4),
                     'news': r.get('news', []),
                     'chip': r.get('chip', {}),
                     'chip_tier': r.get('chip_tier'),
@@ -1131,49 +1130,25 @@ def build_summary(date, market, all_results, chart_path):
         elif avg_ret < -3:
             all_weak.append(sector)
 
-        # 推薦名單
-        # 乖離率閘門：(price - MA10) / MA10；ma10 缺值→NaN→比較為 False，保守剔除。
-        _ma10 = pd.to_numeric(df['ma10'], errors='coerce')
-        _bias_ma10 = (pd.to_numeric(df['price'], errors='coerce') - _ma10) / _ma10 * 100
-        final = df[(df['signal'] == 'BUY') & (df['cv_sharpe'] >= 0.3) &
-                   (df['cv_win_rate'] >= 0.4) & (df['cv_max_dd'] <= 0.2) &
-                   (_bias_ma10 <= MAX_BIAS_MA10)]
-        # 族群非強勢時，整族群不納入推薦（regime 閘門）
+        # 推薦名單：雙篩選命中者全列，再標出進今日行動清單的（供前端分層顯示）
         sector_strong = bool(avg_ret > 3)
-        if REQUIRE_STRONG_SECTOR and not sector_strong:
-            final = final.iloc[0:0]
-        for _, r in final.iterrows():
-            if r['id'] in _qualified_seen:
-                continue
-            _qualified_seen.add(r['id'])
-            all_qualified.append({
+        for _, r in df[df.apply(rules.passes_dual_filter, axis=1)].iterrows():
+            bias = rules.bias_ma10(r['price'], r.get('ma10'))
+            passes_bias = rules.in_action_list(r)
+            passes_all = passes_bias and (sector_strong or not REQUIRE_STRONG_SECTOR)
+            item = {
                 'sector': sector, 'id': r['id'], 'name': r['name'],
                 'price': r['price'], 'rsi': round(r['rsi'], 1),
                 'cv_sharpe': round(r['cv_sharpe'], 2),
-                'bias_ma10': round(float(_bias_ma10.loc[r.name]), 1),
+                'bias_ma10': None if bias is None else round(bias, 1),
                 'sector_strong': sector_strong,   # 標籤用（閘門關閉時不擋）
-            })
-
-        # 雙篩選命中（舊邏輯：BUY + cv_sharpe/cv_win_rate/cv_max_dd，不含乖離率與族群強勢閘門）
-        # 用來讓前端分層顯示「加乖離率篩選前 vs 後」剩下哪些
-        dual_hit = df[(df['signal'] == 'BUY') & (df['cv_sharpe'] >= 0.3) &
-                      (df['cv_win_rate'] >= 0.4) & (df['cv_max_dd'] <= 0.2)]
-        for _, r in dual_hit.iterrows():
-            if r['id'] in _dual_filter_seen:
-                continue
-            _dual_filter_seen.add(r['id'])
-            bias_v = round(float(_bias_ma10.loc[r.name]), 1)
-            # 以未四捨五入值判斷，與上方 final 一致（2.04% 顯示為 2.0 但實際未過閘門）
-            passes_bias = bool(_bias_ma10.loc[r.name] <= MAX_BIAS_MA10)
-            all_dual_filter.append({
-                'sector': sector, 'id': r['id'], 'name': r['name'],
-                'price': r['price'], 'rsi': round(r['rsi'], 1),
-                'cv_sharpe': round(r['cv_sharpe'], 2),
-                'bias_ma10': bias_v,
-                'sector_strong': sector_strong,
-                'passes_bias': passes_bias,
-                'passes_all': passes_bias and (sector_strong if REQUIRE_STRONG_SECTOR else True),
-            })
+            }
+            if r['id'] not in _dual_filter_seen:
+                _dual_filter_seen.add(r['id'])
+                all_dual_filter.append({**item, 'passes_bias': passes_bias, 'passes_all': passes_all})
+            if passes_all and r['id'] not in _qualified_seen:
+                _qualified_seen.add(r['id'])
+                all_qualified.append(item)
 
         # 風險警示
         for _, r in hot.iterrows():
@@ -1286,7 +1261,7 @@ def summary_to_markdown(s):
         if hold:
             md.append(f"\n### 📌 持有中（{len(hold)} 檔）\n")
             for h in hold:
-                ph = 'Phase2(已達15%抱MA10)' if h.get('phase') == 2 else 'Phase1'
+                ph = f'Phase2(已達{rules.PROFIT_TRIGGER:.0%}抱MA10)' if h.get('phase') == 2 else 'Phase1'
                 md.append(f"- {h['id']} {h['name']}  進場={h.get('entry_price')}  {ph}\n")
 
     md.append(f"\n## 風險警示\n")

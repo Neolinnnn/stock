@@ -26,16 +26,36 @@ def _tmp_cache(tmp_path, monkeypatch):
 def test_save_load_price_cache_roundtrip():
     from datetime import date
     dates = [date(2026, 1, 5), date(2026, 1, 6)]
-    datafeed.save_price_cache('1234', dates, [10.0, 11.0], [10.5, 11.5], [9.5, 10.5], [100, 200])
+    datafeed.save_price_cache('1234', dates, [10.0, 11.0], [10.5, 11.5], [9.5, 10.5], [100, 200], [9.8, 10.2])
     out = datafeed.load_price_cache('1234')
     assert out['dates'] == dates
     assert out['prices'] == [10.0, 11.0]
     assert out['highs'] == [10.5, 11.5]
     assert out['volumes'] == [100, 200]
+    assert out['opens'] == [9.8, 10.2]
 
 
 def test_load_price_cache_missing_returns_none():
     assert datafeed.load_price_cache('0000') is None
+
+
+def test_get_history_adds_open_to_cache_without_it(monkeypatch):
+    """舊快取沒有開盤價：補抓後最新一天要有，更早的留空，不可錯位。"""
+    from datetime import date, timedelta
+    old = [date(2026, 1, 1) + timedelta(days=i) for i in range(30)]
+    datafeed.save_price_cache('5678', old, [10.0] * 30, [11.0] * 30, [9.0] * 30, [100] * 30, [])
+    monkeypatch.setattr(datafeed, 'finmind_fetch', lambda *a, **k: pd.DataFrame({
+        'date': ['2026-01-30', '2026-01-31'], 'open': [9.9, 12.5], 'close': [10.0, 13.0],
+        'max': [11.0, 13.5], 'min': [9.0, 12.0], 'Trading_Volume': [100, 300]}))
+
+    class _Tuesday(datafeed.datetime):          # 週一會整份重抓，固定成週二才走增量
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 2, 3)
+    monkeypatch.setattr(datafeed, 'datetime', _Tuesday)
+    h = datafeed.get_history('5678', 20)
+    assert len(h.open) == len(h.price) == 31
+    assert h.open[-2:] == [9.9, 12.5] and h.open[0] is None
 
 
 def test_cached_stock_shape():
@@ -53,6 +73,7 @@ def test_yf_history_maps_columns(monkeypatch):
         index = pd.to_datetime(['2026-01-05', '2026-01-06'])
         def __getitem__(self, k):
             return {
+                'Open':   pd.Series([9.8, 10.2]),
                 'Close':  pd.Series([10.0, 11.0]),
                 'High':   pd.Series([10.5, 11.5]),
                 'Low':    pd.Series([9.5, 10.5]),
@@ -67,7 +88,7 @@ def test_yf_history_maps_columns(monkeypatch):
     monkeypatch.setitem(__import__('sys').modules, 'yfinance', fake_yf)
 
     df = datafeed.yf_history('2330', '2026-01-05', '2026-01-06')
-    assert list(df.columns) == ['date', 'close', 'max', 'min', 'Trading_Volume']
+    assert list(df.columns) == ['date', 'open', 'close', 'max', 'min', 'Trading_Volume']
     assert df['close'].tolist() == [10.0, 11.0]
     assert df['date'].tolist() == ['2026-01-05', '2026-01-06']
 

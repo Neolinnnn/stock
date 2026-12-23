@@ -7,6 +7,7 @@ import pandas as pd
 from pathlib import Path
 from datetime import datetime
 
+import rules
 from benchmark import BENCH_ID, Benchmark, excess_stats
 from price_adjust import adjust_bars, fetch_events
 
@@ -242,11 +243,11 @@ def load_buy_signals(reports_dir: str = 'daily_reports',
                      action_list: bool = False) -> list[dict]:
     """
     讀所有 daily_reports/*/summary.json，回傳 BUY 訊號清單（已去重）。
-    qualified_only=True 時額外要求 cv_sharpe>=0.3 & cv_win_rate>=0.4。
+    qualified_only=True 時額外要求通過雙篩選（rules.passes_dual_filter）。
     action_list=True 以現行行動清單規則重建：雙篩選（族群強勢自 2026-09-24 起只當標籤、不過濾，
     見 daily_scan.REQUIRE_STRONG_SECTOR）；乖離率閘門需股價，由 filter_bias_ma10() 於抓價後套用。
     不直接讀 summary['qualified']：2026-07 前存下的清單是加閘門前的舊定義，前後不一致。
-    （歷史 summary 無 cv_max_dd，雙篩選僅用 cv_sharpe / cv_win_rate。）
+    （舊 summary 無 cv_max_dd，雙篩選不檢查這一項。）
     回傳格式：[{'date', 'stock_id', 'stock_name', 'signal_close', 'cv_sharpe', 'cv_win_rate'}, ...]
     """
     signals = []
@@ -285,7 +286,7 @@ def load_buy_signals(reports_dir: str = 'daily_reports',
             cv_win_rate = stock.get('cv_win_rate', 0) or 0
             if not stock_id or signal_close is None:
                 continue
-            if (qualified_only or action_list) and (cv_sharpe < 0.3 or cv_win_rate < 0.4):
+            if (qualified_only or action_list) and not rules.passes_dual_filter(stock):
                 continue
             key = (date_str, stock_id)
             if key in seen:
@@ -298,6 +299,7 @@ def load_buy_signals(reports_dir: str = 'daily_reports',
                 'signal_close': signal_close,
                 'cv_sharpe': cv_sharpe,
                 'cv_win_rate': cv_win_rate,
+                **({'cv_max_dd': stock['cv_max_dd']} if 'cv_max_dd' in stock else {}),
             })
 
     label = '行動清單（未套乖離）' if action_list else '雙條件達標' if qualified_only else '全 BUY'
@@ -305,8 +307,8 @@ def load_buy_signals(reports_dir: str = 'daily_reports',
     return signals
 
 
-def filter_bias_ma10(signals: list[dict], price_data: dict, max_bias: float = 2.0) -> list[dict]:
-    """行動清單乖離率閘門：訊號日收盤相對 MA10 乖離 ≤ max_bias%（同 daily_scan.MAX_BIAS_MA10）。
+def filter_bias_ma10(signals: list[dict], price_data: dict) -> list[dict]:
+    """行動清單乖離率閘門：訊號日收盤相對 MA10 乖離 ≤ rules.MAX_BIAS_MA10（%）。
     MA10 資料不足者剔除（與 daily_scan 缺值保守剔除一致）。
     price_data 為還原價；daily_scan 用未還原價，MA10 窗口內遇除權息時乖離會略有差異。"""
     out = []
@@ -316,9 +318,9 @@ def filter_bias_ma10(signals: list[dict], price_data: dict, max_bias: float = 2.
         if s['date'] not in px or len(closes) < 10:
             continue
         ma10 = sum(closes[-10:]) / 10
-        if (closes[-1] - ma10) / ma10 * 100 <= max_bias:
+        if rules.bias_ma10(closes[-1], ma10) <= rules.MAX_BIAS_MA10:
             out.append(s)
-    print(f"  📋 行動清單（套乖離≤{max_bias}%）：{len(out)} 筆")
+    print(f"  📋 行動清單（套乖離≤{rules.MAX_BIAS_MA10}%）：{len(out)} 筆")
     return out
 
 
@@ -334,10 +336,10 @@ def _ema(values: list[float], span: int) -> list[float]:
 def signal_tags(sig: dict, bars: dict) -> dict:
     """訊號日當天的參考訊號，定義與線上一致，供網頁交易紀錄標示：
       momentum    動能進場：量比≥1.2 或 MACD柱>0且增長（build_docs.entry_strategy）
-      dual        雙篩選：cv_sharpe≥0.3 且 cv_win_rate≥0.4
-      action_list 今日行動清單：雙篩選＋乖離MA10≤2%（filter_bias_ma10）
+      dual        雙篩選（rules.passes_dual_filter）
+      action_list 今日行動清單：雙篩選＋乖離 MA10（filter_bias_ma10）
     值為 True/False；訊號日前股價不足以判定時為 None（前端顯示「?」），不當成未命中。"""
-    dual = sig['cv_sharpe'] >= 0.3 and sig['cv_win_rate'] >= 0.4
+    dual = rules.passes_dual_filter({**sig, 'signal': 'BUY'})
     days = [d for d in sorted(bars) if d <= sig['date'] and bars[d]['close'] > 0]
     if not days or days[-1] != sig['date']:
         return {'momentum': None, 'dual': dual, 'action_list': None if dual else False}
@@ -354,7 +356,7 @@ def signal_tags(sig: dict, bars: dict) -> dict:
     action_list = dual
     if dual:
         ma10 = sum(closes[-10:]) / 10
-        action_list = (closes[-1] - ma10) / ma10 * 100 <= 2.0 if len(closes) >= 10 else None
+        action_list = rules.bias_ma10(closes[-1], ma10) <= rules.MAX_BIAS_MA10 if len(closes) >= 10 else None
     return {'momentum': momentum, 'dual': dual, 'action_list': action_list}
 
 

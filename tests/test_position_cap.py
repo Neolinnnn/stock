@@ -6,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
 import position_tracker
+import rules
 from position_tracker import update_positions
 
 
@@ -40,7 +41,7 @@ def test_cap_limits_new_entries(monkeypatch, tmp_path):
 
     out = update_positions('20260918', lookup, True, cands)
 
-    assert len(out['new_entries']) == position_tracker.MAX_CONCURRENT - 3
+    assert len(out['new_entries']) == rules.MAX_CONCURRENT - 3
 
 
 def test_cap_keeps_highest_sharpe(monkeypatch, tmp_path):
@@ -50,13 +51,13 @@ def test_cap_keeps_highest_sharpe(monkeypatch, tmp_path):
     out = update_positions('20260918', _lookup([c['id'] for c in cands], 50.0), True, cands)
 
     kept = sorted(e['id'] for e in out['new_entries'])
-    top = sorted(f'N{i:02d}' for i in range(15 - position_tracker.MAX_CONCURRENT, 15))
+    top = sorted(f'N{i:02d}' for i in range(15 - rules.MAX_CONCURRENT, 15))
     assert kept == top
 
 
 def test_full_book_rejects_new_candidate(monkeypatch, tmp_path):
     """已滿倉 → 再高夏普的候選也不進場。"""
-    held = [_holding(f'H{i}') for i in range(position_tracker.MAX_CONCURRENT)]
+    held = [_holding(f'H{i}') for i in range(rules.MAX_CONCURRENT)]
     _use_tmp_state(monkeypatch, tmp_path, held)
     lookup = {**_lookup([p['id'] for p in held], 100.0), **_lookup(['Z1'], 50.0)}
 
@@ -82,7 +83,7 @@ def test_exit_records_net_return_after_cost(monkeypatch, tmp_path):
     ex = out['new_exits'][0]
     assert ex['exit_reason'] == 'SL'
     assert ex['return_pct'] == -16.0
-    assert ex['net_return_pct'] == round(-16.0 - position_tracker.ROUND_TRIP_COST_PCT, 2)
+    assert ex['net_return_pct'] == round(-16.0 - rules.ROUND_TRIP_COST_PCT, 2)
 
 
 def test_same_day_rerun_is_idempotent(monkeypatch, tmp_path):

@@ -200,14 +200,15 @@ def finmind_fetch(method_name: str, **kwargs):
 
 class CachedStock:
     """Duck-type for twstock.Stock backed by local price cache."""
-    __slots__ = ('price', 'date', 'high', 'low', 'volume')
+    __slots__ = ('price', 'date', 'high', 'low', 'volume', 'open')
 
-    def __init__(self, price, date, high, low, volume=None):
+    def __init__(self, price, date, high, low, volume=None, opens=None):
         self.price = price
         self.date = date
         self.high = high
         self.low = low
         self.volume = volume or []
+        self.open = opens or []
 
 
 def load_price_cache(sid: str):
@@ -224,12 +225,13 @@ def load_price_cache(sid: str):
             'highs': d.get('highs', []),
             'lows': d.get('lows', []),
             'volumes': d.get('volumes', []),
+            'opens': d.get('opens', []),   # 2026-12 前的快取沒有
         }
     except Exception:
         return None
 
 
-def save_price_cache(sid: str, dates, prices, highs, lows, volumes):
+def save_price_cache(sid: str, dates, prices, highs, lows, volumes, opens):
     PRICE_CACHE_DIR.mkdir(exist_ok=True)
     path = PRICE_CACHE_DIR / f'{sid}.json'
     with open(path, 'w', encoding='utf-8') as f:
@@ -242,6 +244,7 @@ def save_price_cache(sid: str, dates, prices, highs, lows, volumes):
             'highs': highs,
             'lows': lows,
             'volumes': volumes,
+            'opens': opens,
         }, f, separators=(',', ':'))
 
 
@@ -263,6 +266,7 @@ def yf_history(sid: str, start: str, end: str):
             continue
         df = _pd.DataFrame({
             'date': [d.strftime('%Y-%m-%d') for d in h.index],
+            'open': h['Open'].values,
             'close': h['Close'].values,
             'max': h['High'].values,
             'min': h['Low'].values,
@@ -292,7 +296,8 @@ def get_history(sid, data_days: int):
         highs  = [float(v) for v in df['max']]
         lows   = [float(v) for v in df['min']]
         vols   = [int(v) for v in df['Trading_Volume']]
-        return dates, prices, highs, lows, vols
+        opens  = [float(v) for v in df['open']]
+        return dates, prices, highs, lows, vols, opens
 
     if cached is None or len(cached['prices']) < data_days:
         start = (today - timedelta(days=int(data_days * 1.6))).strftime('%Y-%m-%d')
@@ -305,9 +310,9 @@ def get_history(sid, data_days: int):
             df = yf_history(sid, start, end)
         if df is None or df.empty:
             raise ValueError(f'{sid} FinMind 與 yfinance 均無資料')
-        dates, prices, highs, lows, vols = _df_to_arrays(df)
-        save_price_cache(sid, dates, prices, highs, lows, vols)
-        return CachedStock(prices, dates, highs, lows, vols)
+        dates, prices, highs, lows, vols, opens = _df_to_arrays(df)
+        save_price_cache(sid, dates, prices, highs, lows, vols, opens)
+        return CachedStock(prices, dates, highs, lows, vols, opens)
 
     # 增量：只補快取末日後（重疊 5 天確保無缺口）
     last_date = cached['dates'][-1]
@@ -318,14 +323,14 @@ def get_history(sid, data_days: int):
         df = finmind_fetch('taiwan_stock_daily', stock_id=sid, start_date=fetch_start, end_date=fetch_end)
         if df is None or df.empty:
             raise ValueError(f'{sid} 增量抓取空資料')
-        new_dates, new_prices, new_highs, new_lows, new_vols = _df_to_arrays(df)
+        new_dates, new_prices, new_highs, new_lows, new_vols, new_opens = _df_to_arrays(df)
     except Exception as e:
         df = yf_history(sid, fetch_start, fetch_end)
         if df is None or df.empty:
             print(f'    [{sid}] 增量抓取失敗（{e}），使用快取（{last_date}）')
             return CachedStock(cached['prices'], cached['dates'],
-                               cached['highs'], cached['lows'], cached['volumes'])
-        new_dates, new_prices, new_highs, new_lows, new_vols = _df_to_arrays(df)
+                               cached['highs'], cached['lows'], cached['volumes'], cached['opens'])
+        new_dates, new_prices, new_highs, new_lows, new_vols, new_opens = _df_to_arrays(df)
 
     # 合併去重（以日期字串為鍵，新資料覆蓋舊資料）
     dm: dict = {}
@@ -336,6 +341,7 @@ def get_history(sid, data_days: int):
             cached['highs'][i] if i < len(cached['highs']) else None,
             cached['lows'][i] if i < len(cached['lows']) else None,
             cached['volumes'][i] if i < len(cached['volumes']) else None,
+            cached['opens'][i] if i < len(cached['opens']) else None,
         )
     for i, d in enumerate(new_dates):
         dk = d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)
@@ -344,6 +350,7 @@ def get_history(sid, data_days: int):
             new_highs[i] if i < len(new_highs) else None,
             new_lows[i] if i < len(new_lows) else None,
             new_vols[i] if i < len(new_vols) else None,
+            new_opens[i] if i < len(new_opens) else None,
         )
 
     keys = sorted(dk for dk, v in dm.items() if v[0] is not None)
@@ -352,6 +359,7 @@ def get_history(sid, data_days: int):
     m_highs = [dm[k][1] for k in keys]
     m_lows = [dm[k][2] for k in keys]
     m_vols = [dm[k][3] for k in keys]
+    m_opens = [dm[k][4] for k in keys]
 
-    save_price_cache(sid, m_dates, m_prices, m_highs, m_lows, m_vols)
-    return CachedStock(m_prices, m_dates, m_highs, m_lows, m_vols)
+    save_price_cache(sid, m_dates, m_prices, m_highs, m_lows, m_vols, m_opens)
+    return CachedStock(m_prices, m_dates, m_highs, m_lows, m_vols, m_opens)

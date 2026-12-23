@@ -4,10 +4,7 @@
 ========================================
 依回測驗證的最終策略（閘門 × HYBRID），管理一份 positions.json 狀態檔。
 
-進場閘門（訊號日須同時成立，由 daily_scan 傳入）：
-  1. 大盤多頭：TAIEX 收盤 > MA60
-  2. 個股多頭排列：收盤 > MA5 > MA20 > MA60
-  3. analyze_stock 訊號為 BUY
+進場閘門由 daily_scan 以 rules.passes_gate 判斷後傳入；門檻與出場參數都在 rules.py。
 
 HYBRID 三段式出場（每日對持倉檢查一次）：
   Phase 1（進場 → 達 +15%）
@@ -29,70 +26,10 @@ import json
 from pathlib import Path
 from datetime import datetime
 
+import rules
+
 ROOT = Path(__file__).parent.parent
 POSITIONS_FILE = ROOT / 'daily_reports' / 'positions.json'
-
-# ── HYBRID 參數（與 regime_exit_analysis.py 一致）──────────────────────────────
-PROFIT_TRIGGER = 0.15   # 達 +15% 進入 Phase 2
-PROFIT_FLOOR   = 0.07   # Phase 2 利潤地板 +7%
-PHASE1_SL      = 0.15   # Phase 1 停損 -15%
-PHASE2_TIMEOUT = 25     # Phase 2 未創新高的時間停損（交易日）
-
-# 同時持倉上限。batch_scan 啟用趨勢延續 BUY 後，閘門候選由平均 3.6 檔暴增到
-# 25.5 檔，不設限等於全倉押注。依 scripts/backtest_signal_lab.py 的上限掃描
-# （6/8/10/12/15/20/不設限）：12 檔時 PF 2.36、勝率 64.3%、平均在倉 11.2 檔為
-# 最佳，不設限則為 PF 2.11、平均在倉 25.5 檔。10~20 檔間表現平坦（PF 2.13~2.36），
-# 取中間值。設上限也讓弱勢前半段（2024-01~2025-05）平均報酬由 -0.85% 轉正
-# （8~15 檔皆在 +1.6~+2.6%），因為名額有限時夏普排序會濾掉邊緣候選。
-MAX_CONCURRENT = 12
-
-# 來回交易成本（手續費 0.1425%×2 未折讓＋證交稅 0.3%），與 backtest_signal_lab.COST 同值。
-# 出場記錄另存扣成本後的 net_return_pct；return_pct 維持毛報酬，既有頁面不受影響。
-ROUND_TRIP_COST_PCT = 0.585
-
-
-# ── 進場閘門 ──────────────────────────────────────────────────────────────────
-
-def passes_gate(stock: dict, taiex_bull: bool | None, *,
-                sector_strong: bool = True,
-                max_bias_ma10: float | None = None) -> bool:
-    """判斷個股是否通過進場閘門。
-
-    stock 需含：signal, price, ma5, ma20, ma60；檢查乖離時另需 ma10。
-    taiex_bull：TAIEX 收盤 > MA60；None（資料抓不到）視同不可進場。
-    sector_strong：個股所屬族群是否強勢（avg_ret>3）。daily_scan 依
-        strong_sectors 傳入；REQUIRE_STRONG_SECTOR=False 時恆傳 True（不過濾）。
-    max_bias_ma10：進場乖離 MA10 上限（%）；None 表示不檢查。
-
-    族群強勢 + 乖離兩道閘門依 2025/1~2026/6 回測加入：套在現有閘門上，
-    HYBRID 自適應出場勝率 63%→71%、PF 2.56→3.05（代價：訊號數大幅縮減）。
-    預設參數不啟用新閘門，維持原行為；由呼叫端帶入啟用。
-    """
-    if not taiex_bull:
-        return False
-    if stock.get('signal') != 'BUY':
-        return False
-    c   = stock.get('price')
-    ma5 = stock.get('ma5')
-    ma20 = stock.get('ma20')
-    ma60 = stock.get('ma60')
-    if None in (c, ma5, ma20, ma60):
-        return False
-    # 多頭排列：收盤 > MA5 > MA20 > MA60
-    if not (c > ma5 > ma20 > ma60):
-        return False
-    # 族群強勢閘門
-    if not sector_strong:
-        return False
-    # 乖離率閘門：進場貼近 MA10，避免追高
-    if max_bias_ma10 is not None:
-        ma10 = stock.get('ma10')
-        if ma10 is None or ma10 == 0:
-            return False
-        if (c - ma10) / ma10 * 100 > max_bias_ma10:
-            return False
-    return True
-
 
 def market_label(taiex_bull: bool | None) -> str:
     """大盤狀態的顯示文字；None 表示資料抓不到，與空頭同樣不進場但須分開標示。"""
@@ -131,16 +68,16 @@ def _step_holding(pos: dict, price: float, ma10: float | None) -> dict | None:
     會就地更新 pos 的 phase / high_watermark / days_since_high。
     """
     entry = pos['entry_price']
-    trigger_price = entry * (1 + PROFIT_TRIGGER)
-    floor_price   = entry * (1 + PROFIT_FLOOR)
-    sl_price      = entry * (1 - PHASE1_SL)
+    trigger_price = entry * (1 + rules.PROFIT_TRIGGER)
+    floor_price   = entry * (1 + rules.PROFIT_FLOOR)
+    sl_price      = entry * (1 - rules.PHASE1_SL)
 
     def _close(reason):
         gross = (price - entry) / entry * 100
         return {
             'exit_price':  round(price, 2),
             'return_pct':  round(gross, 2),
-            'net_return_pct': round(gross - ROUND_TRIP_COST_PCT, 2),
+            'net_return_pct': round(gross - rules.ROUND_TRIP_COST_PCT, 2),
             'exit_reason': reason,
         }
 
@@ -165,7 +102,7 @@ def _step_holding(pos: dict, price: float, ma10: float | None) -> dict | None:
         return _close('FLOOR')
     if ma10 is not None and price < ma10:
         return _close('MA10')
-    if pos['days_since_high'] >= PHASE2_TIMEOUT:
+    if pos['days_since_high'] >= rules.PHASE2_TIMEOUT:
         return _close('TIME')
     return None
 
@@ -238,7 +175,7 @@ def update_positions(today: str, scan_lookup: dict, taiex_bull: bool,
 
     # 3) 新閘門 BUY → 加入 pending_entry（排除已持倉；同檔跨族群重複入選只計一次）
     #    倉位有限，候選超過剩餘名額時依 CV 夏普由高到低取足（與回測的排序一致）
-    slots = MAX_CONCURRENT - len(still_open)
+    slots = rules.MAX_CONCURRENT - len(still_open)
     for b in sorted(gate_buys, key=lambda x: -(x.get('sharpe') or 0)):
         if slots <= 0:
             break

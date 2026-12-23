@@ -1699,8 +1699,13 @@ function spRenderMJSignals(signals){
 }
 
 // ── 初始化 ───────────────────────────────────────────────────────────────────
+// 現行規則文字：scripts/rules.py → docs/rules.json。規則只在那裡改，頁面不要寫死門檻
+const RULES = {dual:'（規則載入失敗）', bias:'（規則載入失敗）', gate:'（規則載入失敗）'};
+
 async function init(){
   const bust = Math.floor(Date.now()/86400000);
+  try{ Object.assign(RULES, await fetchJSON(`./rules.json?v=${Math.floor(Date.now()/3600000)}`)); }
+  catch(e){ console.warn('rules.json 載入失敗', e); }
   try{
     DATES = await fetchJSON(`./dates.json?v=${bust}`);
   }catch{
@@ -1783,7 +1788,7 @@ function labStandards(s, base){
   return {pass:!fails.length&&v3===true, fails,
     label:fails.length?`未通過 ${fails.join('、')}`:v3==null?'①② 通過・0050 未判定':'通過三項回測標準'};
 }
-// 實驗室表格標註（pin＝與 BASE 一起置頂）。現行行動清單＝BUY＋雙篩選＋乖離MA10≤2%（daily_scan.MAX_BIAS_MA10），
+// 實驗室表格標註（pin＝與 BASE 一起置頂）。現行行動清單的條件見 scripts/rules.py，
 // 動能評級（build_docs.entry_strategy）只是卡片上的參考徽章、不參與篩選；規則改了要同步這裡與 _renderLabCurrent
 const LAB_TAGS={
   BIAS10:{icon:'📌', text:'現行・行動清單閘門', cls:'g-A', pin:true},
@@ -1902,7 +1907,7 @@ async function renderLabPage(){
   <div class="card" style="margin-bottom:24px;">
     <div style="font-size:13px;font-weight:700;margin-bottom:8px;">🔬 方法論</div>
     <div style="font-size:12px;color:var(--sub);line-height:1.9;">
-      ・訊號來源：每日報告的行動清單（qualified），依當時規則（現行＝BUY＋雙篩選＋乖離MA10≤2%，見頁首），共 ${d.period.signals} 筆<br>
+      ・訊號來源：每日報告的行動清單（qualified），依當時規則（現行＝雙篩選＋${RULES.bias}，見頁首），共 ${d.period.signals} 筆<br>
       ・進場：訊號日<b>次日開盤價</b>（可實際執行，無前視偏差）；同一檔未出場前不重複進場，故樣本數少於訊號數<br>
       ・出場：TP+18% / SL−15%（收盤判斷）；另測追蹤停損15% 與 MA10跌破<br>
       ・特徵：全部以訊號日收盤後可得資料計算（量比、均線、MACD、KD、法人籌碼、大盤位置）<br>
@@ -1989,8 +1994,8 @@ function _renderLabFilters(){
   </details>`:''}`;
 }
 
-// ── 現行規則（daily_scan：BUY＋雙篩選＋乖離MA10≤2%）＋以現行規則重建的行動清單回測 ──
-// 數字來自每週回測 backtest_summary_al.json（backtest.py --action-list）；規則文字改了要與 daily_scan 同步
+// ── 現行規則（RULES）＋以現行規則重建的行動清單回測 ──
+// 數字來自每週回測 backtest_summary_al.json（backtest.py --action-list）
 // 每週回測的 12m 為固定停利停損（--fixed）、12m_tr 為追蹤停損；36m 也是追蹤停損，故只列近 12 個月兩種出場。
 // LAB_DATA_FIXED：撤銷歷史報告 CV 回填（scripts/restore_cv_asof.py）的日期；回測迄日早於此日＝修正前的舊結果
 const LAB_DATA_FIXED='20261022';
@@ -2021,8 +2026,8 @@ async function _renderLabCurrent(){
       <span style="font-size:20px;">📌</span><span style="font-size:16px;font-weight:800;">現行規則：今日行動清單</span>
     </div>
     <table style="margin-bottom:10px;">
-      <tr><td style="white-space:nowrap;font-weight:700;">① 雙篩選</td><td>BUY 訊號＋CV夏普 ≥ 0.3＋CV勝率 ≥ 40%＋CV最大回檔 ≤ 20%</td></tr>
-      <tr><td style="white-space:nowrap;font-weight:700;">② 行動清單閘門</td><td>乖離 MA10 ≤ 2%（現價相對 MA10，避免追高）</td></tr>
+      <tr><td style="white-space:nowrap;font-weight:700;">① 雙篩選</td><td>${RULES.dual}</td></tr>
+      <tr><td style="white-space:nowrap;font-weight:700;">② 行動清單閘門</td><td>${RULES.bias}（現價相對 MA10，避免追高）</td></tr>
       <tr><td style="white-space:nowrap;color:var(--sub);">只當標籤</td><td style="color:var(--sub);">族群強弱（2026-09-24 起不再過濾）、⚡ 動能評級 A/B/C（見下方）、趨勢評分（強力買入 xx/100）、KDJ／MACD、籌碼分層</td></tr>
     </table>
     ${rows?`<div style="font-size:12px;color:var(--sub);margin-bottom:6px;">以現行規則重建歷史行動清單的回測（近 12 個月；停利／停損組合 18%／15%）：</div>
@@ -2031,7 +2036,7 @@ async function _renderLabCurrent(){
       <tr><th>出場</th><th>已結算</th><th>勝率</th><th>平均報酬</th><th title="逐筆減去同進出場日 0050 報酬後平均">vs 0050</th><th>平均持有</th></tr>${rows}
     </table></div>`:'<div style="font-size:12px;color:var(--sub);">尚無行動清單回測資料</div>'}
     <div style="font-size:11px;color:var(--sub);line-height:1.7;margin-top:6px;">
-      歷史報告無 CV最大回檔，重建時未套用此項。${stale?'vs 0050「待更新」＝此回測產生於 0050 比較上線前，下次每週回測（當週最後交易日晚間）後補上。':''}
+      舊報告沒有存 CV最大回檔，重建時不檢查這一項。${stale?'vs 0050「待更新」＝此回測產生於 0050 比較上線前，下次每週回測（當週最後交易日晚間）後補上。':''}
       各期停利停損組合與逐筆交易：<a href="backtest.html?src=al" style="color:var(--accent);">策略回測 → 只進今日行動清單</a>
     </div>`;
 }
@@ -2591,7 +2596,7 @@ function hybridCard(p){
   const pill = (txt,color)=>`<span style="display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;background:${color};color:#fff;margin-left:6px;">${txt}</span>`;
   let body = '';
   // 進場閘門 BUY
-  body += `<div style="margin-top:10px;"><b style="color:var(--green);font-size:13px;">🟢 進場閘門 BUY</b>${pill(gate.length,'#1c8049')}<span style="font-size:11px;color:var(--sub);margin-left:8px;">大盤多頭 + 個股多頭排列(收&gt;MA5&gt;MA20&gt;MA60)</span>`;
+  body += `<div style="margin-top:10px;"><b style="color:var(--green);font-size:13px;">🟢 進場閘門 BUY</b>${pill(gate.length,'#1c8049')}<span style="font-size:11px;color:var(--sub);margin-left:8px;">${RULES.gate}</span>`;
   if(gate.length){
     body += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">` +
       gate.map(g=>`<span style="font-size:12px;background:var(--raise);border:1px solid var(--border);border-radius:6px;padding:3px 9px;">${escHtml(g.id)} ${escHtml(g.name)} <span style="color:var(--sub)">${g.price??''}</span></span>`).join('') + `</div>`;
@@ -2696,13 +2701,12 @@ function renderDaily(data){
       <tr><th>篩選層</th><th>條件</th><th>用意</th></tr>
       <tr>
         <td><b style="color:var(--blue);">① 雙篩選</b></td>
-        <td>BUY 訊號（MA5 近 5 日上穿 MA20 且交叉日 RSI5 &lt; 65，或多頭延續：MA5 &gt; MA20、RSI5 &lt; 65、收盤站上 MA5）
-          ＋CV夏普 ≥ 0.3＋CV勝率 ≥ 40%＋CV最大回檔 ≤ 20%</td>
+        <td>${RULES.dual}<br>BUY 訊號＝MA5 近 5 日上穿 MA20 且交叉日 RSI5 &lt; 65，或多頭延續：MA5 &gt; MA20、RSI5 &lt; 65、收盤站上 MA5</td>
         <td>技術訊號成立，且該股以同一策略做 walk-forward 交叉驗證的績效合格</td>
       </tr>
       <tr>
         <td><b style="color:var(--green);">② 行動清單閘門</b></td>
-        <td>乖離 MA10 ≤ 2%（(現價 − MA10) ÷ MA10）</td>
+        <td>${RULES.bias}（(現價 − MA10) ÷ MA10）</td>
         <td>只進貼近均線者，避免追高</td>
       </tr>
       <tr>
@@ -2732,8 +2736,8 @@ function renderDaily(data){
     qualified.forEach(q=>{ if(q.product_mix) window._PM_CACHE[q.id]=q.product_mix; });
     html+=`<div class="section-title">🎯 今日行動清單（${qualified.length} 檔）</div>
     <div style="font-size:11px;color:var(--sub);margin:-6px 0 10px;line-height:1.7;">
-      <b style="color:var(--text)">入選條件（須全部符合）</b>：① 雙篩選＝BUY 訊號＋CV夏普≥0.3＋CV勝率≥40%＋CV最大回檔≤20%；
-      ② 乖離 MA10≤2%${sectorGateOn?'；另需所屬族群強勢（20 日平均漲幅＞3%，2026-09-24 起取消）':''}。<br>
+      <b style="color:var(--text)">入選條件（須全部符合）</b>：① 雙篩選＝${RULES.dual}；
+      ② ${RULES.bias}${sectorGateOn?'；另需所屬族群強勢（20 日平均漲幅＞3%，2026-09-24 起取消）':''}。<br>
       BUY 訊號＝MA5 近 5 日上穿 MA20（交叉日 RSI5＜65）且仍在其上，或多頭延續（MA5＞MA20、RSI5＜65、收盤站上 MA5）。<br>
       卡片右上角是當天的 🧭 老王燈號（2026-12-16 起；之前的日期仍顯示趨勢評分，如「強力買入 xx/100」）。燈號、⚡動能評級、族群強弱、KDJ／MACD、籌碼、乖離徽章皆<b>僅供參考，不影響入選</b>。<br>
       個股資料當天沒更新時，卡片標「⚠️ 指標過期」並隱藏 KD／MACD／動能評級，避免拿前一天的指標判讀。
@@ -2871,10 +2875,10 @@ function renderDaily(data){
         📋 雙篩選命中、未進今日行動清單（${dfExcluded.length} 檔）
       </summary>
       <div style="font-size:11px;color:var(--sub);margin:6px 0 10px;">
-        這些個股通過 ① 雙篩選（BUY 訊號＋CV夏普≥0.3＋CV勝率≥40%＋CV最大回檔≤20%），
+        這些個股通過 ① 雙篩選（${RULES.dual}），
         ${sectorGateOn
-          ?'但未過 ② 乖離 MA10≤2% 或族群強勢閘門而被排除'
-          :'但未過 ② 乖離 MA10≤2%（追高）而被排除'}，僅供參考，不建議進場。族群強弱自 2026-09-24 起改為標籤、不再排除。
+          ?`但未過 ② ${RULES.bias} 或族群強勢閘門而被排除`
+          :`但未過 ② ${RULES.bias}（追高）而被排除`}，僅供參考，不建議進場。族群強弱自 2026-09-24 起改為標籤、不再排除。
       </div>
       <div class="action-grid">
         ${dfExcluded.map(d => {
@@ -2886,7 +2890,7 @@ function renderDaily(data){
           if (failBias) {
             const b = d.bias_ma10;
             const bTxt = b != null ? (b >= 0 ? '+' : '') + b + '%' : '—';
-            reasons2.push(`乖離MA10 ${bTxt}（${b != null && b <= 2 ? '略超 2%，顯示值已四捨五入' : '超過 2%'}）`);
+            reasons2.push(`乖離MA10 ${bTxt}（${b != null && b <= RULES.max_bias_ma10 ? `略超 ${RULES.max_bias_ma10}%，顯示值已四捨五入` : `超過 ${RULES.max_bias_ma10 ?? '—'}%`}）`);
           }
           if (failSector) reasons2.push('所屬族群非強勢');
           const ta2 = d.trend_analysis || {};
@@ -3051,10 +3055,9 @@ function renderDaily(data){
       <span class="tp">中期</span> — P/E 均值回歸（現值 vs 一年中位數，上下限 ±50%/−15%；無 PE 改用 P/B）<br>
       <span class="tp">長期</span> — 2/3 中期 P/E 目標 + 1/3 短期目標 加權<br>
       目標價僅供參考，不構成買賣建議。<br><br>
-      <b>BUY 不等於進入推薦清單：</b>BUY 只是個股訊號。要進「雙條件達標推薦」還須
-      CV夏普 ≥ 0.3、CV勝率 ≥ 0.4、CV最大回檔 ≤ 0.2、乖離 MA10 ≤ 2%、且所屬族群強勢；
-      要進「HYBRID 進場閘門」另須大盤站上 MA60、個股多頭排列（收盤 &gt; MA5 &gt; MA20 &gt; MA60），
-      同時持倉上限 12 檔（超額時取 CV夏普 較高者）。
+      <b>BUY 不等於進入名單：</b>BUY 只是個股訊號，網站另有兩份條件不同的名單。<br>
+      今日行動清單：${RULES.dual}＋${RULES.bias}。<br>
+      HYBRID 進場閘門（正式持倉）：${RULES.gate}。
     </div>
   </details>`;
 
