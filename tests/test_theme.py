@@ -6,7 +6,7 @@ import pytest
 
 ROOT = Path(__file__).parent.parent
 CSS = (ROOT / 'docs/assets/theme.css').read_text(encoding='utf-8')
-PAGES = ['index', 'backtest', 'homework', 'laowang', 'radar', 'stock_dashboard']
+PAGES = ['index', 'backtest', 'homework', 'laowang', 'radar']
 
 
 def _tokens(selector):

@@ -87,8 +87,6 @@
     #sp-main{flex-direction:column!important;}
     #sp-right{min-width:0!important;max-width:none!important;width:100%!important;}
     #sp-mini-row{grid-template-columns:1fr!important;}
-    #sp-header .sp-price{font-size:24px;}
-    #sp-header .sp-chg{font-size:14px;}
 
     /* 個股搜尋 */
     .stock-search-bar input{width:calc(100% - 80px);}
@@ -184,22 +182,19 @@
 
   /* 個股分析 */
   .stock-search-bar{display:flex;gap:8px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
-  .stock-search-bar input{background:var(--inset);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:14px;width:180px;}
+  .stock-search-bar input{background:var(--inset);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:14px;width:220px;}
   .stock-search-bar input::placeholder{color:var(--sub);}
   .stock-autocomplete{position:relative;}
-  .stock-dropdown{position:absolute;top:100%;left:0;background:var(--card);border:1px solid var(--border);border-radius:6px;z-index:100;min-width:220px;max-height:200px;overflow-y:auto;display:none;}
+  .stock-dropdown{position:absolute;top:100%;left:0;background:var(--card);border:1px solid var(--border);border-radius:6px;z-index:100;min-width:220px;max-height:320px;overflow-y:auto;display:none;}
   .stock-dropdown.show{display:block;}
   .stock-dropdown div{padding:7px 12px;cursor:pointer;font-size:13px;}
   .stock-dropdown div:hover{background:var(--raise);}
   .stock-dropdown .dd-sub{font-size:11px;color:var(--sub);}
   /* 個股面板佈局 */
-  #sp-header{padding:10px 0 12px;display:none;}
+  #sp-header{padding:0 0 12px;}
+  #sp-header:empty{display:none;}
   #sp-header .sp-name{font-size:20px;font-weight:700;}
-  #sp-header .sp-meta{font-size:12px;color:var(--sub);margin-top:2px;}
-  #sp-header .sp-price-row{display:flex;align-items:baseline;gap:12px;margin-top:6px;}
-  #sp-header .sp-price{font-size:32px;font-weight:700;}
-  #sp-header .sp-chg{font-size:16px;font-weight:600;}
-  #sp-header .sp-time{font-size:11px;color:var(--sub);margin-left:auto;align-self:flex-end;}
+  #sp-header .sp-meta{font-size:13px;font-weight:400;color:var(--sub);margin-left:8px;}
   #sp-main{display:none;gap:10px;align-items:flex-start;}
   #sp-left{flex:7;min-width:0;}
   #sp-right{flex:3;min-width:240px;max-width:320px;display:flex;flex-direction:column;gap:8px;}
@@ -422,7 +417,6 @@
     <a href="./homework.html">📚 基本面功課</a>
     <a href="./radar.html">🛰️ 動能雷達</a>
     <a href="./laowang.html">🧭 老王框架</a>
-    <a href="./stock_dashboard.html">🎯 AI 戰情儀表板</a>
     <a href="./agents/">🤖 多代理分析</a>
   </nav>
   <div class="date-picker" id="date-picker-wrap">
@@ -896,7 +890,8 @@ async function initStockPage(){
   el.innerHTML = `
     <div class="stock-search-bar">
       <div class="stock-autocomplete">
-        <input id="stock-input" placeholder="輸入代碼或名稱" autocomplete="off"
+        <input id="stock-input" placeholder="輸入代碼、名稱，或點開挑選" autocomplete="off"
+               onfocus="this.select();stockSuggest('')"
                oninput="stockSuggest(this.value)"
                onkeydown="if(event.key==='Enter')loadStock(document.getElementById('stock-input').value.trim())">
         <div class="stock-dropdown" id="stock-dd"></div>
@@ -905,17 +900,13 @@ async function initStockPage(){
       <span id="sp-status" style="font-size:12px;color:var(--sub);"></span>
     </div>
     <div id="sp-header"></div>
-    <!-- 戰情儀表板：與 stock_dashboard.html 共用 assets/dashboard.js -->
+    <!-- 戰情儀表板：assets/dashboard.js -->
     <div id="sp-dash" class="sdash" style="display:none;">
       <div class="quotebar" data-dash="quotebar"></div>
       <div class="grid" data-dash="grid"></div>
     </div>
     <!-- 老王框架：docs/laowang/status.json 的這檔明細，與個股資料同日才顯示 -->
     <div id="sp-laowang" class="sp-card" style="display:none;margin-top:10px;"></div>
-    <div id="sp-suggest-wrap" class="sp-card" style="display:none;margin-top:10px;">
-      <h3>操作建議</h3>
-      <div id="sp-suggest" style="font-size:13px;line-height:1.7;color:var(--sub);"></div>
-    </div>
     <div id="sp-mj-signals" style="display:none;"></div>
     <!-- 基本面 -->
     <div class="sp-card" style="width:100%;margin-top:8px;">
@@ -940,8 +931,8 @@ async function initStockPage(){
 
 function stockSuggest(q){
   const dd = document.getElementById('stock-dd');
-  if(!q || q.length < 1){ dd.classList.remove('show'); return; }
-  const hits = STOCKS_INDEX.filter(s=>s.id.startsWith(q)||s.name.includes(q)).slice(0,8);
+  // 沒輸入字時列出全部追蹤個股，供直接挑選
+  const hits = STOCKS_INDEX.filter(s=>s.id.startsWith(q)||s.name.includes(q));
   if(!hits.length){ dd.classList.remove('show'); return; }
   dd.innerHTML = hits.map(s=>`
     <div onclick="document.getElementById('stock-input').value='${s.id}';document.getElementById('stock-dd').classList.remove('show');loadStock('${s.id}')">
@@ -955,7 +946,7 @@ async function loadStock(sid){
   document.getElementById('stock-dd').classList.remove('show');
   const st = document.getElementById('sp-status');
   st.textContent = '載入中…';
-  ['sp-dash','sp-suggest-wrap','sp-laowang'].forEach(id=>document.getElementById(id).style.display='none');
+  ['sp-dash','sp-laowang'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById('sp-header').innerHTML='';
   ['fund-revenue','fund-eps','fund-margins'].forEach(id=>{
     const el=document.getElementById(id);
@@ -969,46 +960,38 @@ async function loadStock(sid){
     st.textContent = `⚠ 找不到 ${sid} 的資料`;
     return;
   }
-  st.textContent = `已載入 ${data.name}（${data.stock_id||data.id}）· ${data.generated_at||''}`;
+  st.textContent = data.generated_at ? `更新於 ${data.generated_at}` : '';
   spRender(data);
+  syncStockUrl();
+}
+
+// 網址帶著目前個股（?stock=2330），重新整理、收藏或分享都回到同一檔；離開個股分析就拿掉
+function syncStockUrl(){
+  const sid = CUR_PAGE==='stock' && _spData ? _spData.stock_id : '';
+  history.replaceState(null, '', location.pathname + (sid ? `?stock=${encodeURIComponent(sid)}` : '') + location.hash);
 }
 
 // ── Render ──────────────────────────────────────────────────────────────────
-let _spData = null, _spStale = false;   // 切換深淺色後圖表要重畫；不在個股頁時量不到寬度，等切回來再畫
+let _spData = null, _spStale = false, _spW = 0;   // 切換深淺色或視窗變寬窄後圖表要重畫；不在個股頁時量不到寬度，等切回來再畫
 document.addEventListener('themechange', () => { _spStale = true; redrawStock(); });
 function redrawStock(){
   if(!_spStale || !_spData || CUR_PAGE !== 'stock') return;
-  _spStale = false;
+  _spStale = false; _spW = innerWidth;
   window.StockDashboard.destroy();
   window.StockDashboard.render(document.getElementById('sp-dash'), _spData);
   renderFundTab(_fundTab);
 }
 function spRender(d){
-  _spData = d; _spStale = false;
+  _spData = d; _spStale = false; _spW = innerWidth;
   window.StockDashboard.destroy();
-  // Header
-  const hEl = document.getElementById('sp-header');
-  const cp = d.quote?.change_pct ?? 0;
-  const cs = d.quote?.change ?? 0;
-  const cls = cp>0?'up':cp<0?'dn':'flat';
-  const sgn = cp>0?'+':'';
-  hEl.innerHTML = `
-    <div style="padding:10px 0 12px;">
-      <div style="font-size:20px;font-weight:700;">${d.name}（${d.stock_id||d.id}）</div>
-      <div style="font-size:12px;color:var(--sub);margin-top:2px;">${d.industry||d.sector||''}</div>
-      <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px;">
-        <span style="font-size:32px;font-weight:700;">${d.quote?.close?.toFixed(1)??'—'}</span>
-        <span class="${cls}" style="font-size:16px;font-weight:600;">${cp!=null?`${sgn}${cs?.toFixed(2)} (${sgn}${cp?.toFixed(2)}%)`:'—'}</span>
-        <span style="font-size:11px;color:var(--sub);margin-left:auto;">${d.generated_at||''}</span>
-      </div>
-    </div>`;
+  // 價格與漲跌在下方報價列，標題只放名稱與族群
+  document.getElementById('sp-header').innerHTML =
+    `<div class="sp-name">${escHtml(d.stock_id||d.id)} ${escHtml(d.name)}<span class="sp-meta">${escHtml(d.industry||d.sector||'')}</span></div>`;
 
   const dash = document.getElementById('sp-dash');
   dash.style.display = '';
   window.StockDashboard.render(dash, d);
 
-  document.getElementById('sp-suggest-wrap').style.display = '';
-  spRenderSuggestion(d);
   _lwStockCard(d);
   loadFundamentals(d.stock_id);
 }
@@ -1650,19 +1633,6 @@ const _CALIB = {
     '觀望':       {wr:50, n:8,  note:'勝率偏低，謹慎'},
   }
 };
-function spRenderSuggestion(d){
-  const el=document.getElementById('sp-suggest');
-  const pred=d.prediction, sig=d.signal, summary=d.summary||[];
-  const trend=summary.find(s=>s.label==='趨勢方向')?.value||'—';
-  const bb=summary.find(s=>s.label==='布林位置')?.value||'—';
-  let text=`目前趨勢：${trend}，布林：${bb}。<br>主力燈號：${sig?.label||'—'}。`;
-  if(pred){
-    const maxDir=pred.up>pred.down?(pred.up>pred.sideways?'上漲':'盤整'):(pred.down>pred.sideways?'下跌':'盤整');
-    text+=`<br>AI 預測明日最可能：${maxDir}。`;
-  }
-  el.innerHTML=text;
-}
-
 function spRenderMJSignals(signals){
   const el=document.getElementById('sp-mj-signals');
   if(!el) return;
@@ -2175,6 +2145,7 @@ function setPage(page){
   if(page==='watchlist') loadWatchlist();
   if(page==='stock')   { initStockPage(); redrawStock(); }
   if(page==='lab')       renderLabPage();
+  syncStockUrl();
   hideBtTooltip();
 }
 
@@ -2531,6 +2502,7 @@ window.addEventListener('resize', () => {
     const box = document.querySelector('#sector-heatmap .hm-box');
     // 手機捲動時網址列伸縮也會觸發 resize，寬度沒變就不重畫
     if(box && box.clientWidth !== _hmLastW) _hmDraw();
+    if(_spData && innerWidth !== _spW){ _spStale = true; redrawStock(); }
   }, 150);
 });
 
