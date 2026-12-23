@@ -1,80 +1,12 @@
-from backtest import calc_next_trading_day, calc_stats, simulate_position
+import json
 
-TRADING_DAYS = ['20260301', '20260302', '20260303', '20260304', '20260305']
+import pytest
 
-def test_next_trading_day_normal():
-    assert calc_next_trading_day('20260301', TRADING_DAYS) == '20260302'
-
-def test_next_trading_day_last():
-    # 最後一天沒有下一日
-    assert calc_next_trading_day('20260305', TRADING_DAYS) is None
-
-def test_next_trading_day_not_in_list():
-    # 訊號日不在交易日清單（例如補假），取最近下一個
-    assert calc_next_trading_day('20260301', ['20260303', '20260305']) == '20260303'
-
-def test_simulate_position_tp_hit():
-    # 停利 10%，第 3 天漲到 entry * 1.11 → WIN
-    prices = {
-        '20260302': 100.0,
-        '20260303': 105.0,
-        '20260304': 112.0,   # 漲超 10%
-        '20260305': 95.0,
-    }
-    result = simulate_position(
-        entry_date='20260302', entry_price=100.0, amount=3000,
-        prices=prices, trading_days=['20260302','20260303','20260304','20260305'],
-        tp=0.10, sl=0.05
-    )
-    assert result['result'] == 'WIN'
-    assert result['exit_date'] == '20260304'
-    assert abs(result['return_pct'] - 12.0) < 0.1
-
-def test_simulate_position_sl_hit():
-    # 停損 5%，第 2 天跌到 entry * 0.94 → LOSS
-    prices = {
-        '20260302': 100.0,
-        '20260303': 94.0,    # 跌超 5%
-        '20260304': 88.0,
-    }
-    result = simulate_position(
-        entry_date='20260302', entry_price=100.0, amount=3000,
-        prices=prices, trading_days=['20260302','20260303','20260304'],
-        tp=0.10, sl=0.05
-    )
-    assert result['result'] == 'LOSS'
-    assert result['exit_date'] == '20260303'
-
-def test_simulate_position_open():
-    # 兩天都沒觸發 → OPEN
-    prices = {
-        '20260302': 100.0,
-        '20260303': 103.0,
-    }
-    result = simulate_position(
-        entry_date='20260302', entry_price=100.0, amount=3000,
-        prices=prices, trading_days=['20260302','20260303'],
-        tp=0.10, sl=0.05
-    )
-    assert result['result'] == 'OPEN'
-
-def test_calc_stats_basic():
-    trades = [
-        {'result': 'WIN',  'return_pct': 10.0, 'holding_days': 5},
-        {'result': 'WIN',  'return_pct': 12.0, 'holding_days': 3},
-        {'result': 'LOSS', 'return_pct': -5.0, 'holding_days': 2},
-        {'result': 'OPEN', 'return_pct': None, 'holding_days': None},
-    ]
-    stats = calc_stats(trades)
-    assert stats['total'] == 3       # OPEN 不計
-    assert stats['wins'] == 2
-    assert stats['losses'] == 1
-    assert abs(stats['win_rate'] - 2/3) < 0.001
-    assert abs(stats['avg_return'] - (10+12-5)/3) < 0.001
-    assert stats['open_count'] == 1
-
+import backtest
+import engine
+import rules
 from backtest import load_buy_signals
-import tempfile, json, os
+from benchmark import Benchmark
 
 def _make_summary(date_str, signals):
     """建立最小 summary.json fixture"""
@@ -124,93 +56,43 @@ def test_load_buy_signals_dedup(tmp_path):
     sigs = load_buy_signals(str(tmp_path), start_date='20260301')
     assert len(sigs) == 1   # 去重
 
-from backtest import run_backtest_combo, run_all_backtests
 
-def test_run_backtest_combo_integration():
-    signals = [
-        {'date': '20260301', 'stock_id': '2330', 'stock_name': '台積電', 'amount': 3000},
-        {'date': '20260302', 'stock_id': '2317', 'stock_name': '鴻海',   'amount': 3000},
-    ]
-    price_data = {
-        '2330': {
-            '20260302': {'open': 100.0, 'close': 100.0, 'high': 100.0, 'low': 100.0},
-            # prev_close=106; (111-106)/106 ≈ 4.7% < 5% → state=SELL_OPEN (not PULLBACK)
-            '20260303': {'open': 100.0, 'close': 106.0, 'high': 106.0, 'low': 100.0},
-            '20260304': {'open': 100.0, 'close': 111.0, 'high': 111.0, 'low': 100.0},  # TP10% → SELL_OPEN
-            '20260305': {'open': 112.0, 'close': 112.0, 'high': 112.0, 'low': 111.0},  # sell at open → WIN
-        },
-        '2317': {
-            '20260303': {'open': 200.0, 'close': 200.0, 'high': 200.0, 'low': 200.0},
-            '20260304': {'open': 200.0, 'close': 188.0, 'high': 200.0, 'low': 188.0},  # SL5% → LOSS
-        },
-    }
-    trading_days = ['20260301','20260302','20260303','20260304','20260305']
-    result = run_backtest_combo(signals, price_data, trading_days, tp=0.10, sl=0.05)
-    assert result['stats']['total'] == 2
-    assert result['stats']['wins'] == 1
-    assert result['stats']['losses'] == 1
-    assert result['stats']['win_rate'] == 0.5
-
-def _repeat_signals(n_days, closes):
-    """每天都有同一檔的訊號；closes 為各日收盤（開盤同價）。"""
-    days = [f'202603{i:02d}' for i in range(1, n_days + 1)]
-    px = {'2330': {d: {'open': c, 'high': c, 'low': c, 'close': c} for d, c in zip(days, closes)}}
-    return [{'date': d, 'stock_id': '2330', 'stock_name': '台積電'} for d in days[:-1]], px, days
+def _write_report(root, date_str, stock):
+    (root / date_str).mkdir()
+    (root / date_str / 'summary.json').write_text(json.dumps(
+        {'date': date_str, 'sectors': {'X': {'stocks': [{'id': 'A', 'name': '甲', 'signal': 'BUY', **stock}]}}}),
+        encoding='utf-8')
 
 
-def test_position_limit_caps_simultaneous_holdings():
-    """都還沒出場時，同一檔最多投入 10,000（3,000×3＋1,000）。"""
-    signals, px, days = _repeat_signals(8, [100.0] * 8)
-    r = run_backtest_combo(signals, px, days, tp=0.10, sl=0.10, fixed=True)
-    assert [t['amount'] for t in r['trades']] == [3000, 3000, 3000, 1000]
+def _trend(n=70, step=0.2):
+    """每天漲一點的日 K：多頭排列、乖離 MA10 約 1%。"""
+    days = [d.strftime('%Y%m%d') for d in pd.bdate_range('2026-01-01', periods=n)]
+    return days, {d: {'open': 100 + i * step, 'close': 100 + i * step} for i, d in enumerate(days)}
 
 
-def test_position_limit_is_released_after_exit():
-    """出場後額度要釋放：曾經每檔累計 4 筆後就永遠不再進場，近 3 年 3,087 筆訊號只用了 334 筆。"""
-    # 每三天漲一次 20% 觸發停利，前一筆出場後的新訊號必須能進場
-    closes = [100.0 * 1.2 ** (i // 3) for i in range(24)]
-    signals, px, days = _repeat_signals(24, closes)
-    r = run_backtest_combo(signals, px, days, tp=0.10, sl=0.10, fixed=True)
-    assert max(t['entry_date'] for t in r['trades']) >= days[20]
+def test_gate_signals_use_report_averages_else_bars(tmp_path):
+    """報告有均線就用報告的；舊報告沒有均線，由日 K 重算。大盤一律看加權指數日 K。"""
+    days, bars = _trend()
+    falling = {d: {'open': 200 - i, 'close': 200 - i} for i, d in enumerate(days)}
+    far = {'price': 100.0, 'ma5': 95.0, 'ma10': 90.0, 'ma20': 85.0, 'ma60': 80.0}      # 乖離 11%，不通過
+    _write_report(tmp_path, days[-2], {'price': 999.0, 'cv_sharpe': 0.7})                # 舊報告
+    _write_report(tmp_path, days[-1], {**far, 'cv_sharpe': 0.7})
+    _write_report(tmp_path, days[10], {'price': 999.0})                                  # 不到 60 根，算不出均線
+    got = backtest.load_gate_signals({'A': bars, 'TAIEX': bars}, '20260101', str(tmp_path))
+    assert got == [{'date': days[-2], 'stock_id': 'A', 'stock_name': '甲', 'sharpe': 0.7}]
+    assert backtest.load_gate_signals({'A': bars, 'TAIEX': falling}, '20260101', str(tmp_path)) == []
+    assert backtest.load_gate_signals({'A': bars, 'TAIEX': {}}, '20260101', str(tmp_path)) == []
 
 
-def test_run_all_backtests_keys():
-    signals = [
-        {'date': '20260301', 'stock_id': '2330', 'stock_name': '台積電', 'amount': 3000},
-    ]
-    price_data = {
-        '2330': {'20260302': {'open': 100.0, 'close': 115.0}},  # TP hit for all TP configs
-    }
-    trading_days = ['20260301', '20260302']
-    result = run_all_backtests(signals, price_data, trading_days)
-    assert set(result.keys()) == {
-        'TP15_SL10','TP15_SL12','TP15_SL15',
-        'TP18_SL10','TP18_SL12','TP18_SL15',
-        'TP20_SL10','TP20_SL12','TP20_SL15',
-        'MA5_MA10',
-    }
-
-
-def _ma_prices():
-    # 10 天 100 暖身 → 進場 → 漲到 120 → 跌破 MA5（賣半）→ 跌破 MA10（清倉）
-    closes = [100] * 10 + [105, 110, 115, 120, 118, 112, 108, 100, 95]
-    days = [f'2026{i:04d}' for i in range(1, len(closes) + 1)]
-    return days, {d: {'open': c, 'close': c} for d, c in zip(days, closes)}
-
-
-def test_simulate_position_ma_half_then_all():
-    from backtest import simulate_position_ma
-    days, px = _ma_prices()
-    r = simulate_position_ma('20260010', 100.0, 3000, px, days)
-    # 半倉於 d17 開盤 108 賣出，剩餘於 d18 開盤 100 出清 → 均價 104、+4%
-    assert (r['result'], r['exit_date'], r['exit_price'], r['return_pct']) == ('WIN', '20260018', 104.0, 4.0)
-
-
-def test_simulate_position_ma_half_sold_still_open():
-    from backtest import simulate_position_ma
-    days, px = _ma_prices()
-    r = simulate_position_ma('20260010', 100.0, 3000, px, days[:17])
-    assert r['result'] == 'OPEN' and r['exit_state'] == 'HALF_SOLD'
+def test_run_all_puts_the_current_rule_first():
+    """現行規則＝正式持倉閘門的訊號＋HYBRID＋持倉上限；其餘 14 種出場用選定來源的訊號。"""
+    days, bars = _trend()
+    ids = [f'S{i:02d}' for i in range(rules.MAX_CONCURRENT + 3)]
+    gate = [{'date': days[60], 'stock_id': s, 'stock_name': s, 'sharpe': 1.0} for s in ids]
+    combos = backtest.run_all(gate[:1], gate, {s: bars for s in ids}, Benchmark({}))
+    assert list(combos) == [backtest.CURRENT, *engine.EXIT_RULES] and len(combos) == 15
+    assert len(combos[backtest.CURRENT]['trades']) == rules.MAX_CONCURRENT
+    assert len(combos['HYBRID']['trades']) == 1
 
 
 def test_filter_bias_ma10():
@@ -236,53 +118,48 @@ def test_signal_tags_from_prices():
     assert signal_tags(early, bars)['momentum'] is None
 
 
-def test_run_backtest_combo_attaches_0050_excess():
-    from benchmark import Benchmark
-    signals = [{'date': '20260301', 'stock_id': '2330', 'stock_name': '台積電', 'amount': 3000}]
-    price_data = {'2330': {
-        '20260302': {'open': 100.0, 'close': 100.0},
-        '20260303': {'open': 100.0, 'close': 116.0},   # 固定 TP15 收盤觸發 → +16%
-    }}
-    bench = Benchmark({'20260302': {'open': 50.0, 'close': 50.0},
-                       '20260303': {'open': 50.0, 'close': 51.0}})   # 0050 同期 +2%
-    r = run_backtest_combo(signals, price_data, ['20260301', '20260302', '20260303'],
-                           tp=0.15, sl=0.10, fixed=True, bench=bench)
-    assert r['trades'][0]['bench_return_pct'] == 2.0
-    s = r['stats']
-    # 兩邊各扣來回成本（個股 0.585%、0050 0.385%）：(16 − 0.585) − (2 − 0.385) = 13.8
-    assert (s['bench_n'], s['bench_avg_return'], s['excess_return'], s['beat_rate']) == \
-        (1, round(2.0 - 0.385, 2), 13.8, 1.0)
-
-
-def test_calc_stats_without_bench_has_no_excess_fields():
-    s = calc_stats([{'result': 'WIN', 'return_pct': 5.0, 'holding_days': 1}])
-    assert 'excess_return' not in s
-
-
 import pandas as pd
 
 
 class _FakeDL:
+    """第一組金鑰額度用完、第二組可用的 FinMind。"""
+    def __init__(self, token):
+        self.token = token
+
     def taiwan_stock_daily(self, stock_id, start_date, end_date):
+        if self.token == 0:
+            raise Exception('Requests reach the upper limit. https://finmindtrade.com/')
         return pd.DataFrame({'date': ['2025-08-13', '2025-08-25'], 'open': [540.0, 142.0],
                              'max': [550.0, 145.0], 'min': [535.0, 140.0], 'close': [546.0, 143.0],
                              'Trading_Volume': [1000, 4100]})
 
 
-def test_fetch_price_data_returns_adjusted_prices(monkeypatch):
+@pytest.fixture
+def two_tokens(monkeypatch):
+    """2026-12-23 每週回測曾因只用第一組金鑰抓股價而中止，第二組其實還有額度。"""
+    import datafeed
+    monkeypatch.setattr(datafeed, 'collect_tokens', lambda: None)
+    monkeypatch.setattr(datafeed, '_FINMIND_TOKENS', ['a', 'b'])
+    monkeypatch.setattr(datafeed, '_finmind_token_idx', 0)
+    monkeypatch.setattr(datafeed, '_finmind_tripped', None)
+    monkeypatch.setattr(datafeed, 'make_dataloader', lambda: _FakeDL(datafeed._finmind_token_idx))
+    monkeypatch.setattr(datafeed.time, 'sleep', lambda s: None)
+
+
+def test_fetch_price_data_returns_adjusted_prices(two_tokens, monkeypatch):
     import backtest
     monkeypatch.setattr(backtest, 'fetch_events',
                         lambda sid, s, e: [{'date': '20250825', 'factor': 0.25, 'shares': True}])
-    px = backtest.fetch_price_data(_FakeDL(), ['2327'], '2025-08-01', '2025-08-31')['2327']
+    px = backtest.fetch_price_data(['2327'], '2025-08-01', '2025-08-31')['2327']
     assert px['20250813']['close'] == 136.5 and px['20250825']['close'] == 143.0
     assert px['20250813']['volume'] == 4000     # 一拆四：舊股數換算成新股數，量比才可比
 
 
-def test_fetch_price_data_event_failure_empties_stock(monkeypatch):
+def test_fetch_price_data_event_failure_empties_stock(two_tokens, monkeypatch):
     # 事件表抓不到 → 該股回空，backtest_all 據此中止，不發佈半還原結果
     import backtest
 
     def down(sid, s, e):
         raise ConnectionError('quota')
     monkeypatch.setattr(backtest, 'fetch_events', down)
-    assert backtest.fetch_price_data(_FakeDL(), ['2327'], '2025-08-01', '2025-08-31') == {'2327': {}}
+    assert backtest.fetch_price_data(['2327'], '2025-08-01', '2025-08-31') == {'2327': {}}

@@ -16,7 +16,6 @@
 import json
 from datetime import date
 from pathlib import Path
-from types import SimpleNamespace
 
 import pandas as pd
 
@@ -135,9 +134,7 @@ def load_data(today: date) -> tuple[list, list[dict], dict]:
     end = today.isoformat()
     universe = json.loads((ROOT / 'docs' / 'stocks_index.json').read_text(encoding='utf-8'))
     ids = [u['id'] for u in universe] + [BENCH_ID]
-    # 走 finmind_fetch：額度用盡會自動換 token
-    dl = SimpleNamespace(taiwan_stock_daily=lambda **kw: finmind_fetch('taiwan_stock_daily', **kw))
-    prices = fetch_price_data(dl, ids, FETCH_START, end)
+    prices = fetch_price_data(ids, FETCH_START, end)
     empty = [i for i in ids if not prices.get(i)]
     if empty:
         raise RuntimeError(f'股價抓取失敗 {len(empty)} 檔：{empty[:10]}，中止且不覆寫')

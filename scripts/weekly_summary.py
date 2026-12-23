@@ -146,10 +146,17 @@ def _positions(week, last_prices):
             else:
                 entries[pending] = row
         for x in pos.get('new_exits', []):
-            if (x['id'], r['date']) not in seen:
-                seen.add((x['id'], r['date']))
-                exits.append({'id': x['id'], 'name': x['name'], 'return_pct': x.get('return_pct'),
-                              'exit_reason': x.get('exit_reason', ''), 'date': _iso(r['date'])})
+            if (x['id'], r['date']) in seen:
+                continue
+            seen.add((x['id'], r['date']))
+            row = {'id': x['id'], 'name': x['name'], 'return_pct': x.get('return_pct'),
+                   'exit_reason': x.get('exit_reason', ''), 'date': _iso(r['date']),
+                   **({'pending': True} if x.get('status') == 'pending_exit' else {})}
+            pending = next((i for i, e in enumerate(exits) if e['id'] == x['id'] and e.get('pending')), None)
+            if pending is None:
+                exits.append(row)
+            else:
+                exits[pending] = row
     holding = {}
     for p in (week[-1].get('positions') or {}).get('holding', []):
         price, entry = last_prices.get(p['id']), p.get('entry_price')
@@ -333,7 +340,8 @@ def _position_lines(positions):
     """持倉動態的文字；本週沒有動作也沒有持倉時為空。"""
     lines = [f"進場：{e['id']} {e['name']}（{'待次日成交' if e['entry_price'] is None else fmt_price(e['entry_price'])}）"
              for e in positions['entries']]
-    lines += [f"出場：{x['id']} {x['name']}（{pct(x['return_pct'])}，{x['exit_reason']}）" for x in positions['exits']]
+    lines += [f"出場：{x['id']} {x['name']}（{'待次日成交，以收盤估 ' if x.get('pending') else ''}{pct(x['return_pct'])}，"
+              f"{x['exit_reason']}）" for x in positions['exits']]
     lines += [f"持有：{h['id']} {h['name']}（{pct(h['pnl_pct'])}）" for h in positions['holding']]
     return lines
 
