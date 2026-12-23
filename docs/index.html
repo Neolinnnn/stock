@@ -382,6 +382,28 @@
   #bt-tooltip .bt-tt-strats{margin-top:8px;padding-top:8px;
     border-top:1px solid #1e2128;font-size:11px;color:var(--sub);line-height:1.7;}
   #bt-tooltip .bt-tt-strats strong{color:#f1c40f;}
+  /* ── 週報 ── */
+  .wk-gap{margin-bottom:14px;}
+  .wk-sub{color:var(--sub);font-size:12.5px;}
+  #page-weekly h3{font-size:15px;margin:0 0 2px;} #page-weekly p{margin:0 0 10px;}
+  #page-weekly ul{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.7;}
+  #page-weekly summary{cursor:pointer;color:var(--blue);font-size:13px;padding:8px 0 2px;}
+  .wk-head{font-size:20px;line-height:1.5;margin:2px 0 4px;}
+  .wk-big{font-size:24px;font-weight:700;line-height:1.4;} .wk-big small{font-size:13px;font-weight:400;color:var(--sub);}
+  .wk-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
+  .wk-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start;} .wk-cols>div{min-width:0;}
+  .wk-n{text-align:right!important;font-variant-numeric:tabular-nums;}
+  .wk-link{cursor:pointer;}
+  .wk-chart{position:relative;padding-top:22px;}
+  .wk-bar{display:grid;grid-template-columns:88px 1fr 44px;gap:8px;align-items:center;height:26px;font-size:13px;}
+  .wk-track{position:relative;height:100%;}
+  .wk-track i{position:absolute;top:6px;height:14px;background:currentColor;border-radius:0 4px 4px 0;}
+  .wk-track i.neg{border-radius:4px 0 0 4px;}
+  .wk-track em{position:absolute;top:3px;margin:0 4px;padding:0 2px;font-style:normal;font-size:12px;background:var(--card);z-index:1;}
+  .wk-ref{position:absolute;inset:0 52px 0 96px;pointer-events:none;}
+  .wk-ref i{position:absolute;top:22px;bottom:0;border-left:1.5px dashed var(--sub);}
+  .wk-ref span{position:absolute;top:0;transform:translateX(-50%);font-size:12px;color:var(--sub);white-space:nowrap;}
+  @media(max-width:760px){.wk-tiles,.wk-cols{grid-template-columns:1fr;}.wk-tiles{gap:10px;}.wk-head{font-size:17px;}}
 </style>
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"
         integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA"
@@ -3173,190 +3195,78 @@ async function _renderBreakoutSection(){
 }
 
 // ── 週報 ──────────────────────────────────────────────────────────────────────
-function sectorQuadrant(level, change){
-  const L=Number(level)||0, C=Number(change)||0;
-  if(L>=0 && C>=0) return {label:'領漲',sub:'高檔續強',color:'var(--green)'};
-  if(L<0  && C>=0) return {label:'接棒',sub:'落底翻揚',color:'#4a9eff'};
-  if(L>=0 && C<0)  return {label:'退燒',sub:'高檔回落',color:'var(--yellow)'};
-  return {label:'落後',sub:'弱勢加速',color:'var(--red)'};
-}
+// 文字與數字都由 scripts/weekly_summary.py 算好，這裡只排版
 function renderWeekly(){
-  const el=document.getElementById('page-weekly');
-  if(!WEEKLY_DATA){
-    el.innerHTML=`<div class="error-box"><span>📭</span>尚無週報資料</div>`;
-    return;
+  const el=document.getElementById('page-weekly'), w=WEEKLY_DATA;
+  if(!w){ el.innerHTML=`<div class="error-box"><span>📭</span>尚無週報資料</div>`; return; }
+  const pct=(v,d=2)=>v==null?'—':sign(v)+fmt(v,d)+'%';
+  const cls=v=>v==null||v===0?'':signColor(v);
+  const day=d=>d.slice(5).replace('-','/');
+  const m=w.market, L=w.last_list, M=w.month, hold=w.positions.holding;
+  const row=r=>`<tr><td class="wk-link" onclick="goToStock('${escHtml(r.id)}')">${escHtml(r.id)} ${escHtml(r.name)}</td>
+    <td class="wk-sub">${escHtml(r.sector)}</td><td class="wk-n ${cls(r.ret_pct)}">${pct(r.ret_pct)}</td>
+    <td class="wk-n">${r.diff_pct==null?'—':(r.diff_pct>0?'✔ 贏 ':'✘ 輸 ')+fmt(Math.abs(r.diff_pct),1)}</td></tr>`;
+  const head='<tr><th>股票</th><th>族群</th><th class="wk-n">漲跌</th><th class="wk-n">比大盤（百分點）</th></tr>';
+  const more=(rows,label)=>rows.length?`<details><summary>${label}</summary><table>${head}${rows.map(row).join('')}</table></details>`:'';
+
+  // 上週名單：先列最好與最差各 3 檔，避免只看到贏家
+  let listHtml='';
+  if(L.rows.length>6){
+    listHtml=`<table>${head}<tr><th colspan="4">最好 3 檔</th></tr>${L.rows.slice(0,3).map(row).join('')}
+      <tr><th colspan="4">最差 3 檔</th></tr>${L.rows.slice(-3).map(row).join('')}</table>
+      ${more(L.rows.slice(3,-3),`看其餘 ${L.rows.length-6} 檔`)}`;
+  }else if(L.rows.length){
+    listHtml=`<table>${head}${L.rows.map(row).join('')}</table>`;
   }
-  const {meta,changes,buys,narrative}=WEEKLY_DATA;
-  const wkMarket=WEEKLY_DATA.market||null;
-  const wkPos=WEEKLY_DATA.positions||null;
-  const wkAlerts=WEEKLY_DATA.alerts||[];
-  let html='';
-  // 第一層 · 本週敘事（narrative 為空則隱藏）
-  if(narrative && narrative.trim()){
-    html+=`<div class="card" style="margin-bottom:14px;border-left:3px solid var(--accent,#4a9eff)">
-      <div class="card-title">📋 本週敘事</div>
-      <div style="white-space:pre-wrap;line-height:1.7;font-size:13px;margin-top:6px">${escHtml(narrative)}</div>
-    </div>`;
+
+  // 族群長條圖：0 為基準，虛線是大盤；左右各留空間給數字
+  let bars='<div class="wk-sub">沒有上週資料可以比較</div>';
+  if(w.sectors.length){
+    const vals=w.sectors.map(s=>s.ret_pct).concat(0,m.taiex_week_pct??0);
+    const span=Math.max(...vals)-Math.min(...vals)||1;
+    const lo=Math.min(...vals)-(Math.min(...vals)<0?span*.16:0), hi=Math.max(...vals)+(Math.max(...vals)>0?span*.16:0);
+    const x=v=>(v-lo)/(hi-lo)*100;
+    const ref=m.taiex_week_pct==null?'':`<div class="wk-ref"><i style="left:${x(m.taiex_week_pct)}%"></i>
+      <span style="left:${x(m.taiex_week_pct)}%">大盤 ${pct(m.taiex_week_pct,1)}</span></div>`;
+    bars=`<div class="wk-chart">${ref}${w.sectors.map(s=>{
+      const v=s.ret_pct, a=x(Math.min(0,v)), b=x(Math.max(0,v)), rc=s.rank_change;
+      return `<div class="wk-bar"><span>${escHtml(s.sector)}</span>
+        <span class="wk-track"><i class="${v<0?'dn neg':'up'}" style="left:${a}%;width:${b-a}%"></i>
+        <em style="${v<0?`right:${100-a}%`:`left:${b}%`}">${pct(v,1)}</em></span>
+        <span class="wk-n wk-sub">${rc?(rc>0?'▲ ':'▼ ')+Math.abs(rc):'—'}</span></div>`;}).join('')}</div>`;
   }
-  // 市場總覽（舊版 weekly.json 無 market 時退回兩卡）
-  if(wkMarket){
-    const twp=wkMarket.taiex_week_pct, owp=wkMarket.otc_week_pct;
-    const gate=wkMarket.taiex_bull==null?'—':wkMarket.taiex_bull?'🟢 多頭':'🔴 空頭';
-    const gateSub=wkMarket.taiex_ma60!=null?`60MA ${Number(wkMarket.taiex_ma60).toLocaleString(undefined,{maximumFractionDigits:0})}`:'';
-    html+=`
-    <div class="grid-4">
-      <div class="card"><div class="card-title">週報日期</div><div class="card-value" style="font-size:16px">${meta.date||'—'}</div><div style="font-size:11px;color:var(--sub)">涵蓋 ${meta.days||'—'} 個交易日</div></div>
-      <div class="card"><div class="card-title">加權指數</div><div class="card-value" style="font-size:16px">${wkMarket.taiex_close!=null?Number(wkMarket.taiex_close).toLocaleString():'—'}</div><div class="${signColor(twp)}" style="font-size:12px">${twp!=null?'本週 '+sign(twp)+fmt(twp,2)+'%':''}</div></div>
-      <div class="card"><div class="card-title">櫃買指數</div><div class="card-value" style="font-size:16px">${wkMarket.otc_close!=null?fmt(wkMarket.otc_close,2):'—'}</div><div class="${signColor(owp)}" style="font-size:12px">${owp!=null?'本週 '+sign(owp)+fmt(owp,2)+'%':''}</div></div>
-      <div class="card"><div class="card-title">多空閘門</div><div class="card-value" style="font-size:16px">${gate}</div><div style="font-size:11px;color:var(--sub)">${gateSub}</div></div>
-    </div>`;
-  }else{
-    html+=`
-    <div class="grid-4" style="grid-template-columns:repeat(2,1fr)">
-      <div class="card"><div class="card-title">週報日期</div><div class="card-value" style="font-size:18px">${meta.date||'—'}</div></div>
-      <div class="card"><div class="card-title">涵蓋交易日</div><div class="card-value">${meta.days||'—'} 日</div></div>
-    </div>`;
-  }
-  // 第二層 · 族群輪動（水位 × 本週動能）
-  html+=`<div class="section-title">族群輪動（水位 × 本週動能）</div><div class="card"><table>
-    <tr><th>族群</th><th>狀態</th><th>水位</th><th>本週變化</th><th>vs 上週</th></tr>`;
-  changes.forEach(c=>{
-    const v=Number(c.change)||0, lvl=c.level, q=sectorQuadrant(lvl,v);
-    let vsLast='—';
-    if(c.prev_change!=null){
-      const d=v-Number(c.prev_change);
-      vsLast = d>0 ? `<span class="up">↑ 加速</span>` : d<0 ? `<span class="dn">↓ 減速</span>` : '持平';
-    }
-    html+=`<tr>
-      <td>${c.sector}</td>
-      <td><span class="badge" style="background:${q.color};color:#111">${q.label}</span> <span style="color:var(--sub);font-size:11px">${q.sub}</span></td>
-      <td class="${signColor(lvl)}">${lvl!=null?sign(lvl)+fmt(lvl,2):'—'}</td>
-      <td class="${signColor(v)}">${sign(v)}${fmt(v,2)} pp</td>
-      <td>${vsLast}</td>
-    </tr>`;
-  });
-  html+=`</table>
-    <img src="./weekly_sector_trend.png?v=${Date.now()}" alt="族群趨勢" style="width:100%;margin-top:10px;border-radius:6px" onerror="this.style.display='none'">
-  </div>`;
-  // 第三層 · 行動清單：週報 buys join 今日 daily 狀態
-  const dailyById={};
-  (DAILY_DATA && DAILY_DATA.stocks ? DAILY_DATA.stocks : []).forEach(s=>{dailyById[String(s.id)]=s;});
-  const quadBySector={};
-  changes.forEach(c=>{quadBySector[c.sector]=sectorQuadrant(c.level,c.change);});
-  html+=`<div class="section-title">本週行動清單（BUY 累計 × 今日狀態）</div>
-    <div style="font-size:11px;color:var(--sub);margin:-6px 0 10px;">連續入選次數越高代表本週持續強勢；「今日」欄位顯示最新掃描訊號是否仍 BUY</div>
-    <div class="action-grid">`;
-  buys.forEach(b=>{
-    const id=String(b.stock).split(' ')[0];
-    const nm=String(b.stock).split(' ').slice(1).join(' ');
-    const d=dailyById[id]||{};
-    const sig=d.signal||'—';
-    const sigColor=sig==='BUY'?'var(--green)':sig==='SELL'?'var(--red)':'var(--yellow)';
-    const sigText=sig==='BUY'?'今日仍 BUY':sig==='SELL'?'今日轉 SELL':sig==='HOLD'?'今日轉 HOLD':'今日無資料';
-    const rsi=Number(d.rsi||0), chipN=Number(d.chipTotal||0);
-    const q=d.sector?quadBySector[d.sector]:null;
-    html+=`<div class="action-card" style="border-left:3px solid ${sigColor}">
-      <div class="ac-head">
-        <span class="ac-id" style="cursor:pointer" onclick="goToStock('${escHtml(id)}')">${escHtml(id)}</span>
-        <span class="ac-name" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px" onclick="goToStock('${escHtml(id)}')">${escHtml(nm)}</span>
-        ${d.sector?`<span class="ac-sector">${escHtml(d.sector)}${q?'・'+q.label:''}</span>`:''}
-        <span class="ac-sig" style="color:${sigColor}">${sigText}</span>
-      </div>
-      <div class="ac-prices">
-        <div class="ac-price-item"><span class="ac-price-lbl">本週入選</span><span class="ac-price-val" style="font-weight:600">${b.days} 次${b.gate?' ✅閘門':''}</span></div>
-        <div class="ac-price-item"><span class="ac-price-lbl">籌碼層</span><span class="ac-price-val" style="font-weight:600;color:${b.tier==='strong'?'var(--green)':b.tier==='weak'?'var(--red)':'var(--sub)'}">${b.tier==='strong'?'強':b.tier==='weak'?'弱':b.tier==='neutral'?'中':'—'}</span></div>
-        <div class="ac-price-item"><span class="ac-price-lbl">現價</span><span class="ac-price-val">${d.price!=null?fmt(d.price,1):'—'}</span></div>
-        <div class="ac-price-item"><span class="ac-price-lbl">RSI5</span><span class="ac-price-val" style="font-weight:600">${d.rsi!=null?`<span class="rsi-dot ${rsiDot(rsi)}"></span>`+fmt(rsi,1):'—'}</span></div>
-        <div class="ac-price-item"><span class="ac-price-lbl">法人合計</span><span class="ac-price-val ${chipN>=0?'chip-pos':'chip-neg'}" style="font-weight:600">${d.chipTotal!=null?sign(chipN)+chipN.toLocaleString():'—'}</span></div>
-      </div>
-    </div>`;
-  });
-  html+=`</div>`;
-  // 本月行動清單與漲幅追蹤（舊版 weekly.json 無 monthActions 時隱藏）
-  const mActs=WEEKLY_DATA.monthActions;
-  if(mActs){
-    const rets=mActs.map(a=>a.ret_pct).filter(v=>v!=null);
-    const up=rets.filter(v=>v>0).length;
-    const avg=rets.length?rets.reduce((s,v)=>s+v,0)/rets.length:null;
-    html+=`<div class="section-title">📅 本月行動清單與漲幅追蹤</div>
-      <div style="font-size:11px;color:var(--sub);margin:-6px 0 10px;">入榜價＝首次入榜日收盤；漲幅以最新一份日報收盤計算</div>
-      <div class="card" style="overflow-x:auto">`;
-    if(mActs.length){
-      html+=`<div style="font-size:13px;margin-bottom:8px">本月共 <b>${mActs.length}</b> 檔入榜，<b>${up}</b> 檔上漲，平均漲幅 <b class="${signColor(avg)}">${avg!=null?sign(avg)+fmt(avg,2)+'%':'—'}</b></div>
-        <table><tr><th>股票</th><th>族群</th><th>首次入榜</th><th>入榜價</th><th>最新價</th><th>漲幅</th><th>入榜後最高</th><th>入榜天數</th></tr>`;
-      mActs.forEach(a=>{
-        const fd=String(a.first_date||'');
-        html+=`<tr><td style="cursor:pointer" onclick="goToStock('${escHtml(a.id)}')">${escHtml(a.id)} ${escHtml(a.name)}</td>
-          <td>${escHtml(a.sector||'')}</td><td>${fd.slice(4,6)}/${fd.slice(6)}</td>
-          <td>${a.entry_price!=null?fmt(a.entry_price,1):'—'}</td><td>${a.last_price!=null?fmt(a.last_price,1):'—'}</td>
-          <td class="${signColor(a.ret_pct)}">${a.ret_pct!=null?sign(a.ret_pct)+fmt(a.ret_pct,2)+'%':'—'}</td>
-          <td class="${signColor(a.max_ret_pct)}">${a.max_ret_pct!=null?sign(a.max_ret_pct)+fmt(a.max_ret_pct,2)+'%':'—'}</td>
-          <td>${a.days_listed} 天</td></tr>`;
-      });
-      html+=`</table>`;
-    }else{
-      html+=`<div style="font-size:13px">本月尚無個股入榜</div>`;
-    }
-    html+=`</div>`;
-  }
-  // 持倉週記（舊版 weekly.json 無 positions 時隱藏）
-  if(wkPos){
-    const ent=wkPos.entries||[], ext=wkPos.exits||[], hold=wkPos.holding||[];
-    html+=`<div class="section-title">📒 持倉週記</div><div class="card" style="overflow-x:auto">`;
-    html+=`<div style="font-size:13px;line-height:1.9">`;
-    html+=`<div><b>本週新進場：</b>${ent.length?ent.map(e=>`${escHtml(e.id)} ${escHtml(e.name)}`).join('、'):'無'}</div>`;
-    html+=`<div><b>本週出場：</b>${ext.length?ext.map(x=>`${escHtml(x.id)} ${escHtml(x.name)}（<span class="${signColor(x.return_pct)}">${sign(x.return_pct)}${fmt(x.return_pct,1)}%</span>・${escHtml(x.exit_reason||'')}）`).join('、'):'無'}</div>`;
-    html+=`</div>`;
-    if(hold.length){
-      html+=`<table style="margin-top:8px"><tr><th>持有中</th><th>進場價</th><th>現價</th><th>未實現</th><th>Phase</th><th>距高點</th></tr>`;
-      hold.forEach(h=>{
-        html+=`<tr><td>${escHtml(h.id)} ${escHtml(h.name)}</td>
-          <td>${h.entry_price!=null?fmt(h.entry_price,1):'—'}</td>
-          <td>${h.price!=null?fmt(h.price,1):'—'}</td>
-          <td class="${signColor(h.pnl_pct)}">${h.pnl_pct!=null?sign(h.pnl_pct)+fmt(h.pnl_pct,1)+'%':'—'}</td>
-          <td>${h.phase!=null?'P'+h.phase:'—'}</td>
-          <td>${h.days_since_high!=null?h.days_since_high+' 天':'—'}</td></tr>`;
-      });
-      html+=`</table>`;
-    }else{
-      html+=`<div style="font-size:13px;margin-top:6px"><b>持有中：</b>無</div>`;
-    }
-    html+=`</div>`;
-  }
-  // 風險警示（週內累計）
-  if(wkAlerts.length){
-    html+=`<div class="section-title" style="color:var(--yellow)">⚠️ 風險警示（週內累計）</div><div class="card"><table>
-      <tr><th>股票</th><th>類型</th><th>週內天數</th><th>最新數值</th></tr>`;
-    wkAlerts.forEach(a=>{
-      html+=`<tr><td>${escHtml(a.id)} ${escHtml(a.name)}</td><td>${escHtml(a.type)}</td>
-        <td>${a.days} 天</td><td>${escHtml(a.detail||'')}</td></tr>`;
-    });
-    html+=`</table></div>`;
-  }
-  // 本週退燒觀察（複用 daily.json 的 signalFlips）
-  const flips=(DAILY_DATA && DAILY_DATA.signalFlips)?DAILY_DATA.signalFlips:[];
-  if(flips.length){
-    html+=`<div class="section-title" style="color:var(--yellow)">🔄 本週退燒觀察（${flips.length} 檔）</div>
-      <div style="font-size:11px;color:var(--sub);margin:-6px 0 10px;">近期曾入選、今日掉出清單 — 持有者注意，詳見每日分頁</div>
-      <div class="action-grid">`;
-    flips.forEach(f=>{
-      const bc=f.status==='回檔測試'?'var(--yellow)':'var(--red)';
-      html+=`<div class="action-card" style="border-left:3px solid ${bc}">
-        <div class="ac-head">
-          <span class="ac-id" style="cursor:pointer" onclick="goToStock('${escHtml(f.id)}')">${escHtml(f.id)}</span>
-          <span class="ac-name" style="cursor:pointer" onclick="goToStock('${escHtml(f.id)}')">${escHtml(f.name)}</span>
-          <span class="ac-sector">${escHtml(f.sector||'')}</span>
-          <span class="ac-sig" style="color:${bc}">${escHtml(f.status)}</span>
-        </div>
-        <div class="ac-prices">
-          <div class="ac-price-item"><span class="ac-price-lbl">現價</span><span class="ac-price-val">${fmt(f.price,1)}</span></div>
-          <div class="ac-price-item"><span class="ac-price-lbl">距訊號</span><span class="ac-price-val ${Number(f.chg_pct)>=0?'up':'dn'}">${f.chg_pct!=null?sign(Number(f.chg_pct))+f.chg_pct+'%':'—'}</span></div>
-        </div>
-      </div>`;
-    });
-    html+=`</div>`;
-  }
-  el.innerHTML=html;
+
+  const beatN=w.sectors.filter(s=>s.beat).length;
+  const pull=w.watch.pullback;
+  el.innerHTML=`
+    <div class="card wk-gap"><div class="wk-sub">週報 ${day(w.week_start)}～${day(w.week_ending)}・${w.days_covered} 個交易日</div>
+      <h2 class="wk-head">${escHtml(w.headline)}</h2><div class="wk-sub">${escHtml(w.subline)}</div></div>
+    <div class="wk-tiles">
+      <div class="card"><div class="wk-sub">加權指數本週</div><div class="wk-big ${cls(m.taiex_week_pct)}">${pct(m.taiex_week_pct)}</div>
+        <div class="wk-sub">${m.taiex_close!=null?Math.round(m.taiex_close).toLocaleString():'—'}${m.otc_week_pct!=null?`・櫃買 ${pct(m.otc_week_pct)}`:''}</div></div>
+      <div class="card"><div class="wk-sub">上週名單 vs 大盤</div><div class="wk-big">${L.diff_pct==null?'—':sign(L.diff_pct)+fmt(L.diff_pct,2)}</div>
+        <div class="wk-sub">${L.count?`${L.diff_pct==null?'缺大盤資料':'個百分點'}・名單平均 ${pct(L.avg_pct)}`:'上週沒有入選個股'}</div></div>
+      <div class="card"><div class="wk-sub">正式持倉</div><div class="wk-big">${hold.length} 檔</div>
+        <div class="wk-sub">${hold.length?hold.slice(0,3).map(h=>`${escHtml(h.name)} <span class="${cls(h.pnl_pct)}">${pct(h.pnl_pct,1)}</span>`).join('、')+(hold.length>3?' 等':''):'目前沒有持倉'}</div></div>
+    </div>
+    <div class="wk-cols"><div>
+      <div class="card wk-gap"><h3>上週名單對帳</h3>
+        <p class="wk-sub">${L.range?`${day(L.range[0])}～${day(L.range[1])} 入選，從 ${day(L.range[1])} 收盤算到 ${day(w.week_ending)} 收盤。`:''}${escHtml(L.note)}</p>${listHtml}</div>
+      <div class="card wk-gap"><h3>下週看什麼</h3><p class="wk-sub">只列規則會動作的條件，不預測漲跌</p>
+        <ul>${w.watch.lines.map(l=>`<li><b>${escHtml(l.label)}：</b>${escHtml(l.text)}</li>`).join('')}</ul>
+        ${pull.length?`<table><tr><th>股票</th><th class="wk-n">收盤</th><th class="wk-n">離均線</th><th class="wk-n">回到這裡才符合</th></tr>
+          ${pull.map(p=>`<tr><td class="wk-link" onclick="goToStock('${escHtml(p.id)}')">${escHtml(p.id)} ${escHtml(p.name)}</td><td class="wk-n">${p.price.toLocaleString()}</td>
+            <td class="wk-n">${fmt(p.bias_ma10,1)}%</td><td class="wk-n">${p.need_price.toLocaleString()}</td></tr>`).join('')}</table>
+          <p class="wk-sub">均線每天會變，價位以當日掃描為準</p>`:''}</div>
+    </div><div>
+      <div class="card wk-gap"><h3>族群本週漲跌</h3>
+        <p class="wk-sub">成分股平均的週漲跌${m.taiex_week_pct!=null&&w.sectors.length?`；${w.sectors.length} 個族群有 ${beatN} 個贏大盤`:''}。右欄是名次比上週升降</p>${bars}</div>
+      <div class="card wk-gap"><h3>本月名單累計</h3><p class="wk-sub">從各自首次入選日的收盤算到 ${day(w.week_ending)}，和同一段期間的大盤比</p>
+        ${M.diff_pct!=null?`<div class="wk-big">${sign(M.diff_pct)}${fmt(M.diff_pct,2)} <small>個百分點</small></div>`:''}
+        <div class="wk-sub">${escHtml(M.note)}</div>${more(M.rows,`看全部 ${M.rows.length} 檔`)}</div>
+      ${w.positions.lines.length?`<div class="card wk-gap"><h3>持倉動態</h3><ul>${w.positions.lines.map(t=>`<li>${escHtml(t)}</li>`).join('')}</ul></div>`:''}
+      ${w.narrative?`<div class="card wk-gap"><h3>週評</h3><div style="line-height:1.7">${escHtml(w.narrative)}</div></div>`:''}
+    </div></div>`;
 }
 
 // ── 工具 ─────────────────────────────────────────────────────────────────────

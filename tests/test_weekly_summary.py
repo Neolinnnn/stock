@@ -1,281 +1,195 @@
-from weekly_summary import compute_sector_metrics
-
-
-def _report(sectors):
-    return {'sectors': {name: {'avg_ret_20d': v, 'stocks': []} for name, v in sectors.items()}}
-
-
-def test_compute_sector_metrics_change_and_level():
-    week = [
-        _report({'A': 1.0, 'B': 5.0}),   # 週一
-        _report({'A': 4.0, 'B': 2.0}),   # 週五（最後一日 = level）
-    ]
-    metrics = compute_sector_metrics(week, prev_changes={})
-    by = {m['sector']: m for m in metrics}
-    assert by['A']['change'] == 3.0      # 4 - 1
-    assert by['A']['level'] == 4.0       # 最後一日水位
-    assert by['B']['change'] == -3.0     # 2 - 5
-    assert by['B']['level'] == 2.0
-    assert by['A']['prev_change'] is None
-
-
-def test_compute_sector_metrics_sorted_by_change_desc():
-    week = [_report({'A': 0.0, 'B': 0.0}), _report({'A': 1.0, 'B': 9.0})]
-    metrics = compute_sector_metrics(week, prev_changes={})
-    assert [m['sector'] for m in metrics] == ['B', 'A']
-
-
-def test_compute_sector_metrics_prev_change_lookup():
-    week = [_report({'A': 0.0}), _report({'A': 2.0})]
-    metrics = compute_sector_metrics(week, prev_changes={'A': 5.0})
-    assert metrics[0]['prev_change'] == 5.0
-
-
+"""週報（spec：docs/superpowers/specs/2026-12-23-weekly-report-and-light-theme-design.md）。"""
 import json
-from weekly_summary import load_prev_week_changes
+from datetime import datetime
+
+import pytest
+
+import weekly_summary as ws
 
 
-def test_load_prev_week_changes_reads_latest_prior(tmp_path):
-    # 建兩個舊週報資料夾，應讀較新的那個（且早於 today）
-    (tmp_path / 'weekly_20260605').mkdir()
-    (tmp_path / 'weekly_20260605' / 'weekly.json').write_text(
-        json.dumps({'sector_changes': [{'sector': 'A', 'change': 5.0}]}), encoding='utf-8')
-    (tmp_path / 'weekly_20260529').mkdir()
-    (tmp_path / 'weekly_20260529' / 'weekly.json').write_text(
-        json.dumps({'sector_changes': [{'sector': 'A', 'change': 1.0}]}), encoding='utf-8')
+# ── 真實資料：12/14～12/18 那週（每日報告不可改寫，可當固定答案）─────────────────
 
-    prev = load_prev_week_changes('20260612', base_dir=tmp_path)
-    assert prev == {'A': 5.0}
+@pytest.fixture(scope='module')
+def real():
+    return ws.build_weekly(ws.load_reports(datetime(2026, 12, 18)))
 
 
-def test_load_prev_week_changes_none_when_absent(tmp_path):
-    assert load_prev_week_changes('20260612', base_dir=tmp_path) == {}
+def test_last_week_list_vs_market(real):
+    """驗收 1：上週名單 17 檔、平均 +2.24%、大盤 +4.41%、4 檔贏大盤。"""
+    last = real['last_list']
+    assert (last['count'], last['avg_pct'], last['beat']) == (17, 2.24, 4)
+    assert real['market']['taiex_week_pct'] == 4.41
+    assert last['diff_pct'] == -2.17
+    assert (last['rows'][0]['name'], last['rows'][-1]['name']) == ('健策', '南亞')
+    assert real['headline'] == '大盤漲 4.4%，上週名單平均漲 2.2%，17 檔裡 4 檔贏大盤'
 
 
-from weekly_summary import build_narrative_context, generate_narrative
+def test_sector_weekly_return(real):
+    """驗收 2：族群用成分股真正的週漲跌，不是 20 日漲幅的差距。"""
+    s = real['sectors']
+    assert (s[0]['sector'], s[0]['ret_pct'], s[0]['rank_change']) == ('AI ASIC/IP', 13.47, 3)
+    assert (len(s), s[-1]['sector'], s[-1]['ret_pct']) == (18, 'ABF載板', -2.58)
+    assert sum(x['ret_pct'] < 0 for x in s) == 3
 
 
-def test_build_narrative_context_picks_top_movers():
-    metrics = [
-        {'sector': 'A', 'change': 9.0, 'level': 10.0, 'prev_change': 1.0},
-        {'sector': 'B', 'change': 3.0, 'level': 2.0, 'prev_change': None},
-        {'sector': 'C', 'change': -8.0, 'level': -5.0, 'prev_change': 2.0},
-    ]
-    top_buys = [{'stock': '2368 金像電', 'buy_days': 5}]
-    ctx = build_narrative_context(metrics, top_buys)
-    assert ctx['accelerating'][0]['sector'] == 'A'
-    assert ctx['decelerating'][0]['sector'] == 'C'
-    assert ctx['top_buys'] == top_buys
-    assert ctx['sector_metrics'] == metrics
+def test_month_list_vs_market(real):
+    """驗收 3：本月 23 檔平均 -2.55%、同期大盤 -0.68%、7 檔贏大盤。"""
+    m = real['month']
+    assert (m['count'], m['avg_pct'], m['market_avg_pct'], m['beat']) == (23, -2.55, -0.68, 7)
 
 
-class _FakeWriter:
-    def __init__(self, raise_it=False):
-        self.raise_it = raise_it
-    def generate(self, task, context, **kw):
-        if self.raise_it:
-            raise RuntimeError('api down')
-        return '本週輪動回顧…\n下週聚焦…'
+def test_watch_lines(real):
+    text = {x['label']: x['text'] for x in real['watch']['lines']}
+    assert '43,282' in text['大盤'] and '12.6%' in text['大盤']
+    assert '3,821' in text['世芯-KY（持有中）'] and '5,169' in text['世芯-KY（持有中）']
+    assert [p['name'] for p in real['watch']['pullback']] == ['定穎投控', '正文', '健鼎', '創意', '健策']
 
 
-def test_generate_narrative_returns_text():
-    out = generate_narrative(_FakeWriter(), {'x': 1}, '20260612')
-    assert '回顧' in out
+def test_entry_listed_once_when_pending_then_filled(real):
+    """驗收 4：週二掛單、週三成交，只算一次進場。"""
+    assert [(e['id'], e['entry_price']) for e in real['positions']['entries']] == [('3661', 4495.0)]
 
 
-def test_generate_narrative_fallbacks_to_empty_on_error():
-    out = generate_narrative(_FakeWriter(raise_it=True), {'x': 1}, '20260612')
-    assert out == ''
+# ── 邊界狀況：自編報告 ────────────────────────────────────────────────────────
 
-
-from weekly_summary import build_weekly_payload
-
-
-def test_build_weekly_payload_carries_new_fields():
-    summary = {
-        'week_ending': '2026-06-12',
-        'days_covered': 5,
-        'sector_changes': [{'sector': 'A', 'change': 3.0, 'level': 4.0, 'prev_change': 1.0}],
-        'top_buys': [{'stock': '2368 金像電', 'buy_days': 5}],
-        'narrative': '本週輪動回顧…',
-    }
-    payload = build_weekly_payload(summary)
-    assert payload['meta']['date'] == '2026-06-12'
-    assert payload['changes'][0] == {'sector': 'A', 'change': 3.0, 'level': 4.0, 'prev_change': 1.0}
-    assert payload['buys'][0] == {'stock': '2368 金像電', 'days': 5, 'tier': None, 'gate': False}
-    assert payload['narrative'] == '本週輪動回顧…'
-
-
-def test_build_weekly_payload_narrative_defaults_empty():
-    summary = {'week_ending': '2026-06-12', 'days_covered': 5,
-               'sector_changes': [], 'top_buys': []}
-    assert build_weekly_payload(summary)['narrative'] == ''
-
-
-# ── 新版週報：六節資料彙整 ────────────────────────────────────────────────────
-from weekly_summary import (compute_market_week, build_rotation_matrix,
-                            collect_week_signals, collect_positions_week,
-                            collect_alerts_week, render_markdown)
-
-
-def _full_report(date, sectors, market=None, positions=None, alerts=None):
+def _rep(date, prices, taiex=100.0, qualified=(), positions=None):
+    """一個族群 A，prices = {代號: 收盤}；qualified = 入選代號。"""
     return {
         'date': date,
-        'sectors': sectors,
-        'market': market or {},
+        'market': {} if taiex is None else {'加權指數': taiex},
+        'sectors': {'A': {'stocks': [{'id': i, 'name': f'股{i}', 'price': p} for i, p in prices.items()]}},
+        'qualified': [{'id': i, 'name': f'股{i}', 'sector': 'A', 'price': prices[i]} for i in qualified],
         'positions': positions or {},
-        'alerts': alerts or [],
     }
 
 
-def test_compute_market_week_compounds_daily_pct():
-    week = [
-        _full_report('d1', {}, market={'加權指數': 100.0, '漲跌幅': 1.0,
-                                       '櫃買指數': 50.0, '櫃買漲跌幅': 2.0}),
-        _full_report('d2', {}, market={'加權指數': 102.0, '漲跌幅': 1.0,
-                                       '櫃買指數': 51.0, '櫃買漲跌幅': -1.0},
-                     positions={'taiex_bull': True, 'taiex_ma60': 90.0}),
-    ]
-    m = compute_market_week(week)
-    assert m['taiex_close'] == 102.0
-    assert m['taiex_week_pct'] == 2.01          # (1.01*1.01-1)*100
-    assert m['otc_week_pct'] == 0.98            # (1.02*0.99-1)*100
-    assert m['taiex_bull'] is True
-    assert m['taiex_ma60'] == 90.0
+def test_no_list_last_week():
+    """驗收 5：上週沒有入選，不出現 0%。"""
+    w = ws.build_weekly([_rep('20261211', {'1': 100.0}), _rep('20261218', {'1': 105.0}, 103.0)])
+    assert w['last_list']['count'] == 0 and w['last_list']['avg_pct'] is None
+    assert w['headline'] == '大盤漲 3.0%，上週沒有入選個股'
 
 
-def test_compute_market_week_missing_fields():
-    m = compute_market_week([{'sectors': {}}, {'sectors': {}}])
-    assert m['taiex_close'] is None
-    assert m['taiex_week_pct'] is None
-    assert m['taiex_bull'] is None
+def test_new_year_week_and_short_week():
+    """驗收 6：跨年週（ISO 第 53 週）算同一週；隔週連假只剩 2 個交易日。"""
+    reps = [_rep('20261224', {'1': 90.0}), _rep('20261225', {'1': 100.0}, qualified=['1']),
+            _rep('20261228', {'1': 101.0}, qualified=['1']), _rep('20261231', {'1': 110.0}, 102.0),
+            _rep('20270107', {'1': 111.0}, 102.0), _rep('20270108', {'1': 99.0}, 102.0)]
+    w = ws.build_weekly(reps[:4])
+    assert (w['week_start'], w['week_ending'], w['days_covered']) == ('2026-12-28', '2026-12-31', 2)
+    assert w['last_list']['range'] == ['2026-12-24', '2026-12-25']
+    assert w['last_list']['rows'][0]['ret_pct'] == 10.0
+    w = ws.build_weekly(reps)
+    assert (w['week_start'], w['days_covered']) == ('2027-01-07', 2)
+    assert w['last_list']['range'] == ['2026-12-28', '2026-12-31']
+    assert w['last_list']['rows'][0]['ret_pct'] == -10.0
+    assert w['month']['count'] == 0          # 新的一年重新累計
 
 
-def test_build_rotation_matrix_quadrants_and_v_turn():
-    metrics = [
-        {'sector': 'LEAD', 'change': 5.0, 'level': 10.0, 'prev_change': 1.0},
-        {'sector': 'TURN', 'change': 8.0, 'level': -2.0, 'prev_change': -20.0},
-        {'sector': 'COOL', 'change': -3.0, 'level': 4.0, 'prev_change': 2.0},
-        {'sector': 'WEAK', 'change': -6.0, 'level': -8.0, 'prev_change': None},
-    ]
-    rot = build_rotation_matrix(metrics)
-    assert [m['sector'] for m in rot['leading']] == ['LEAD']
-    assert [m['sector'] for m in rot['turning']] == ['TURN']
-    assert [m['sector'] for m in rot['cooling']] == ['COOL']
-    assert [m['sector'] for m in rot['weak']] == ['WEAK']
-    assert [m['sector'] for m in rot['v_turn']] == ['TURN']  # -20 → +8
+def test_split_is_excluded_and_reported():
+    """驗收 7：一拆四造成的 -75% 不列入平均，並註明是哪一檔。"""
+    w = ws.build_weekly([_rep('20261211', {'1': 100.0, '2': 400.0}, qualified=['1', '2']),
+                         _rep('20261217', {'1': 104.0, '2': 100.0}, 101.0),
+                         _rep('20261218', {'1': 106.0, '2': 101.0}, 102.0)])
+    assert (w['last_list']['count'], w['last_list']['avg_pct']) == (1, 6.0)
+    assert w['last_list']['excluded'] == ['2 股2']
+    assert w['sectors'][0]['ret_pct'] == 6.0
+    assert w['month']['avg_pct'] == 6.0
 
 
-def test_collect_week_signals_counts_tier_and_gate():
-    def _stock(sid, name, signal, tier=None):
-        return {'id': sid, 'name': name, 'signal': signal, 'chip_tier': tier}
-    week = [
-        _full_report('d1', {'S': {'stocks': [_stock('1101', '甲', 'BUY', 'weak')]}},
-                     positions={'gate_buys': [{'id': '1101'}]}),
-        _full_report('d2', {'S': {'stocks': [_stock('1101', '甲', 'BUY', 'strong'),
-                                             _stock('2202', '乙', 'BUY')]}}),
-    ]
-    sig = collect_week_signals(week)
-    assert sig[0] == {'stock': '1101 甲', 'buy_days': 2,
-                      'chip_tier': 'strong', 'gate': True}   # tier 取最新
-    assert sig[1] == {'stock': '2202 乙', 'buy_days': 1,
-                      'chip_tier': None, 'gate': False}
+def test_missing_taiex_is_not_zero():
+    """驗收 8：缺加權指數時不比較，不當成 0%。"""
+    w = ws.build_weekly([_rep('20261211', {'1': 100.0}, None, qualified=['1']),
+                         _rep('20261218', {'1': 105.0}, None)])
+    assert w['market']['taiex_week_pct'] is None
+    assert (w['last_list']['avg_pct'], w['last_list']['diff_pct'], w['last_list']['beat']) == (5.0, None, None)
+    assert w['headline'] == '上週名單平均漲 5.0%（缺大盤資料，無法比較）'
+    md = ws.render_markdown(w)
+    assert 'None' not in md and '| — |' in md
 
 
-def test_collect_positions_week_dedupes_and_pnl():
-    hold = {'id': '1101', 'name': '甲', 'signal_date': 'd0',
-            'entry_price': 100.0, 'phase': 2, 'days_since_high': 3}
-    week = [
-        _full_report('d1', {}, positions={'new_entries': [{'id': '1101', 'name': '甲'}]}),
-        _full_report('d2', {'S': {'stocks': [{'id': '1101', 'price': 110.0, 'signal': 'HOLD',
-                                              'chip_tier': None}]}},
-                     positions={'holding': [hold, dict(hold)],  # 重複兩筆
-                                'new_exits': [{'id': '2202', 'name': '乙',
-                                               'return_pct': -5.0, 'exit_reason': 'SL'}]}),
-    ]
-    pw = collect_positions_week(week)
-    assert len(pw['entries']) == 1 and pw['entries'][0]['date'] == 'd1'
-    assert len(pw['exits']) == 1 and pw['exits'][0]['exit_reason'] == 'SL'
-    assert len(pw['holding']) == 1                # 去重
-    assert pw['holding'][0]['pnl_pct'] == 10.0    # (110-100)/100
+def test_first_week_without_previous_reports():
+    w = ws.build_weekly([_rep('20261217', {'1': 100.0}), _rep('20261218', {'1': 105.0})])
+    assert w['last_list']['count'] == 0 and w['sectors'] == []
+    assert 'None' not in ws.render_markdown(w)
 
 
-def test_collect_alerts_week_accumulates_days():
-    a = {'sector': 'S', 'id': '1101', 'name': '甲', 'type': 'RSI過熱'}
-    a2 = {**a, 'sector': 'S2'}  # 同檔另一族群，同日不得重複計次
-    week = [
-        _full_report('d1', {}, alerts=[{**a, 'detail': 'RSI=71'}, {**a2, 'detail': 'RSI=71'}]),
-        _full_report('d2', {}, alerts=[{**a, 'detail': 'RSI=75'},
-                                       {'sector': 'S', 'id': '2202', 'name': '乙',
-                                        'type': 'RSI過熱', 'detail': 'RSI=72'}]),
-    ]
-    out = collect_alerts_week(week)
-    assert out[0]['days'] == 2 and out[0]['detail'] == 'RSI=75'  # 留最新
-    assert out[1]['days'] == 1
+def test_listed_on_last_day_has_no_result_yet():
+    """最後一天才入選的個股還沒有結果，不能拿 0% 拉低平均。"""
+    w = ws.build_weekly([_rep('20261211', {'1': 100.0, '2': 50.0}, qualified=['1']),
+                         _rep('20261218', {'1': 110.0, '2': 50.0}, 102.0, qualified=['2'])])
+    assert (w['month']['count'], w['month']['avg_pct']) == (2, 10.0)
 
 
-def test_render_markdown_seven_sections():
-    summary = {
-        'week_ending': '2026-07-03', 'days_covered': 5,
-        'market': {'taiex_close': 46780.62, 'taiex_week_pct': 1.5,
-                   'otc_close': 445.38, 'otc_week_pct': 2.0,
-                   'taiex_bull': True, 'taiex_ma60': 42193.2},
-        'rotation_matrix': {
-            'leading': [{'sector': 'A', 'change': 5.0, 'level': 10.0}],
-            'turning': [], 'cooling': [], 'weak': [],
-            'v_turn': [{'sector': 'A', 'change': 5.0, 'prev_change': -3.0}]},
-        'top_buys': [{'stock': '1101 甲', 'buy_days': 3, 'chip_tier': 'strong', 'gate': True}],
-        'positions_week': {'entries': [], 'exits': [],
-                           'holding': [{'id': '1101', 'name': '甲', 'pnl_pct': 7.7,
-                                        'days_since_high': 0}]},
-        'alerts_week': [{'id': '2345', 'name': '智邦', 'type': 'RSI過熱',
-                         'days': 3, 'detail': 'RSI=76.8'}],
-        'month_actions': [{'id': '1101', 'name': '甲', 'sector': 'A', 'first_date': '20260701',
-                           'entry_price': 100.0, 'last_price': 110.0, 'ret_pct': 10.0,
-                           'max_ret_pct': 12.0, 'days_listed': 2}],
-        'narrative': '本週輪動回顧…',
-    }
-    md = render_markdown(summary)
-    for header in ('一、市場總覽', '二、族群輪動矩陣', '三、訊號榜', '四、本月行動清單與漲幅追蹤',
-                   '五、持倉週記', '六、風險警示', '七、AI 週評'):
-        assert header in md
-    assert '🟢 多頭' in md
-    assert '強' in md and '✅' in md
-    assert '甲（+7.7%、距高點 0 天）' in md
-    assert 'RSI過熱 × 3 天' in md
-    assert '本月共 1 檔入榜，1 檔上漲，平均漲幅 +10.00%' in md
-    assert '| 1101 甲 | A | 07/01 | 100.0 | 110.0 | +10.00% | +12.00% | 2 |' in md
+def test_holding_second_phase_shows_floor():
+    pos = {'taiex_bull': True, 'taiex_ma60': 90.0, 'holding': [
+        {'id': '1', 'name': '股1', 'signal_date': '20261201', 'entry_price': 100.0, 'phase': 2, 'days_since_high': 3}]}
+    w = ws.build_weekly([_rep('20261211', {'1': 118.0}), _rep('20261218', {'1': 120.0}, positions=pos)])
+    text = {x['label']: x['text'] for x in w['watch']['lines']}
+    assert '107' in text['股1（持有中）'] and '10 日均線' in text['股1（持有中）']
+    assert '跌破' in text['大盤']
+    assert w['positions']['holding'][0]['pnl_pct'] == 20.0
 
 
-def test_render_markdown_month_actions_empty():
-    md = render_markdown({'week_ending': '2026-07-03', 'days_covered': 5, 'month_actions': []})
-    assert '本月尚無個股入榜' in md
+# ── 週評與輸出 ───────────────────────────────────────────────────────────────
+
+class _Writer:
+    def __init__(self, fail=False):
+        self.fail = fail
+
+    def generate(self, task, context, **kw):
+        if self.fail:
+            raise RuntimeError('api down')
+        self.context = context
+        return '反彈集中在少數族群。'
 
 
-def _day(tmp_path, date, qualified, prices):
-    d = tmp_path / date
-    d.mkdir()
-    (d / 'summary.json').write_text(json.dumps({
-        'qualified': [{'id': i, 'name': n, 'sector': 'A', 'price': prices[i]} for i, n in qualified],
-        'sectors': {'A': {'stocks': [{'id': i, 'price': p} for i, p in prices.items()]}},
-    }), encoding='utf-8')
+def test_narrative_failure_leaves_the_rest(real):
+    """驗收 9：Gemini 失敗時週評留空，其餘內容照常。"""
+    assert ws.generate_narrative(_Writer(fail=True), real) == ''
+    md = ws.render_markdown(real)
+    assert '週評' not in md and '上週名單對帳' in md
 
 
-def test_collect_month_actions_tracks_return_since_first_listing(tmp_path):
-    from weekly_summary import collect_month_actions, month_actions_stats
-    _day(tmp_path, '20260831', [('1101', '甲')], {'1101': 90.0})            # 上月：不計
-    _day(tmp_path, '20260901', [('1101', '甲')], {'1101': 100.0, '2202': 50.0})
-    _day(tmp_path, '20260902', [('1101', '甲'), ('2202', '乙')], {'1101': 120.0, '2202': 50.0})
-    _day(tmp_path, '20260903', [], {'1101': 105.0, '2202': 45.0})
-    _day(tmp_path, '20260904', [('1101', '甲')], {'1101': 999.0})           # 晚於 today：不計
-    acts = collect_month_actions('20260903', tmp_path)
-    a, b = acts
-    assert (a['id'], a['first_date'], a['entry_price'], a['last_price']) == ('1101', '20260901', 100.0, 105.0)
-    assert (a['ret_pct'], a['max_ret_pct'], a['days_listed']) == (5.0, 20.0, 2)
-    assert (b['id'], b['first_date'], b['ret_pct'], b['max_ret_pct']) == ('2202', '20260902', -10.0, 0.0)
-    assert month_actions_stats(acts) == {'count': 2, 'up': 1, 'avg_ret_pct': -2.5}
+def test_narrative_prompt_states_units(real):
+    w = _Writer()
+    assert ws.generate_narrative(w, real) == '反彈集中在少數族群。'
+    assert '百分點' in w.context['extra'] and '不推薦個股' in w.context['extra']
 
 
-def test_build_weekly_payload_carries_month_actions():
-    acts = [{'id': '1101'}]
-    assert build_weekly_payload({'month_actions': acts})['monthActions'] == acts
+def test_markdown_sections(real):
+    md = ws.render_markdown({**real, 'narrative': '週評內容'})
+    order = ['上週名單對帳', '族群本週漲跌', '下週看什麼', '本月名單累計', '持倉動態', '週評']
+    assert [md.index(f'## {x}') for x in order] == sorted(md.index(f'## {x}') for x in order)
+    assert real['headline'] in md and '| 3653 健策 | AI 散熱 | +14.94% | +10.53 |' in md
+
+
+def test_run_writes_same_data_everywhere(tmp_path, monkeypatch):
+    """weekly.json 與 docs/weekly.json 內容相同，數字不會各算各的。"""
+    base = tmp_path / 'daily_reports'
+    for r in (_rep('20261211', {'1': 100.0}, qualified=['1']), _rep('20261218', {'1': 105.0}, 103.0)):
+        (base / r['date']).mkdir(parents=True)
+        (base / r['date'] / 'summary.json').write_text(json.dumps(r), encoding='utf-8')
+    monkeypatch.setattr(ws, 'ROOT', tmp_path)
+    monkeypatch.setattr(ws, 'make_writer', lambda: _Writer())
+    (tmp_path / 'docs').mkdir()
+    ws.run_weekly_summary(datetime(2026, 12, 18), upload_notion=False)
+    a = json.loads((base / 'weekly_20261218' / 'weekly.json').read_text(encoding='utf-8'))
+    b = json.loads((tmp_path / 'docs' / 'weekly.json').read_text(encoding='utf-8'))
+    assert a == b and a['narrative'] == '反彈集中在少數族群。'
+    assert (base / 'weekly_20261218' / 'weekly.md').exists()
+
+
+def test_notion_blocks(real, monkeypatch):
+    """Notion 上傳失敗只印一行訊息，故在此確認版面組得出來且含關鍵數字。"""
+    import notion_upload
+    from types import SimpleNamespace as NS
+    sent = {}
+    client = NS(pages=NS(create=lambda **kw: sent.update(kw) or {'id': 'p1'}),
+                blocks=NS(children=NS(append=lambda *a, **kw: None)))
+    monkeypatch.setattr(notion_upload, 'get_notion_client', lambda: client)
+    assert notion_upload.upload_weekly_report({**real, 'narrative': '週評內容'}) == 'p1'
+    text = json.dumps(sent['children'], ensure_ascii=False)
+    assert len(sent['children']) <= 100
+    for part in (real['headline'], '+13.47%', '3653 健策', '持倉動態', '週評內容'):
+        assert part in text
