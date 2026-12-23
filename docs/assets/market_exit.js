@@ -54,7 +54,9 @@ function drawMarketExit(){
       <b style="color:var(--yellow)">⚠️ 這裡的報酬偏樂觀，只能拿來比較兩種做法。</b>
       訊號是用現在的選股規則和現在的 ${d.universe} 檔名單回頭重算，等於先知道哪些股票後來會漲。
       正式成績請看下方「出場方式比較」的「現行規則」，那是依當時每日報告的訊號算的。</div>
-    <div style="line-height:1.8;margin-bottom:10px">${mxSummary(d.windows)}</div>
+    <div style="line-height:1.8;margin-bottom:10px">${mxSummary(d.windows)}<br>
+      <b>近 3 年誰比較好，還分不出來：</b>2026/12/24 用正式持倉的出場檢查，隨機拿掉一成股票重算 40 次，兩種做法各贏 20 次。
+      比較可靠的是空頭段：兩段分別有 38 次和 40 次是「轉弱就全賣」賠得較少。</div>
     <div class="mx-note" style="margin-bottom:12px"><b>只擋買進（現行做法）：</b>${esc(d.rules.current)}<br><b>轉弱就全賣（新做法）：</b>${esc(d.rules.new)}<br>
       只供比較，每日掃描、行動清單與建議持倉都沒有採用新做法。</div>
     <div class="period-tabs" style="margin-bottom:12px">${Object.entries(exits).map(([k, x]) =>
