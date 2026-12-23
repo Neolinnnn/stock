@@ -2,8 +2,6 @@
 import json
 from pathlib import Path
 
-import pytest
-
 import engine
 import rules
 from benchmark import Benchmark
