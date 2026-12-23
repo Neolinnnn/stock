@@ -138,6 +138,29 @@ def test_title_mentions_disambiguates_prefix_collision():
     assert m('2330 法說會', '2330', '台積電', names)
 
 
+def test_title_mentions_ignores_numbers_that_look_like_a_code():
+    names = {'旺宏', '晶彩科', '均華'}
+    m = ds['_title_mentions']
+    assert not m('穆迪估美國每戶家庭多支出2337美元', '2337', '旺宏', names)
+    assert not m('力旺(3529)股價拉至漲停，漲停價3535.0元', '3535', '晶彩科', names)
+    assert not m('6640億訂單 vs 股價跌六成', '6640', '均華', names)
+    assert m('記憶體雙雄(2337-TW)同漲', '2337', '旺宏', names)
+
+
+def test_search_results_need_the_code_when_the_name_is_a_common_word(monkeypatch):
+    """關鍵字搜尋會把「算力成本」配給力成；這類名稱須帶代號。個股端點已由鉅亨標記，不受限。"""
+    import time
+    now = int(time.time())
+
+    def items(*titles):
+        return {'items': {'data': [{'newsId': i, 'title': x, 'publishAt': now - 60} for i, x in enumerate(titles, 1)]}}
+    _mock_cnyes(monkeypatch, {'/symbolNews': items(), '/media/api/v1/search?': items(
+        'AI長期發展離不開算<mark>力成</mark>本下降', '<mark>力成</mark>(<mark>6239</mark>)11月營收年增')})
+    assert [n['title'] for n in ds['fetch_news']('6239', '力成')] == ['力成(6239)11月營收年增']
+    _mock_cnyes(monkeypatch, {'/symbolNews': items('力成11月營收91.98億元')})
+    assert len(ds['fetch_news']('6239', '力成')) == 1
+
+
 def test_news_time_is_taipei(monkeypatch):
     import json as _json
     ts = 1762790400   # 2025-11-10 16:00 UTC = 2025-11-11 00:00 台灣
