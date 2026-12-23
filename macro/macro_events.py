@@ -9,26 +9,29 @@
 設計分工：情報蒐集與情緒判讀交給 Gemini；本檔只負責「呼叫 + 結構化」，
 最終的數值評分留在 regime_score.py（Claude 邏輯）。
 
-環境變數：GEMINI_API_KEY（KEY2，沿用 CLAUDE.md 規範）
+環境變數：GEMINI_API_KEY、_1、_2…（由 gemini_writer 輪替；需即時搜尋，不退回 Groq）
 """
 from __future__ import annotations
 
 import datetime as _dt
 import json
 import os
-import urllib.error
+import sys
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from gemini_writer import call_gemini  # noqa: E402
 
 _UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
 # Gemini grounding 用 2.5-flash（實在的最新 GA 版、原生 google_search、免費額度大）
 GEMINI_MODEL = os.environ.get("MACRO_GEMINI_MODEL", "gemini-2.5-flash")
-GEMINI_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "{model}:generateContent?key={key}"
-)
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -125,31 +128,12 @@ def fetch_global_sentiment() -> dict[str, Any]:
     回傳解析後的 dict（含 events / overall_bias / summary），
     無金鑰或失敗時回傳 {"error": ...}。
     """
-    key = os.environ.get("GEMINI_API_KEY", "")
-    if not key:
-        return {"error": "GEMINI_API_KEY 未設定"}
-
     prompt = _GROUNDING_PROMPT.format(today=_dt.date.today().isoformat())
-    payload = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],          # 開啟即時搜尋 grounding
-        "generationConfig": {"temperature": 0.3},
-    }).encode("utf-8")
-
-    url = GEMINI_URL.format(model=GEMINI_MODEL, key=key)
-    req = urllib.request.Request(
-        url, data=payload,
-        headers={"Content-Type": "application/json"}, method="POST",
-    )
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
-        text = result["candidates"][0]["content"]["parts"][0]["text"]
-        return _parse_json_block(text)
-    except urllib.error.HTTPError as e:
-        return {"error": f"Gemini API {e.code}: {e.read().decode('utf-8')[:120]}"}
-    except Exception as e:
-        return {"error": f"Gemini grounding 失敗：{str(e)[:120]}"}
+        text = call_gemini(prompt, model=GEMINI_MODEL, use_grounding=True, temperature=0.3)
+    except (RuntimeError, ValueError) as e:
+        return {"error": f"Gemini grounding 失敗：{str(e)[:200]}"}
+    return _parse_json_block(text)
 
 
 def _parse_json_block(text: str) -> dict[str, Any]:

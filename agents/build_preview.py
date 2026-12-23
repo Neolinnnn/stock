@@ -128,6 +128,8 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .ev-impact{font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px}
 .imp-bull{background:rgba(63,185,80,.15);color:var(--bull)}.imp-bear{background:rgba(248,81,73,.15);color:var(--bear)}.imp-neu{background:var(--chip);color:var(--dim)}
 .note{font-size:11px;color:var(--dim);padding:14px 26px;border-top:1px solid var(--border)}
+.mainsite{font-size:12.5px;line-height:1.7;padding:9px 28px;background:rgba(241,177,67,.10);border-bottom:1px solid var(--warn)}
+.mainsite b{color:var(--warn)}
 .note b{color:var(--warn)}
 .hsearch{background:var(--chip);border:1px solid var(--border);color:var(--txt);border-radius:8px;
   padding:5px 10px;font-size:13px;width:180px;font-family:inherit}
@@ -164,7 +166,7 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
   .kv{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
   .dec .rg{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
   .tr-table{font-size:11.5px}.tr-table td{padding:6px 6px}
-  .note{padding:12px 16px}
+  .note,.mainsite{padding:12px 16px}
 }
 </style></head><body>
 <header>
@@ -178,6 +180,7 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
     <span>族群 <b id="h-sec"></b>｜個股 <b id="h-cnt"></b></span>
   </div>
 </header>
+<div class="mainsite" id="mainsite"></div>
 <div class="layout">
   <div class="col" id="col-sectors"><h4>族群排行</h4></div>
   <div class="col" id="col-stocks"><h4>個股（族群內排行）</h4></div>
@@ -292,6 +295,10 @@ function renderHeader(){
   document.getElementById('h-cnt').textContent=DATA.stock_count;
   document.getElementById('n-date').textContent=DATA.date;
   document.getElementById('n-built').textContent=BUILT_AT;
+  const ms=DATA.main_site||{};
+  document.getElementById('mainsite').innerHTML='<b>⚠️ 本頁是規則評分，尚未通過本站回測標準，「買進／分批布局」不是進場訊號。</b> 主站當日狀態：'
+    +(ms.taiex_bull==null?'大盤資料暫缺':ms.taiex_bull?'大盤多頭（加權指數在 MA60 之上）':'大盤偏空（加權指數跌破 MA60），暫停新進場')
+    +`・行動清單 ${ms.action_list??'—'} 檔。`;
 
   // 日期切換：DATES 為歷史頁清單（新→舊）
   const sel=document.getElementById('h-datesel');
@@ -365,7 +372,7 @@ function analystCard(key,label,a){
   const v=a.verdict, vc=scoreClass(a.score);
   const w=(CURSTK.decision.weights_used||{})[key];
   const wtxt=key==='macro'
-    ? '<span class="cov">不計入個股加權（只調部位上限）</span>'
+    ? '<span class="cov">不計入個股加權（只調整體資金上限）</span>'
     : (w?`<span class="cov">加權 ${Math.round(w*100)}%</span>`
         :'<span class="cov">缺資料 · 已排除於加權外</span>');
   const cov=a.coverage?`<span class="cov">${COV_LABEL[a.coverage]||a.coverage}</span>`:'';
@@ -412,7 +419,7 @@ function renderDetail(){
         <span style="margin-left:8px">＝ ${weightsText(d)}</span></div>
       <div class="rg">
         <div class="rc"><div class="k">建議行動</div><div class="v ${actionClass(d.action).replace('a-','').replace('buy','pos').replace('part','')}">${d.action}</div></div>
-        <div class="rc"><div class="k">部位上限(regime)</div><div class="v">${d.exposure_pct}%</div></div>
+        <div class="rc"><div class="k">整體資金上限（非單檔）</div><div class="v">${d.exposure_pct}%</div></div>
         <div class="rc"><div class="k">進場區</div><div class="v">${d.entry_zone?d.entry_zone.join('–'):'-'}</div></div>
         <div class="rc"><div class="k">停損</div><div class="v neg">${d.stop_loss??'-'}</div></div>
         <div class="rc"><div class="k">短期目標</div><div class="v pos">${d.target_short??'-'}</div></div>
@@ -428,7 +435,7 @@ function renderDetail(){
       毛利率季變動=最新季較上季增減，單位為百分點｜
       大盤情緒分數=國際指標+外電綜合(-100~+100)｜買賣超單位為「張」<br>
       <b>綜合評分</b>只用「有資料」的面向加權（缺料面向排除後重新歸一化，不當 0 分計），
-      大盤總經不進個股加權，只調整部位上限與行動門檻。</div>
+      大盤總經不進個股加權，只調整整體資金上限與行動門檻。</div>
     <div class="tabs">${tabs}</div>${cards}
     <div class="sec-h">⚔️ 多空研究員辯論</div>
     <div class="debate">
@@ -451,6 +458,8 @@ function weightsText(d){
 }
 function renderEvents(){
   const head='<div class="sec-h">🌐 今日外電／總經事件（影響全市場）</div>';
+  if(DATA.events_failed)
+    return head+'<div style="color:var(--warn);font-size:13px;padding:2px 0 6px">⚠️ 外電抓取失敗，今日有無重大事件不明；大盤評分的事件面暫以中性計。</div>';
   if(!DATA.events||!DATA.events.length)
     return head+'<div style="color:var(--dim);font-size:13px;padding:2px 0 6px">今日無近 48 小時重大外電（即時搜尋未抓到符合時效的事件）</div>';
   const items=DATA.events.map(e=>{

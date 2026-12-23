@@ -116,7 +116,7 @@ def _load_regime(use_macro: bool) -> dict:
         "regime_score": 0.0, "regime": "neutral",
         "suggestion": {"exposure_pct": 50, "stance": "中性",
                        "note": "大盤 regime 資料暫缺，以中性計"},
-        "_events": {"events": []},
+        "_events": {"error": "未串接 macro 模組"},
     }
 
 
@@ -124,6 +124,10 @@ def run(date: str | None, use_gemini: bool, use_macro: bool) -> dict:
     report_dir = (REPORTS / date) if date else _latest_report()
     summary = json.loads((report_dir / "summary.json").read_text(encoding="utf-8"))
     regime = _load_regime(use_macro)
+    # 原始錯誤可能含 API Key，只印在 log；公開頁面只帶「有沒有失敗」
+    events_error = regime["_events"].get("error")
+    if events_error:
+        print(f"⚠ 外電抓取失敗：{events_error}", file=sys.stderr)
 
     sectors_out = []
     for sec_name, sec in summary.get("sectors", {}).items():
@@ -158,6 +162,9 @@ def run(date: str | None, use_gemini: bool, use_macro: bool) -> dict:
         "date": report_dir.name,
         "regime": clean_regime,
         "events": news.prepare_events(regime, ref_date=report_dir.name),
+        "events_failed": bool(events_error),
+        "main_site": {"taiex_bull": (summary.get("positions") or {}).get("taiex_bull"),
+                      "action_list": len(summary.get("qualified") or [])},
         "weights": analysts.WEIGHTS,
         "sectors": sectors_out,
         "stock_count": sum(len(x["stocks"]) for x in sectors_out),

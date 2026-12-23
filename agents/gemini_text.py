@@ -51,7 +51,6 @@ def template_summary(r: dict[str, Any]) -> str:
     return (
         f"{r['name']}（{r['id']}）綜合評分 {d['composite']}{note}，"
         f"四面向：{verds}。交易員建議「{d['action']}」（信心 {d['confidence']}%），"
-        f"依大盤 regime 部位上限 {d['exposure_pct']}%。"
         f"停損參考 {d['stop_loss']}、短期目標 {d['target_short']}。風控旗標：{flags}。"
     )
 
@@ -67,7 +66,7 @@ def _compact(r: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": r["id"], "name": r["name"], "price": r["price"],
         "composite": d["composite"], "action": d["action"],
-        "confidence": d["confidence"], "exposure_pct": d["exposure_pct"],
+        "confidence": d["confidence"],
         "stop_loss": d["stop_loss"], "target_short": d["target_short"],
         "flags": d["flags"], "weights_used": d.get("weights_used"),
         "analysts": {k: {"score": a[k]["score"], "verdict": a[k]["verdict"],
@@ -124,7 +123,8 @@ def attach_summaries(stocks: list[dict[str, Any]], sector_name: str,
     prompt = (
         f"你是台股投組經理，正在檢視「{sector_name}」族群的多代理分析結果。\n"
         "以下 JSON 陣列每個元素是一檔個股的分析。請為每一檔寫一段 120 字內的繁體中文"
-        "決策敘述，須點出進場理由、主要風險與部位建議，並在合適時做同族群橫向比較。"
+        "決策敘述，須點出評分理由與主要風險，並在合適時做同族群橫向比較。"
+        "不要給部位比例或資金配置建議。"
         "語氣專業、不浮誇，不要重複條列數字。\n"
         "注意 analysts.*.coverage 為 \"none\" 代表該面向查無資料（已排除於加權之外），"
         "敘述中應說明這點，不可當成利空。\n"
@@ -151,7 +151,7 @@ def summarize(r: dict[str, Any], use_gemini: bool = False) -> str:
         return template_summary(r)
     text = _call_gemini(
         "你是台股投組經理。根據以下這檔個股的多代理分析 JSON，"
-        "用繁體中文寫一段 120 字內的決策敘述，須點出進場理由、主要風險與部位建議，"
+        "用繁體中文寫一段 120 字內的決策敘述，須點出評分理由與主要風險，不要給部位比例，"
         "語氣專業、不浮誇。只輸出 {\"summary\": \"...\"} 這樣的 JSON：\n"
         + json.dumps(_compact(r), ensure_ascii=False)
     )
