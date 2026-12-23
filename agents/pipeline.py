@@ -124,12 +124,12 @@ def _change_pct(price: float | None, prev: float | None) -> float | None:
     return round(chg, 2) if abs(chg) <= 10.5 else None
 
 
-def _load_regime(use_macro: bool, sectors: list[str]) -> dict:
+def _load_regime(use_macro: bool, sectors: list[str], date: str) -> dict:
     """取得大盤 regime：--macro 走即時模組，否則用離線 demo 值。"""
     if use_macro:
         from macro import market_regime, macro_events, regime_score
         m = market_regime.run()
-        e = macro_events.run(sectors)
+        e = macro_events.run(sectors, date)
         # 外電先只顯示、不計入大盤分數（2026-12-23 決定）：累積兩週後以頁面內存的判讀做對照表，
         # 要計入時把 {} 換成 e
         combined = regime_score.combine(m, {})
@@ -150,7 +150,8 @@ def run(date: str | None, use_gemini: bool, use_macro: bool) -> dict:
     report_dir = (REPORTS / date) if date else _latest_report()
     summary = json.loads((report_dir / "summary.json").read_text(encoding="utf-8"))
     regime = _load_regime(
-        use_macro, [n for n, sec in summary.get("sectors", {}).items() if sec.get("stocks")])
+        use_macro, [n for n, sec in summary.get("sectors", {}).items() if sec.get("stocks")],
+        report_dir.name)
     # 原始錯誤可能含 API Key，只印在 log；公開頁面只帶「有沒有失敗」
     events_error = regime["_events"].get("error")
     if events_error:

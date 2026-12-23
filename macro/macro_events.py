@@ -94,6 +94,7 @@ def _parse_mops_table(html: str, limit: int) -> list[dict[str, Any]]:
 _CNYES_URL = "https://api.cnyes.com/media/api/v1/newslist/category/wd_stock?limit=30&page={page}"
 _TPE = _dt.timezone(_dt.timedelta(hours=8))
 _MAX_EVENTS = 7
+_MAX_SECTORS = 4       # 單則外電最多列幾個族群
 _IMPACTS = {"bullish", "bearish", "neutral"}
 
 _JUDGE_PROMPT = """你是台股策略分析師。以下是最近的國際新聞，每行格式為「編號. 標題｜摘要」。
@@ -104,7 +105,7 @@ _JUDGE_PROMPT = """你是台股策略分析師。以下是最近的國際新聞�
 - 優先挑半導體與 AI 供應鏈、美國總經與 Fed、關稅與出口管制、地緣政治；與台股無關的個別外國公司消息不要挑。
 - impact：對台股（有指定 sectors 時為對該族群）的影響方向，bullish、bearish 或 neutral。
 - severity：1 到 5 的整數，5 最大。
-- sectors：直接受影響的族群，只能從這份名單挑，至多 4 個；影響整個市場就給空陣列：{sectors}
+- sectors：直接受影響的族群，只能從這份名單挑，由影響最大的排起，至多 {max_sectors} 個；影響整個市場就給空陣列：{sectors}
 - rationale：40 字內繁體中文，用自己的話說明為什麼影響台股，不要照抄標題或摘要，不要加入清單沒有的數字。
 
 只輸出 JSON：
@@ -115,10 +116,17 @@ _JUDGE_PROMPT = """你是台股策略分析師。以下是最近的國際新聞�
 """
 
 
-def _fetch_world_news() -> list[dict[str, Any]]:
-    """鉅亨國際新聞（新→舊）。平日取近 24 小時，週一取近 72 小時以涵蓋週末。"""
-    now = _dt.datetime.now(_TPE)
-    cutoff = now.timestamp() - (72 if now.weekday() == 0 else 24) * 3600
+def _fetch_world_news(date: str | None = None) -> list[dict[str, Any]]:
+    """鉅亨國際新聞（新→舊）。平日取近 24 小時，週一取近 72 小時以涵蓋週末。
+
+    date（YYYYMMDD）為報告日：只取當日結束前的新聞，避免前視偏差。端點只翻得到近幾天，
+    日期太舊會得到空清單。
+    """
+    end = _dt.datetime.now(_TPE)
+    if date:
+        midnight = _dt.datetime.strptime(date, "%Y%m%d").replace(tzinfo=_TPE) + _dt.timedelta(days=1)
+        end = min(end, midnight - _dt.timedelta(seconds=1))
+    cutoff = end.timestamp() - (72 if end.weekday() == 0 else 24) * 3600
     found: dict[int, dict[str, Any]] = {}      # 翻頁期間有新稿會讓同一則重複出現，以 newsId 去重
     for page in range(1, 11):
         req = urllib.request.Request(_CNYES_URL.format(page=page), headers=_UA)
@@ -132,7 +140,7 @@ def _fetch_world_news() -> list[dict[str, Any]]:
             break
         for x in items:
             # 「鉅亨速報」是外國個股目標價的自動稿，量大且與台股無關
-            if x["publishAt"] >= cutoff and not x["title"].startswith("鉅亨速報"):
+            if cutoff <= x["publishAt"] <= end.timestamp() and not x["title"].startswith("鉅亨速報"):
                 found[x["newsId"]] = x
         if not items or items[-1]["publishAt"] < cutoff:
             break
@@ -148,7 +156,8 @@ def _judge(news: list[dict[str, Any]], sectors: list[str]) -> list[dict[str, Any
         f"{i}. {x['title']}｜{html.unescape(x.get('summary') or '')[:150]}".replace("\n", " ")
         for i, x in enumerate(news, 1))
     data = _parse_json_block(call_llm(
-        _JUDGE_PROMPT.format(limit=_MAX_EVENTS, sectors="、".join(sectors), news=listing),
+        _JUDGE_PROMPT.format(limit=_MAX_EVENTS, max_sectors=_MAX_SECTORS,
+                             sectors="、".join(sectors), news=listing),
         model=GEMINI_MODEL, temperature=0.3, json_output=True))
     if "error" in data:
         raise ValueError(data["error"])
@@ -165,13 +174,14 @@ def _judge(news: list[dict[str, Any]], sectors: list[str]) -> list[dict[str, Any
             "news": item,
             "impact": impact if impact in _IMPACTS else "neutral",
             "severity": min(5, max(1, severity)) if isinstance(severity, int) else 1,
-            "sectors": [s for s in sectors if s in (p.get("sectors") or [])],
+            "sectors": [s for s in dict.fromkeys(p.get("sectors") or []) if s in sectors][:_MAX_SECTORS],
             "rationale": str(p.get("rationale") or ""),
         })
     return picks[:_MAX_EVENTS]
 
 
-def fetch_global_sentiment(sectors: list[str] | None = None) -> dict[str, Any]:
+def fetch_global_sentiment(sectors: list[str] | None = None,
+                           date: str | None = None) -> dict[str, Any]:
     """
     取得影響台股的國際外電。
 
@@ -179,12 +189,12 @@ def fetch_global_sentiment(sectors: list[str] | None = None) -> dict[str, Any]:
     該則 impact 為 None（未判讀）；鉅亨抓取失敗則回傳 {"error": ...}。
     """
     try:
-        news = _fetch_world_news()
+        news = _fetch_world_news(date)
     except Exception as e:
         return {"error": f"鉅亨國際新聞抓取失敗：{e!r}"}
     if not news:
-        # 平日一天逾百則，一則都沒有代表端點或格式變了
-        return {"error": "鉅亨國際新聞回傳 0 則，疑似端點變更"}
+        # 平日一天逾百則，一則都沒有代表端點或格式變了，或報告日期太舊
+        return {"error": f"鉅亨國際新聞 0 則（報告日 {date or '今日'}），日期太舊或端點變更"}
 
     try:
         picks = _judge(news, sectors or [])
@@ -221,13 +231,13 @@ def _parse_json_block(text: str) -> dict[str, Any]:
     return data if isinstance(data, dict) else {"error": "Gemini 回傳的不是 JSON 物件", "raw": text[:300]}
 
 
-def run(sectors: list[str] | None = None) -> dict[str, Any]:
-    """同時取得 TWSE 重訊與國際外電；sectors 為可對應的族群名單。"""
+def run(sectors: list[str] | None = None, date: str | None = None) -> dict[str, Any]:
+    """同時取得 TWSE 重訊與國際外電；sectors 為可對應的族群名單，date 為報告日。"""
     return {
         "stage": "macro_events",
         "asof": _dt.datetime.now().isoformat(timespec="seconds"),
         "twse_material_news": fetch_twse_material_news(),
-        "global_sentiment": fetch_global_sentiment(sectors),
+        "global_sentiment": fetch_global_sentiment(sectors, date),
     }
 
 

@@ -1,4 +1,5 @@
 """多代理分析：外電抓取失敗要說失敗、部位比例不可寫成單檔建議、標明主站當日狀態。"""
+import datetime
 import io
 import json
 import time
@@ -64,6 +65,13 @@ def test_bad_picks_are_dropped_or_normalised(monkeypatch):
     assert (evs[1]['severity'], evs[1]['sectors']) == (1, [])
 
 
+def test_an_event_lists_at_most_four_sectors_in_the_model_order(monkeypatch):
+    _feed(monkeypatch)
+    _llm(monkeypatch, {'events': [_pick(sectors=['戊', '丁', '丙', '乙', '甲'])]})
+    (ev,) = macro_events.fetch_global_sentiment(['甲', '乙', '丙', '丁', '戊'])['events']
+    assert ev['sectors'] == ['戊', '丁', '丙', '乙']
+
+
 @pytest.mark.parametrize('reply', [RuntimeError('Gemini 與 Groq 皆失敗'), ValueError('GEMINI_API_KEY 未設定'),
                                    'null', '[]', '不是 JSON', {'events': []}, {'events': None}, {'events': 5},
                                    {'events': [_pick(sectors=3)]}, {'events': [_pick(impact=['bearish'])]}])
@@ -91,7 +99,7 @@ def _run(monkeypatch, tmp_path, events):
         'sectors': {'半導體': {'stocks': [stock]}}, 'qualified': [],
         'positions': {'taiex_bull': False}}), encoding='utf-8')
     monkeypatch.setattr(pipeline, 'REPORTS', tmp_path)
-    monkeypatch.setattr(pipeline, '_load_regime', lambda use_macro, sectors: {
+    monkeypatch.setattr(pipeline, '_load_regime', lambda use_macro, sectors, date: {
         'regime_score': 0.0, 'regime': 'neutral', 'suggestion': {'exposure_pct': 50}, '_events': events})
     return pipeline.run('20261222', use_gemini=False, use_macro=True)
 
@@ -121,18 +129,33 @@ def _report(root, date, stocks, **extra):
         {'sectors': {'記憶體': {'stocks': stocks}}, **extra}), encoding='utf-8')
 
 
-def test_news_events_do_not_move_the_market_score(monkeypatch, tmp_path):
-    """外電先只顯示：有重大利空時，大盤分數仍只由國際指標決定（0.7 × 40）。"""
+def _run_with_macro(monkeypatch, tmp_path, date):
     from macro import market_regime
-    _report(tmp_path, '20261222', [{'id': '2344', 'name': '華邦電', 'price': 100.0}])
+    _report(tmp_path, date, [{'id': '2344', 'name': '華邦電', 'price': 100.0}])
     monkeypatch.setattr(pipeline, 'REPORTS', tmp_path)
     monkeypatch.setattr(market_regime, 'run', lambda: {'risk_score': 40.0})
     monkeypatch.setattr(macro_events, 'fetch_twse_material_news', lambda: [])
     _feed(monkeypatch)
     _llm(monkeypatch, {'events': [_pick(severity=5)]})
-    out = pipeline.run('20261222', use_gemini=False, use_macro=True)
+    return pipeline.run(date, use_gemini=False, use_macro=True)
+
+
+def _taipei_date(days_ago=0):
+    tz = datetime.timezone(datetime.timedelta(hours=8))
+    return (datetime.datetime.now(tz) - datetime.timedelta(days=days_ago)).strftime('%Y%m%d')
+
+
+def test_news_events_do_not_move_the_market_score(monkeypatch, tmp_path):
+    """外電先只顯示：有重大利空時，大盤分數仍只由國際指標決定（0.7 × 40）。"""
+    out = _run_with_macro(monkeypatch, tmp_path, _taipei_date())
     assert out['regime']['regime_score'] == 28.0
     assert out['events'][0]['sectors'] == ['記憶體']      # 族群名單取自當日報告
+
+
+def test_past_reports_do_not_show_later_news(monkeypatch, tmp_path):
+    """以舊日期重跑時，報告日之後的新聞不可出現（前視偏差）；沒有當時的新聞就標為未取得。"""
+    out = _run_with_macro(monkeypatch, tmp_path, _taipei_date(days_ago=3))
+    assert out['events'] == [] and out['events_failed'] is True
 
 
 def test_changes_compare_with_the_previous_report(monkeypatch, tmp_path):
