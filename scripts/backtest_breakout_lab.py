@@ -35,6 +35,7 @@ from backtest_entry_lab import (
     fetch_ohlcv, fetch_chip, compute_indicators, load_benchmark, picked_trades,
     sim_tpsl, sim_trailing, sim_ma5_ma10, get_entry, summarize, wilson_lb,
 )
+from datafeed import fallback_note
 from regime_exit_analysis import clean_ohlcv
 
 SIGNAL_START = '20250101'
@@ -239,6 +240,7 @@ def main():
         'exits': out_exits,
         'pool_split': split,
         'trades': trade_rows,
+        'source_note': fallback_note(),
     }
     (ROOT / 'docs' / 'breakout_lab.json').write_text(
         json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')

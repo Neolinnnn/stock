@@ -217,6 +217,16 @@ FinMind 日 K（`TaiwanStockPrice`）為未還原價，分割、減資、除權�
 - 每日掃描、行動清單等即時訊號仍用未還原價；回測重建行動清單的乖離閘門在除權息附近會略有差異
 - `benchmark.adjust_splits()` 為事件表缺漏時的保底（偵測超出漲跌幅的分割跳空）
 
+### FinMind 額度用完的備援
+
+`datafeed.finmind_fetch` 在所有金鑰額度用完或 IP 被封時自動改抓：個股日 K → Yahoo（缺日以證交所／櫃買每日
+行情補上）、指數與三大法人 → 證交所／櫃買（`scripts/official_feed.py`）；`price_adjust.fetch_events` 的除權息與
+分割 → Yahoo。欄位與 FinMind 相同，呼叫端不必處理。
+
+- 新增抓取一律走 `finmind_fetch`，不要直接用 `DataLoader`，否則沒有備援
+- 用過備援時 `datafeed.fallback_note()` 會回說明文字，產生頁面資料的腳本要寫進 `source_note`
+- 測試一律不連網（`tests/conftest.py` 擋住官方網站）
+
 ---
 
 ## 每日掃描排程

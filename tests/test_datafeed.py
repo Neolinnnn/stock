@@ -68,21 +68,13 @@ def test_yf_history_maps_columns(monkeypatch):
     """yfinance 回傳 OHLCV → 轉成 FinMind 同欄位 DataFrame。"""
     import types
 
-    class _FakeHist:
-        empty = False
-        index = pd.to_datetime(['2026-01-05', '2026-01-06'])
-        def __getitem__(self, k):
-            return {
-                'Open':   pd.Series([9.8, 10.2]),
-                'Close':  pd.Series([10.0, 11.0]),
-                'High':   pd.Series([10.5, 11.5]),
-                'Low':    pd.Series([9.5, 10.5]),
-                'Volume': pd.Series([100, 200]),
-            }[k]
+    hist = pd.DataFrame({'Open': [9.8, 10.2], 'Close': [10.0, 11.0], 'High': [10.5, 11.5], 'Low': [9.5, 10.5],
+                         'Volume': [100, 200], 'Adj Close': [10.0, 11.0], 'Dividends': 0.0, 'Stock Splits': 0.0},
+                        index=pd.to_datetime(['2026-01-05', '2026-01-06']))
 
     class _FakeTicker:
         def __init__(self, sym): pass
-        def history(self, **kw): return _FakeHist()
+        def history(self, **kw): return hist
 
     fake_yf = types.SimpleNamespace(Ticker=_FakeTicker)
     monkeypatch.setitem(__import__('sys').modules, 'yfinance', fake_yf)

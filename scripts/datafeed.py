@@ -5,7 +5,8 @@ yfinance 備援」整併於此，作為全專案唯一的取數入口，避免�
 
 對外 API：
     collect_tokens() / make_dataloader()   — FinMind DataLoader（自動帶 token）
-    finmind_fetch(method, **kwargs)         — 呼叫 FinMind 方法，額度滿自動換 token
+    finmind_fetch(method, **kwargs)         — 呼叫 FinMind 方法，額度滿自動換 token，全滿改用備援來源
+    fallback_note(sid=None)                 — 今天用過哪些備援來源的說明文字，供頁面標示
     load_price_cache(sid) / save_price_cache(...) — price_cache/{sid}.json 讀寫
     yf_history(sid, start, end)             — yfinance 備援（與 FinMind 同欄位）
     get_history(sid, data_days)             — 抓取/增量更新 K 棒，回傳 CachedStock
@@ -148,6 +149,72 @@ def make_dataloader():
 
 
 def finmind_fetch(method_name: str, **kwargs):
+    """呼叫 FinMind；IP 被封或所有 token 額度皆滿時改用備援來源，備援也沒有才拋 FinMindUnavailable。"""
+    try:
+        return _call_finmind(method_name, **kwargs)
+    except FinMindUnavailable:
+        try:
+            df = _fallback(method_name, **kwargs)
+        except Exception as e:
+            print(f'  [備援] {method_name} {kwargs.get("stock_id", "")} 失敗：{e!r}')
+            df = None
+        if df is None or df.empty:
+            raise
+        return df
+
+
+def _fallback(method_name: str, stock_id=None, start_date=None, end_date=None, **_):
+    """FinMind 用不了時的替代來源，欄位與 FinMind 相同；沒有替代來源的資料表回 None。"""
+    import official_feed
+    end = end_date or datetime.now().strftime('%Y-%m-%d')
+    if method_name == 'taiwan_stock_institutional_investors':
+        df, source = official_feed.institutional(stock_id, start_date, end), 'inst'
+    elif method_name != 'taiwan_stock_daily':
+        return None
+    elif stock_id in official_feed.INDEX_URLS:
+        df, source = official_feed.index_history(stock_id, start_date, end), 'index'
+    else:
+        return yf_history(stock_id, start_date, end, fill=True)      # 自行記錄來源
+    if not df.empty:
+        _record_fallback(source, stock_id)
+    return df
+
+
+_fallback_lock = threading.Lock()
+
+
+def _used_today() -> dict:
+    """今天用過的備援 {來源: [代號]}。存檔是因為抓資料與產生頁面常在不同行程。"""
+    path = PRICE_CACHE_DIR / 'official' / 'used.json'
+    used = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+    return used.get('sources', {}) if used.get('date') == datetime.now().strftime('%Y-%m-%d') else {}
+
+
+def _record_fallback(source: str, sid: str):
+    with _fallback_lock:
+        used = _used_today()
+        if sid in used.get(source, []):
+            return
+        used.setdefault(source, []).append(sid)
+        path = PRICE_CACHE_DIR / 'official' / 'used.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({'date': datetime.now().strftime('%Y-%m-%d'), 'sources': used}), encoding='utf-8')
+
+
+def fallback_note(sid: str | None = None) -> str:
+    """今天用過的備援來源說明；給 sid 只看該檔。沒用到回空字串。"""
+    parts = []
+    for source, text in (('price', '股價取自 Yahoo 股市'), ('index', '指數取自證交所／櫃買中心'),
+                         ('inst', '三大法人買賣超取自證交所／櫃買中心')):
+        sids = _used_today().get(source, [])
+        if sid is None and sids:
+            parts.append(text if source == 'index' else f'{len(sids)} 檔{text}')
+        elif sid in sids:
+            parts.append(text)
+    return f'FinMind 額度用完或無法使用，本次{"、".join(parts)}' if parts else ''
+
+
+def _call_finmind(method_name: str, **kwargs):
     """呼叫 FinMind DataLoader 方法；額度超限時自動輪替 token。
 
     IP 被封或所有 token 額度皆滿時熔斷，之後的呼叫直接拋 FinMindUnavailable。"""
@@ -248,14 +315,13 @@ def save_price_cache(sid: str, dates, prices, highs, lows, volumes, opens):
         }, f, separators=(',', ':'))
 
 
-def yf_history(sid: str, start: str, end: str):
-    """yfinance 備援（FinMind 額度耗盡/失敗時用）：回傳與 FinMind 同欄位的 DataFrame。
-    上市 .TW → 上櫃 .TWO 依序嘗試。yfinance 為軟依賴（macro/requirements.txt 已含）。"""
+def _yf_bars(sid: str, start: str, end: str):
+    """Yahoo 日 K（價量已依分割調整），另附 after＝該日之後的分割倍數連乘積。上市 .TW → 上櫃 .TWO 依序嘗試，
+    無資料回 None。yfinance 為軟依賴（macro/requirements.txt 已含）。"""
     try:
         import yfinance as yf
     except ImportError:
         return None
-    import pandas as _pd
     end_plus = (datetime.strptime(end, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
     for suffix in ('.TW', '.TWO'):
         try:
@@ -264,17 +330,57 @@ def yf_history(sid: str, start: str, end: str):
             continue
         if h is None or h.empty:
             continue
-        df = _pd.DataFrame({
-            'date': [d.strftime('%Y-%m-%d') for d in h.index],
-            'open': h['Open'].values,
-            'close': h['Close'].values,
-            'max': h['High'].values,
-            'min': h['Low'].values,
-            'Trading_Volume': h['Volume'].fillna(0).values,
-        })
-        print(f'    [{sid}] FinMind 失敗，改用 yfinance 備援（{sid}{suffix}，{len(df)} 筆）')
-        return df
+        h = h[h['Close'] > 0].copy()
+        h['split'] = h['Stock Splits'].where(h['Stock Splits'] > 0, 1.0)
+        h['after'] = h['split'][::-1].cumprod()[::-1] / h['split']
+        return h
     return None
+
+
+def yf_history(sid: str, start: str, end: str, fill: bool = False):
+    """yfinance 備援（FinMind 額度耗盡/失敗時用）：回傳與 FinMind 同欄位的未還原日 K。
+
+    fill：Yahoo 常缺最新一天，部分上櫃股也缺過去幾天，以官方每日行情補上；官方抓不到則拋錯。"""
+    h = _yf_bars(sid, start, end)
+    if h is None or h.empty:
+        return None
+    import pandas as _pd
+    first = h.index[0].strftime('%Y-%m-%d')
+    # 停牌期間 Yahoo 以前一日收盤、零成交量填補；FinMind 沒有這些列
+    h = h[~((h['Volume'].fillna(0) == 0) & (h['High'] == h['Low']))]
+    df = _pd.DataFrame({
+        'date': [d.strftime('%Y-%m-%d') for d in h.index],
+        **{k: (h[c] * h['after']).round(2).values
+           for k, c in (('open', 'Open'), ('close', 'Close'), ('max', 'High'), ('min', 'Low'))},
+        'Trading_Volume': (h['Volume'].fillna(0) / h['after']).round().values,
+    })
+    if fill:
+        import official_feed
+        # 零成交的填補列也可能是 Yahoo 漏資料，一併向官方查；官方也沒有才是真停牌
+        have = set(df['date'])
+        missing = [d for d in official_feed.trading_days(first, end) if d not in have]
+        rows = [[d, o, c, hi, lo, v] for d in missing
+                for o, hi, lo, c, v in [official_feed.quotes(d).get(sid) or [None] * 5] if c]
+        if rows:
+            df = _pd.concat([df, _pd.DataFrame(rows, columns=df.columns)]).sort_values('date', ignore_index=True)
+    print(f'    [{sid}] FinMind 失敗，改用 yfinance 備援（{len(df)} 筆）')
+    _record_fallback('price', sid)
+    return df
+
+
+def yf_events(sid: str, start: str, end: str) -> list[dict] | None:
+    """yfinance 的除息與分割（含減資、面額變更），格式同 price_adjust.parse_events；無資料回 None。"""
+    h = _yf_bars(sid, start, end)
+    if h is None or h.empty:
+        return None
+    ratio = h['Adj Close'] / h['Close']
+    events = []
+    for prev, cur, day, dividend, split in zip(ratio, ratio[1:], h.index[1:], h['Dividends'][1:], h['split'][1:]):
+        if dividend > 0:
+            events.append({'date': day.strftime('%Y%m%d'), 'factor': float(prev / cur), 'shares': False})
+        if split != 1:
+            events.append({'date': day.strftime('%Y%m%d'), 'factor': float(1 / split), 'shares': True})
+    return events
 
 
 def get_history(sid, data_days: int):
