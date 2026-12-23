@@ -947,7 +947,7 @@ def run_daily_scan(allow_stale=False):
 
     # 4.5 持倉追蹤 + 進場閘門（HYBRID 出場）
     try:
-        from position_tracker import market_label, update_positions
+        from position_tracker import exit_text, market_label, update_positions
         taiex_close, taiex_ma60, taiex_bull = fetch_taiex_ma60()
         strong_set = set(summary.get('strong_sectors', []))
         scan_lookup, gate_buys = {}, []
@@ -956,7 +956,7 @@ def run_daily_scan(allow_stale=False):
             sector_strong = (not REQUIRE_STRONG_SECTOR) or (sector in strong_set)
             for st in data['stocks']:
                 scan_lookup[st['id']] = {
-                    'price': st.get('price'), 'ma5': st.get('ma5'),
+                    'open': st.get('open'), 'price': st.get('price'), 'ma5': st.get('ma5'),
                     'ma10': st.get('ma10'), 'ma20': st.get('ma20'),
                     'ma60': st.get('ma60'),
                 }
@@ -977,7 +977,7 @@ def run_daily_scan(allow_stale=False):
               f"｜閘門BUY {len(gate_buys)}｜新進場 {len(track['new_entries'])}"
               f"｜出場 {len(track['new_exits'])}｜持有 {len(track['holding'])}")
         for ex in track['new_exits']:
-            print(f"     ⮕ 出場 {ex['id']} {ex['name']} {ex['return_pct']:+.1f}% ({ex['exit_reason']})")
+            print(f"     ⮕ 出場 {exit_text(ex)}")
     except Exception as e:
         print(f"  ⚠ 持倉追蹤失敗：{e}")
 
@@ -1238,10 +1238,10 @@ def summary_to_markdown(s):
     else:
         md.append("- 無\n")
 
-    # HYBRID 策略：進場閘門 + 持倉追蹤出場（回測勝率63%/avg+8.6%/PF2.83）
+    # HYBRID 策略：進場閘門 + 持倉追蹤出場
     pos = s.get('positions')
     if pos:
-        from position_tracker import market_label
+        from position_tracker import exit_text, market_label
         bull = market_label(pos.get('taiex_bull'))
         md.append(f"\n## HYBRID 策略訊號（大盤{bull}）\n")
         ge = pos.get('gate_buys', [])
@@ -1255,8 +1255,7 @@ def summary_to_markdown(s):
         if ex:
             md.append(f"\n### 🔴 出場訊號（{len(ex)} 檔）\n")
             for e in ex:
-                md.append(f"- {e['id']} {e['name']}  {e['return_pct']:+.1f}%  "
-                          f"（{e['exit_reason']}，持有約{e.get('holding_days','?')}日）\n")
+                md.append(f"- {exit_text(e)}\n")
         hold = pos.get('holding', [])
         if hold:
             md.append(f"\n### 📌 持有中（{len(hold)} 檔）\n")

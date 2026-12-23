@@ -632,7 +632,9 @@ def _build_positions_payload(pos):
         'newExits': [
             {'id': e['id'], 'name': e.get('name', ''),
              'returnPct': e.get('return_pct'), 'reason': e.get('exit_reason'),
-             'holdingDays': e.get('holding_days')}
+             'holdingDays': e.get('holding_days'),
+             # 只在掛單當天加這個鍵，歷史頁重建時內容才不會變
+             **({'pending': True} if e.get('status') == 'pending_exit' else {})}
             for e in pos.get('new_exits', [])
         ],
         'holding': [

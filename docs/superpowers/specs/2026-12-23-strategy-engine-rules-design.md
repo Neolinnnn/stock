@@ -74,7 +74,7 @@ simulate(signals, bars, exit_rule, bench, max_positions=None) → {trades, stats
 ### C. 頁面資料
 
 - 回測頁：6 個期間 × 14 種出場，第一列固定是「現行規則」。期間按鈕不再分固定和追蹤，9 個按鈕變 6 個。
-- 「現行規則」＝正式持倉閘門＋HYBRID＋上限 12 檔，不受訊號來源切換影響。每日報告 2026-06-17 起才有均線與大盤狀態，更早的日期由日 K 重算。
+- 「現行規則」＝正式持倉閘門＋HYBRID＋上限 12 檔，不受訊號來源切換影響。個股均線以每日報告為準，2026-06-17 前的報告沒有存，由日 K 重算；大盤狀態一律由加權指數日 K 判斷，因為 2026-12-15 的報告曾誤記為多頭（實作時修正）。
 - 「全部 BUY 訊號」與「只進今日行動清單」的切換保留。
 - 實驗室：過濾器、評分分層、全池、突破系統都改用引擎，欄位不變。手動執行的訊號實驗室也一起改。
 - 只改資料和必要的文字。版面重排是第 3 步。
@@ -89,7 +89,7 @@ simulate(signals, bars, exit_rule, bench, max_positions=None) → {trades, stats
 `backtest_combo_search`、`backtest_final_strategy`、`regime_exit_analysis`、`exit_variant_replay`、`backtest_strategy_compare`、`backtest_ma10`、`check_signals_2026`、`update_tp15_sl15_roi`。
 
 - `regime_exit_analysis.clean_ohlcv` 還有三支實驗室在用，先搬到引擎再刪。
-- `strategies/07_analyzer_framework` **保留**：每日上傳 Notion 的掃描會用到。只移除它附帶的一次性回測。
+- `strategies/07_analyzer_framework` **保留**：每日上傳 Notion 的掃描會用到。只移除它附帶的一次性回測（它呼叫的舊出場函式已由引擎取代，故提前到第 2 批移除）。
 - 既有的回測報告（`回測數據/`）保留。
 
 ## 不做什麼

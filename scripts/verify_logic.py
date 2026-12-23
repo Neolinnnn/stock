@@ -5,7 +5,7 @@
 
   1. rules.passes_gate  進場閘門
   2. batch_scan.analyze_stock      「過期 BUY」防護（見 CLAUDE 記憶 project-gotchas #3）
-  3. position_tracker._step_holding  HYBRID 三段式出場
+  3. position_tracker.step_holding  HYBRID 三段式出場
 
 用法：
     python scripts/verify_logic.py
@@ -18,7 +18,7 @@ import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from position_tracker import _step_holding
+from position_tracker import step_holding
 from rules import passes_gate
 from batch_scan import analyze_stock
 
@@ -87,7 +87,7 @@ result_still_buy = analyze_stock('T_STILL_BUY', 'still_buy', days=n2, hist=hist_
 check("analyze_stock", "無死叉時黃金交叉應維持 BUY（對照組）", result_still_buy.get('signal'), 'BUY')
 
 
-# ── 3. HYBRID 三段式出場（_step_holding）────────────────────────────────────
+# ── 3. HYBRID 三段式出場（step_holding）────────────────────────────────────
 
 def new_pos(entry=100.0):
     return {'phase': 1, 'entry_price': entry}
@@ -95,32 +95,32 @@ def new_pos(entry=100.0):
 # Phase 1 停損 -15%
 pos = new_pos()
 check("HYBRID", "Phase1 觸及 -15% 停損 → SL",
-      _step_holding(pos, 84.0, None), {'exit_price': 84.0, 'return_pct': -16.0, 'exit_reason': 'SL'})
+      step_holding(pos, 84.0, None), 'SL')
 
 # Phase 1 達 +15% → 轉 Phase 2（續抱，回傳 None）
 pos = new_pos()
-rec = _step_holding(pos, 116.0, None)
+rec = step_holding(pos, 116.0, None)
 check("HYBRID", "Phase1 達 +15% → 進 Phase2 且續抱", (rec, pos['phase']), (None, 2))
 
 # Phase 2 利潤地板 +7%
 pos = {'phase': 2, 'entry_price': 100.0, 'high_watermark': 120.0, 'days_since_high': 0}
 check("HYBRID", "Phase2 跌破 +7% 地板 → FLOOR",
-      _step_holding(pos, 106.0, None), {'exit_price': 106.0, 'return_pct': 6.0, 'exit_reason': 'FLOOR'})
+      step_holding(pos, 106.0, None), 'FLOOR')
 
 # Phase 2 跌破 MA10
 pos = {'phase': 2, 'entry_price': 100.0, 'high_watermark': 120.0, 'days_since_high': 0}
 check("HYBRID", "Phase2 跌破 MA10 → MA10",
-      _step_holding(pos, 112.0, 115.0), {'exit_price': 112.0, 'return_pct': 12.0, 'exit_reason': 'MA10'})
+      step_holding(pos, 112.0, 115.0), 'MA10')
 
 # Phase 2 時間停損：連續 25 日未創新高
 pos = {'phase': 2, 'entry_price': 100.0, 'high_watermark': 116.0, 'days_since_high': 0}
 timeout_rec = None
 for _day in range(25):
-    timeout_rec = _step_holding(pos, 110.0, None)
+    timeout_rec = step_holding(pos, 110.0, None)
     if timeout_rec:
         break
 check("HYBRID", "Phase2 連續 25 日未創新高 → TIME",
-      timeout_rec, {'exit_price': 110.0, 'return_pct': 10.0, 'exit_reason': 'TIME'})
+      timeout_rec, 'TIME')
 
 
 # ── 總結 ─────────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 name: 每週回測更新
 
-# 回測頁 18 份結果更新到最新（scripts/backtest_all.py）。
+# 回測頁 12 份結果更新到最新（scripts/backtest_all.py）。
 # 只在當週最後一個交易日執行（週五休市則提前，見 scripts/trading_calendar.py）。
 # 與日掃描分開、排在晚間：FinMind 額度以小時計，日掃描會用盡當下額度，
 # 接在同一個 job 跑會抓價失敗（2026-09-24 實測 15 檔被拒，由安全閥中止未發佈）。

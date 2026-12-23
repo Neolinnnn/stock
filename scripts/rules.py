@@ -103,4 +103,7 @@ def web_text() -> dict:
         'bias': bias,
         'gate': (f'大盤站上 MA{TAIEX_MA_DAYS}＋BUY 訊號＋個股多頭排列（收盤＞MA5＞MA20＞MA60）＋{bias}；'
                  f'同時最多持有 {MAX_CONCURRENT} 檔，超額時取 CV夏普 較高者'),
+        'exit': (f'收盤跌到進場價 −{PHASE1_SL:.0%} 停損；收盤漲到 +{PROFIT_TRIGGER:.0%} 後改為保護獲利：'
+                 f'跌破 MA10、回到 +{PROFIT_FLOOR:.0%}，或 {PHASE2_TIMEOUT} 個交易日沒有新高就賣'),
+        'cost': f'個股 {ROUND_TRIP_COST_PCT:g}%、0050 {BENCH_COST_PCT:g}%',
     }
