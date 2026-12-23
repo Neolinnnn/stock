@@ -90,10 +90,9 @@ def _to_markdown(result: dict) -> str:
     if "error" in sent:
         lines.append(f"- （無資料：{sent['error']}）")
     else:
-        lines.append(f"- 總結：{sent.get('summary', '')}")
         for ev in (sent.get("events") or []):
             lines.append(
-                f"  - [{ev.get('category')}|{ev.get('impact')}|sev{ev.get('severity')}] "
+                f"  - [{ev.get('impact')}|sev{ev.get('severity')}] "
                 f"{ev.get('headline')} — {ev.get('rationale')}（{ev.get('source')}）"
             )
 

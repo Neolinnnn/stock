@@ -91,23 +91,49 @@ def _load_fund(stock_id: str) -> dict | None:
         return None
 
 
-def _latest_report() -> Path:
-    days = sorted(
+def _reports() -> list[Path]:
+    """所有有 summary.json 的報告目錄（舊→新）。"""
+    return sorted(
         p for p in REPORTS.iterdir()
         if p.is_dir() and p.name.isdigit() and (p / "summary.json").exists()
     )
+
+
+def _latest_report() -> Path:
+    days = _reports()
     if not days:
         raise FileNotFoundError("找不到任何 daily_reports/<date>/summary.json")
     return days[-1]
 
 
-def _load_regime(use_macro: bool) -> dict:
+def _previous_prices(date: str) -> dict[str, float]:
+    """前一份報告的收盤 {代號: 價}，供計算當日漲跌；沒有前一份則為空。"""
+    prior = [p for p in _reports() if p.name < date]
+    if not prior:
+        return {}
+    summary = json.loads((prior[-1] / "summary.json").read_text(encoding="utf-8"))
+    return {str(s.get("id", "")): s.get("price")
+            for sec in summary.get("sectors", {}).values() for s in sec.get("stocks", [])}
+
+
+def _change_pct(price: float | None, prev: float | None) -> float | None:
+    """當日漲跌幅 %。超過 ±10.5% 多為除權、分割，不計（與主站熱力圖的 HM_LIMIT 一致）。"""
+    if not price or not prev:
+        return None
+    chg = (price / prev - 1) * 100
+    return round(chg, 2) if abs(chg) <= 10.5 else None
+
+
+def _load_regime(use_macro: bool, sectors: list[str]) -> dict:
     """取得大盤 regime：--macro 走即時模組，否則用離線 demo 值。"""
     if use_macro:
         from macro import market_regime, macro_events, regime_score
         m = market_regime.run()
-        e = macro_events.run()
-        combined = regime_score.combine(m, e)
+        e = macro_events.run(sectors)
+        # 外電先只顯示、不計入大盤分數（2026-12-23 決定）：累積兩週後以頁面內存的判讀做對照表，
+        # 要計入時把 {} 換成 e
+        combined = regime_score.combine(m, {})
+        combined["breakdown"]["event_basis"] = "外電僅供顯示，暫不計分"
         combined["_events"] = e.get("global_sentiment", {})  # 供 UI 顯示外電
         return combined
     # 離線 fallback（--macro 失敗時）：中性、且「不」帶任何示範外電，
@@ -123,12 +149,14 @@ def _load_regime(use_macro: bool) -> dict:
 def run(date: str | None, use_gemini: bool, use_macro: bool) -> dict:
     report_dir = (REPORTS / date) if date else _latest_report()
     summary = json.loads((report_dir / "summary.json").read_text(encoding="utf-8"))
-    regime = _load_regime(use_macro)
+    regime = _load_regime(
+        use_macro, [n for n, sec in summary.get("sectors", {}).items() if sec.get("stocks")])
     # 原始錯誤可能含 API Key，只印在 log；公開頁面只帶「有沒有失敗」
     events_error = regime["_events"].get("error")
     if events_error:
         print(f"⚠ 外電抓取失敗：{events_error}", file=sys.stderr)
 
+    prev_prices = _previous_prices(report_dir.name)
     sectors_out = []
     for sec_name, sec in summary.get("sectors", {}).items():
         stocks_out = []
@@ -139,16 +167,19 @@ def run(date: str | None, use_gemini: bool, use_macro: bool) -> dict:
                                        fund=_load_fund(sid))
             r["news"] = news.prepare_news(s, report_dir.name)
             r["chart"] = (tech or {}).get("chart")
+            r["chg"] = _change_pct(s.get("price"), prev_prices.get(sid))
             stocks_out.append(r)
         if not stocks_out:
             continue
         # 文字敘述：整個族群一次呼叫（102 檔逐檔呼叫會打爆免費額度）
         gemini_text.attach_summaries(stocks_out, sec_name, use_gemini=use_gemini)
         sec_score = round(sum(x["decision"]["composite"] for x in stocks_out) / len(stocks_out), 1)
+        chgs = [x["chg"] for x in stocks_out if x["chg"] is not None]
         stocks_out.sort(key=lambda x: x["decision"]["composite"], reverse=True)
         sectors_out.append({
             "name": sec_name,
             "sector_score": sec_score,
+            "chg": round(sum(chgs) / len(chgs), 2) if chgs else None,
             "verdict": analysts._verdict(sec_score),
             "top_pick": stocks_out[0]["name"] if stocks_out else None,
             "synthesis": _sector_synthesis(stocks_out),
@@ -158,13 +189,17 @@ def run(date: str | None, use_gemini: bool, use_macro: bool) -> dict:
     sectors_out.sort(key=lambda x: x["sector_score"], reverse=True)
     # 移除內部欄位，避免外洩進輸出
     clean_regime = {k: v for k, v in regime.items() if k != "_events"}
+    market, positions = summary.get("market") or {}, summary.get("positions") or {}
     return {
         "date": report_dir.name,
         "regime": clean_regime,
-        "events": news.prepare_events(regime, ref_date=report_dir.name),
+        "events": regime["_events"].get("events") or [],
         "events_failed": bool(events_error),
-        "main_site": {"taiex_bull": (summary.get("positions") or {}).get("taiex_bull"),
-                      "action_list": len(summary.get("qualified") or [])},
+        "main_site": {"taiex_bull": positions.get("taiex_bull"),
+                      "action_list": [q.get("name") for q in summary.get("qualified") or []]},
+        "market": {"taiex": market.get("加權指數"), "taiex_chg": market.get("漲跌幅"),
+                   "otc": market.get("櫃買指數"), "otc_chg": market.get("櫃買漲跌幅"),
+                   "ma60": positions.get("taiex_ma60")},
         "weights": analysts.WEIGHTS,
         "sectors": sectors_out,
         "stock_count": sum(len(x["stocks"]) for x in sectors_out),

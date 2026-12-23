@@ -3,17 +3,18 @@
 
 兩個來源：
   A. TWSE/MOPS 當日重大訊息（個股重訊、法說、財報）— 公開 API，免費
-  B. Gemini Google Search grounding — 抓「川普談話 / 社群發言 / 總經頭條」
-     這是解決「資訊落後」的關鍵：用 Gemini 內建即時搜尋抓當天國際消息並附來源。
+  B. 鉅亨國際新聞 — 公開 API，免費；由 Gemini 挑出影響台股的幾則並判讀方向
+     原本用 Gemini 的 Google 搜尋，2026-12-03 起免費配額一律回 429，外電連續 15 個交易日空白。
 
-設計分工：情報蒐集與情緒判讀交給 Gemini；本檔只負責「呼叫 + 結構化」，
+設計分工：挑選與判讀交給 Gemini；本檔負責抓取、驗證模型輸出與結構化，
 最終的數值評分留在 regime_score.py（Claude 邏輯）。
 
-環境變數：GEMINI_API_KEY、_1、_2…（由 gemini_writer 輪替；需即時搜尋，不退回 Groq）
+環境變數：GEMINI_API_KEY、_1、_2…（由 gemini_writer 輪替，失敗可退 Groq）
 """
 from __future__ import annotations
 
 import datetime as _dt
+import html
 import json
 import os
 import sys
@@ -26,11 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from gemini_writer import call_gemini  # noqa: E402
+from gemini_writer import call_llm  # noqa: E402
 
 _UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
-# Gemini grounding 用 2.5-flash（實在的最新 GA 版、原生 google_search、免費額度大）
 GEMINI_MODEL = os.environ.get("MACRO_GEMINI_MODEL", "gemini-2.5-flash")
 
 
@@ -89,51 +89,118 @@ def _parse_mops_table(html: str, limit: int) -> list[dict[str, Any]]:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# B. Gemini Google Search grounding（川普 / 總經 / 國際股市）
+# B. 國際外電：鉅亨國際新聞 → Gemini 挑選並判讀
 # ──────────────────────────────────────────────────────────────────────────
-_GROUNDING_PROMPT = """你是國際金融市場即時情報分析師。今天是 {today}。
-請用 Google 搜尋找出「最近 48 小時內」最可能影響台股與全球股市的重大事件，重點涵蓋：
-1. 川普（Trump）的公開談話、政策表態、社群（Truth Social / X）發言
-2. 美國總經數據與 Fed 動向（CPI、非農、利率、FOMC 官員談話）
-3. 重大地緣政治 / 關稅 / 科技產業（半導體、AI、輝達等）新聞
-4. 國際股市與資金流的明顯異動
+_CNYES_URL = "https://api.cnyes.com/media/api/v1/newslist/category/wd_stock?limit=30&page={page}"
+_TPE = _dt.timezone(_dt.timedelta(hours=8))
+_MAX_EVENTS = 7
+_IMPACTS = {"bullish", "bearish", "neutral"}
 
-嚴格要求：
-- 只收錄最近 48 小時內發生的事件；找不到夠新的就回傳空的 events 陣列，不要用舊聞充數。
-- 每則事件「必須」附上實際發生日期 date（格式 YYYY-MM-DD），不確定就不要收錄。
+_JUDGE_PROMPT = """你是台股策略分析師。以下是最近的國際新聞，每行格式為「編號. 標題｜摘要」。
+請挑出對台股影響最大的至多 {limit} 則，依影響程度由大到小排列。
 
-只輸出 JSON（不要額外文字、不要 markdown 圍欄），格式：
-{{
-  "events": [
-    {{
-      "headline": "事件標題",
-      "date": "YYYY-MM-DD",
-      "category": "trump | macro | geopolitics | tech | flow",
-      "impact": "bullish | bearish | neutral",
-      "severity": 1到5的整數,
-      "rationale": "一句話說明對台股/全球股市的影響",
-      "source": "來源媒體或網址"
-    }}
-  ],
-  "overall_bias": "risk_on | neutral | risk_off",
-  "summary": "兩句話總結今日國際情緒"
-}}
+規則：
+- 只能從清單挑選，id 填清單上的編號。同一事件有多則時只挑資訊最完整的一則。
+- 優先挑半導體與 AI 供應鏈、美國總經與 Fed、關稅與出口管制、地緣政治；與台股無關的個別外國公司消息不要挑。
+- impact：對台股（有指定 sectors 時為對該族群）的影響方向，bullish、bearish 或 neutral。
+- severity：1 到 5 的整數，5 最大。
+- sectors：直接受影響的族群，只能從這份名單挑，至多 4 個；影響整個市場就給空陣列：{sectors}
+- rationale：40 字內繁體中文，用自己的話說明為什麼影響台股，不要照抄標題或摘要，不要加入清單沒有的數字。
+
+只輸出 JSON：
+{{"events": [{{"id": 1, "impact": "bearish", "severity": 4, "sectors": ["族群"], "rationale": "說明"}}]}}
+
+新聞清單：
+{news}
 """
 
 
-def fetch_global_sentiment() -> dict[str, Any]:
-    """
-    用 Gemini + Google Search grounding 取得即時國際情緒。
+def _fetch_world_news() -> list[dict[str, Any]]:
+    """鉅亨國際新聞（新→舊）。平日取近 24 小時，週一取近 72 小時以涵蓋週末。"""
+    now = _dt.datetime.now(_TPE)
+    cutoff = now.timestamp() - (72 if now.weekday() == 0 else 24) * 3600
+    found: dict[int, dict[str, Any]] = {}      # 翻頁期間有新稿會讓同一則重複出現，以 newsId 去重
+    for page in range(1, 11):
+        req = urllib.request.Request(_CNYES_URL.format(page=page), headers=_UA)
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                items = json.loads(resp.read())["items"]["data"]
+        except Exception as e:
+            if not found:
+                raise
+            print(f"  ⚠ 鉅亨國際新聞第 {page} 頁失敗，只用前面幾頁：{e!r}", file=sys.stderr)
+            break
+        for x in items:
+            # 「鉅亨速報」是外國個股目標價的自動稿，量大且與台股無關
+            if x["publishAt"] >= cutoff and not x["title"].startswith("鉅亨速報"):
+                found[x["newsId"]] = x
+        if not items or items[-1]["publishAt"] < cutoff:
+            break
+    return list(found.values())
 
-    回傳解析後的 dict（含 events / overall_bias / summary），
-    無金鑰或失敗時回傳 {"error": ...}。
+
+def _judge(news: list[dict[str, Any]], sectors: list[str]) -> list[dict[str, Any]]:
+    """請模型挑選並判讀，回傳 [{news, impact, severity, sectors, rationale}]。
+
+    模型只回編號，標題與連結由呼叫端取自鉅亨原稿，避免編造。
     """
-    prompt = _GROUNDING_PROMPT.format(today=_dt.date.today().isoformat())
+    listing = "\n".join(
+        f"{i}. {x['title']}｜{html.unescape(x.get('summary') or '')[:150]}".replace("\n", " ")
+        for i, x in enumerate(news, 1))
+    data = _parse_json_block(call_llm(
+        _JUDGE_PROMPT.format(limit=_MAX_EVENTS, sectors="、".join(sectors), news=listing),
+        model=GEMINI_MODEL, temperature=0.3, json_output=True))
+    if "error" in data:
+        raise ValueError(data["error"])
+
+    by_id = {str(i): x for i, x in enumerate(news, 1)}
+    picks = []
+    for p in data.get("events") or []:
+        # pop：同一則只取第一次
+        item = by_id.pop(str(p.get("id")), None) if isinstance(p, dict) else None
+        if item is None:
+            continue
+        impact, severity = p.get("impact"), p.get("severity")
+        picks.append({
+            "news": item,
+            "impact": impact if impact in _IMPACTS else "neutral",
+            "severity": min(5, max(1, severity)) if isinstance(severity, int) else 1,
+            "sectors": [s for s in sectors if s in (p.get("sectors") or [])],
+            "rationale": str(p.get("rationale") or ""),
+        })
+    return picks[:_MAX_EVENTS]
+
+
+def fetch_global_sentiment(sectors: list[str] | None = None) -> dict[str, Any]:
+    """
+    取得影響台股的國際外電。
+
+    回傳 {"events": [...]}，依影響程度排序。模型判讀失敗時仍列出最新標題，
+    該則 impact 為 None（未判讀）；鉅亨抓取失敗則回傳 {"error": ...}。
+    """
     try:
-        text = call_gemini(prompt, model=GEMINI_MODEL, use_grounding=True, temperature=0.3)
-    except (RuntimeError, ValueError) as e:
-        return {"error": f"Gemini grounding 失敗：{str(e)[:200]}"}
-    return _parse_json_block(text)
+        news = _fetch_world_news()
+    except Exception as e:
+        return {"error": f"鉅亨國際新聞抓取失敗：{e!r}"}
+    if not news:
+        # 平日一天逾百則，一則都沒有代表端點或格式變了
+        return {"error": "鉅亨國際新聞回傳 0 則，疑似端點變更"}
+
+    try:
+        picks = _judge(news, sectors or [])
+    except Exception as e:      # 模型輸出的型別不可信，任何解析錯誤都退回只列標題
+        print(f"  ⚠ 外電判讀失敗，只列標題：{str(e)[:200]}", file=sys.stderr)
+        picks = []
+    if not picks:
+        picks = [{"news": x, "impact": None, "severity": None, "sectors": [], "rationale": ""}
+                 for x in news[:_MAX_EVENTS]]
+    return {"events": [{
+        "headline": p["news"]["title"],
+        "datetime": _dt.datetime.fromtimestamp(p["news"]["publishAt"], _TPE).strftime("%Y-%m-%d %H:%M"),
+        "link": f"https://news.cnyes.com/news/id/{p['news']['newsId']}",
+        "source": "鉅亨網",
+        **{k: p[k] for k in ("impact", "severity", "sectors", "rationale")},
+    } for p in picks]}
 
 
 def _parse_json_block(text: str) -> dict[str, Any]:
@@ -154,13 +221,13 @@ def _parse_json_block(text: str) -> dict[str, Any]:
     return data if isinstance(data, dict) else {"error": "Gemini 回傳的不是 JSON 物件", "raw": text[:300]}
 
 
-def run() -> dict[str, Any]:
-    """同時取得 TWSE 重訊與國際情緒。"""
+def run(sectors: list[str] | None = None) -> dict[str, Any]:
+    """同時取得 TWSE 重訊與國際外電；sectors 為可對應的族群名單。"""
     return {
         "stage": "macro_events",
         "asof": _dt.datetime.now().isoformat(timespec="seconds"),
         "twse_material_news": fetch_twse_material_news(),
-        "global_sentiment": fetch_global_sentiment(),
+        "global_sentiment": fetch_global_sentiment(sectors),
     }
 
 

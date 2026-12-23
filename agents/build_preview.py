@@ -2,7 +2,8 @@
 把 pipeline 產出的 analysis_<date>.json 渲染成自包含、資料驅動的 HTML 介面。
 
 資料直接內嵌進 HTML（file:// 可直接開，免後端、免 CORS）。
-介面：左欄族群排行 → 個股清單；右欄個股詳情（4 分析師 / 多空辯論 / 決策）。
+介面：預設「今日總覽」（大盤結論、外電重點、族群一覽）；「個股明細」為三欄
+（族群排行 → 個股清單 → 4 分析師 / 多空辯論 / 決策）。
 
 用法：
     python agents/build_preview.py                 # 取最新 analysis_*.json → preview/
@@ -124,9 +125,9 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .seccard .st b{font-size:14px}.seccard .vd{font-size:12px;font-weight:700;padding:1px 8px;border-radius:5px}
 .seccard .mini{font-size:11px;color:var(--dim);margin-top:4px}
 .seccard .mini .bp{color:var(--bull)}.seccard .mini .br{color:var(--bear)}
-.news-list,.ev-list{display:flex;flex-direction:column;gap:8px}
-.news-item,.ev-item{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px}
-.news-item a,.ev-item a{color:var(--txt);text-decoration:none}.news-item a:hover,.ev-item a:hover{color:var(--accent);text-decoration:underline}
+.news-list{display:flex;flex-direction:column;gap:8px}
+.news-item{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:13px}
+.news-item a{color:var(--txt);text-decoration:none}.news-item a:hover{color:var(--accent);text-decoration:underline}
 .news-meta{font-size:11px;color:var(--dim);margin-top:4px;display:flex;gap:10px;align-items:center}
 .rec{font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:rgba(88,166,255,.15);color:var(--accent)}
 .rec.today{background:rgba(63,185,80,.18);color:var(--bull)}
@@ -136,6 +137,33 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
 .mainsite{font-size:12.5px;line-height:1.7;padding:9px 28px;background:rgba(241,177,67,.10);border-bottom:1px solid var(--warn)}
 .mainsite b{color:var(--warn)}
 .note b{color:var(--warn)}
+.views{display:flex;gap:4px}
+.views a{padding:5px 13px;border-radius:8px;font-size:13px;color:var(--dim);text-decoration:none}
+.views a[aria-current]{background:var(--chip);color:var(--txt);font-weight:700}
+#overview,body.ov .layout,body.ov .ms-state{display:none}
+body.ov #overview{display:block}
+#overview{max-width:1320px;margin:auto;padding:10px 20px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.verdict{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--warn);border-radius:10px;padding:8px 16px;margin-bottom:10px}
+.verdict.v-bear{border-left-color:var(--bear)}.verdict.v-bull{border-left-color:var(--bull)}
+.verdict h2{font-size:18px;line-height:1.4}
+.facts{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:13px;color:var(--dim)}.facts b:not([class]){color:var(--txt)}
+.ov-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start}
+.ov-grid h3{font-size:12.5px;color:var(--dim);margin-bottom:6px}
+.ov-ev{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:6px 12px;margin-bottom:6px;line-height:1.5}
+.ov-ev>a{color:var(--txt);font-size:14px;font-weight:700;text-decoration:none}.ov-ev>a:hover{color:var(--accent);text-decoration:underline}
+.ov-ev p{font-size:12.5px;color:var(--dim)}
+.ov-ev .news-meta{gap:4px 6px;margin-top:2px;flex-wrap:wrap}
+.chip{font-size:11px;padding:0 7px;border-radius:5px;background:var(--chip);color:var(--txt);text-decoration:none;white-space:nowrap}a.chip:hover{color:var(--accent)}
+.ov-tb{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.ov-tb table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+.ov-tb th{font-size:11.5px;color:var(--dim);font-weight:600;text-align:left;padding:2px 6px}
+.ov-tb td{border-top:1px solid var(--border);padding:4px 6px}
+.ov-tb a{color:var(--txt);text-decoration:none}.ov-tb a:hover{color:var(--accent);text-decoration:underline}
+.ov-tb .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-tb p{font-size:11px;color:var(--dim);margin-top:6px}
+.t-warn{background:rgba(241,177,67,.16);color:var(--warn)}
+.filings{font-size:13px;color:var(--dim)}.filings summary{cursor:pointer;padding:4px 0}.filings .news-item{margin-top:6px}
 .hsearch{background:var(--chip);border:1px solid var(--border);color:var(--txt);border-radius:8px;
   padding:5px 10px;font-size:13px;width:180px;font-family:inherit}
 .hsearch:focus{outline:none;border-color:var(--accent)}
@@ -172,20 +200,24 @@ background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-backgroun
   .dec .rg{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
   .tr-table{font-size:11.5px}.tr-table td{padding:6px 6px}
   .note,.mainsite{padding:12px 16px}
+  #overview{padding:10px 12px}.ov-grid{grid-template-columns:1fr}
+  .ov-tb td,.ov-tb th{padding-left:4px;padding-right:4px}
 }
 </style></head><body>
 <header>
   <div class="title"><span class="dot"></span>台股族群分析台</div>
+  <nav class="views" aria-label="檢視"><a id="v-ov" href="#">今日總覽</a><a id="v-st" href="#">個股明細</a></nav>
   <input class="hsearch" id="h-search" list="stk-list" placeholder="搜尋代號／名稱…"
          aria-label="搜尋個股" autocomplete="off">
   <datalist id="stk-list"></datalist>
   <div class="hmeta">
     <span>日期 <select class="hsel" id="h-datesel" aria-label="切換日期"></select></span>
-    <span>大盤 <b id="h-regime"></b></span>
+    <span>國際指標 <b id="h-regime"></b></span>
     <span>族群 <b id="h-sec"></b>｜個股 <b id="h-cnt"></b></span>
   </div>
 </header>
 <div class="mainsite" id="mainsite"></div>
+<div id="overview"></div>
 <div class="layout">
   <div class="col" id="col-sectors"><h4>族群排行</h4></div>
   <div class="col" id="col-stocks"><h4>個股（族群內排行）</h4></div>
@@ -208,8 +240,8 @@ const LABELS={
   ret_20d:'20日報酬', rsi:'RSI(14)', cv_sharpe:'回測夏普值', signal:'技術訊號',
   rev_month:'營收月份', rev_yoy:'月營收年增', rev_yoy_3m:'近三月年增均值',
   cum_yoy:'累計營收年增', eps_yoy:'最新季EPS年增', gross_margin:'毛利率',
-  gm_delta:'毛利率季變動', news_count:'新聞則數',
-  regime_score:'大盤情緒分數', regime:'大盤狀態', stock_news:'個股新聞數',
+  gm_delta:'毛利率季變動', news_count:'新聞則數（含速報）',
+  regime_score:'大盤情緒分數', regime:'大盤狀態', stock_news:'個股新聞數（含速報）',
   '外資':'外資買賣超', '投信':'投信買賣超', '合計':'三大法人合計'};
 const UNITS={ret_20d:'%', rev_yoy:'%', rev_yoy_3m:'%', cum_yoy:'%', eps_yoy:'%',
   gross_margin:'%', gm_delta:'pp', '外資':' 張', '投信':' 張', '合計':' 張'};
@@ -291,7 +323,7 @@ function techReportTable(a){
 
 function scoreClass(v){return v>10?'pos':(v<-10?'neg':'neu')}
 function regimeBadge(r){const m={risk_on:'r-on',mild_risk_on:'r-on',neutral:'r-neu',mild_risk_off:'r-off',risk_off:'r-off'};
-  return `<span class="regime ${m[r.regime]||'r-neu'}">${r.regime} · ${r.regime_score}</span>`}
+  return `<span class="regime ${m[r.regime]||'r-neu'}">${(r.suggestion||{}).stance||r.regime} · ${r.regime_score}</span>`}
 function actionClass(a){return a==='買進'?'a-buy':(a==='分批布局'?'a-part':(a==='觀望'?'a-wait':'a-cut'))}
 
 function renderHeader(){
@@ -301,9 +333,9 @@ function renderHeader(){
   document.getElementById('n-date').textContent=DATA.date;
   document.getElementById('n-built').textContent=BUILT_AT;
   const ms=DATA.main_site||{};
-  document.getElementById('mainsite').innerHTML='<b>⚠️ 本頁是規則評分，尚未通過本站回測標準，「買進／分批布局」不是進場訊號。</b> 主站當日狀態：'
+  document.getElementById('mainsite').innerHTML='<b>⚠️ 本頁是規則評分，尚未通過本站回測標準，「買進／分批布局」不是進場訊號。</b><span class="ms-state"> 主站當日狀態：'
     +(ms.taiex_bull==null?'大盤資料暫缺':ms.taiex_bull?'大盤多頭（加權指數在 MA60 之上）':'大盤偏空（加權指數跌破 MA60），暫停新進場')
-    +`・行動清單 ${ms.action_list??'—'} 檔。`;
+    +`・行動清單 ${(ms.action_list||[]).length} 檔。</span>`;
 
   // 日期切換：DATES 為歷史頁清單（新→舊）
   const sel=document.getElementById('h-datesel');
@@ -322,10 +354,59 @@ function renderHeader(){
     if(!q) return;
     const hit=all.find(x=>`${x.st.id} ${x.st.name}`.toLowerCase()===q)
            || all.find(x=>x.st.id.includes(q)||x.st.name.toLowerCase().includes(q));
-    if(hit){ select(hit.si,hit.ki); box.blur(); }
+    if(hit){ location.hash=hashOf(hit.si,hit.ki); box.blur(); }
   };
   box.addEventListener('change',jump);
   box.addEventListener('keydown',e=>{ if(e.key==='Enter') jump(); });
+}
+// 標題與說明來自外部新聞和模型輸出，寫進頁面前一律跳脫
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hashOf(si,ki){const s=DATA.sectors[si];return `#${encodeURIComponent(s.name)}/${s.stocks[ki]?s.stocks[ki].id:''}`}
+function chgHtml(v){return v==null?'—':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${v.toFixed(1)}%</span>`}
+const IMPACT={bullish:['imp-bull','利多'],bearish:['imp-bear','利空'],neutral:['imp-neu','中性']};
+function impactTag(e,text){const [c,l]=IMPACT[e.impact]||['imp-neu','未判讀'];
+  return `<span class="ev-impact ${c}" title="${l}">${text||l}</span>`}
+const EVENTS_FAILED='<div style="color:var(--warn);font-size:13px;padding:2px 0 6px">⚠️ 外電抓取失敗，今日有無重大事件不明。</div>';
+// n 為外電編號，總覽左右兩欄靠它對照
+function eventsOf(name){return DATA.events.map((e,i)=>({...e,n:i+1})).filter(e=>e.sectors.includes(name))}
+function clash(sec){return sec.sector_score>10&&eventsOf(sec.name).some(e=>e.impact==='bearish')}
+function eventCard(e,i){
+  const chips=e.sectors.map(n=>{const si=DATA.sectors.findIndex(s=>s.name===n);
+    return `<a class="chip" href="${hashOf(si,0)}">${esc(n)}</a>`}).join('');
+  return `<div class="ov-ev"><a href="${esc(e.link)}" target="_blank" rel="noopener">${i+1}. ${esc(e.headline)}</a>
+    ${e.rationale?`<p>${esc(e.rationale)}</p>`:''}
+    <div class="news-meta">${impactTag(e)}${chips||(e.impact?'<span class="chip">全市場</span>':'')}<span>${esc(e.datetime.slice(5))}</span></div></div>`;
+}
+function renderOverview(){
+  const el=document.getElementById('overview'), S=DATA.sectors, ms=DATA.main_site||{}, mk=DATA.market||{};
+  if(!S.length){ el.innerHTML='<div class="empty">本日無分析資料（daily_reports 可能尚未產出，或掃描結果為空）</div>'; return; }
+  const chg=S.map(s=>s.chg).filter(v=>v!=null), up=chg.filter(v=>v>0).length, dn=chg.filter(v=>v<0).length;
+  const breadth=!chg.length?'':dn===S.length?`；${dn} 個族群全數下跌`:up===S.length?`；${up} 個族群全數上漲`:`；族群 ${up} 漲 ${dn} 跌`;
+  const state=ms.taiex_bull==null?['','大盤資料暫缺']:ms.taiex_bull?['v-bull','大盤多頭']:['v-bear','大盤偏空，暫停新進場'];
+  const num=v=>v==null?'—':Math.round(v).toLocaleString();
+  const cnt=k=>DATA.events.filter(e=>e.impact===k).length, nClash=S.filter(clash).length;
+  const judged=DATA.events.some(e=>e.impact);
+  const ev=DATA.events_failed?'<b class="neu">抓取失敗</b>':!judged?'<b class="neu">未判讀</b>'
+    :`<b class="neg">利空 ${cnt('bearish')}</b>・<b class="pos">利多 ${cnt('bullish')}</b>`;
+  const rows=S.map((s,i)=>{const top=s.stocks[0];
+    return `<tr><td><a href="${hashOf(i,0)}"><b>${esc(s.name)}</b></a></td><td class="n">${chgHtml(s.chg)}</td>
+      <td class="n">${s.sector_score}</td>
+      <td>${esc(top.name)} ${top.decision.composite}</td>
+      <td>${eventsOf(s.name).map(e=>impactTag(e,'#'+e.n)).join(' ')}${clash(s)?' <span class="ev-impact t-warn">分歧</span>':''}</td></tr>`}).join('');
+  el.innerHTML=`<div class="verdict ${state[0]}"><h2>${state[1]}${breadth}</h2><div class="facts">
+      <span>加權 <b>${num(mk.taiex)}</b> ${chgHtml(mk.taiex_chg)}</span><span>櫃買 <b>${mk.otc??'—'}</b> ${chgHtml(mk.otc_chg)}</span>
+      ${mk.taiex&&mk.ma60?`<span>${mk.taiex<mk.ma60?'低於':'高於'} MA60（${num(mk.ma60)}）</span>`:''}
+      <span>外電 ${ev}</span><span>行動清單 <b>${(ms.action_list||[]).map(esc).join('、')||'無'}</b></span>
+      ${nClash?`<span class="neu">評分偏多但有利空外電：${nClash} 個族群</span>`:''}</div></div>
+    <div class="ov-grid"><div><h3>🌐 ${DATA.events_failed?'外電重點':judged?'外電重點（依對台股影響排序）':'最新外電（判讀失敗，只列標題，未依影響排序）'}</h3>${DATA.events_failed?EVENTS_FAILED:DATA.events.map(eventCard).join('')}</div>
+    <div class="ov-tb"><h3>${S.length} 族群一覽</h3><table><tr><th>族群</th><th class="n">今日</th><th class="n">評分</th><th>評分最高</th><th>外電</th></tr>${rows}</table>
+      <p>評分 −100～+100，高於 10 為偏多。今日＝成員等權平均漲跌。#n 對應外電編號；分歧＝評分偏多但有利空外電。</p></div></div>`;
+}
+function setView(v){
+  document.body.classList.toggle('ov',v==='ov');
+  for(const k of ['ov','st']){ const a=document.getElementById('v-'+k);
+    if(k===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }
+  if(DATA.sectors.length) document.getElementById('v-st').href=hashOf(curSec,curStk);
 }
 function scoreBar(v){
   const w=Math.min(Math.abs(v),100);
@@ -406,12 +487,15 @@ function renderDetail(){
   const bull=st.debate.bull.map(x=>`<li>${x}</li>`).join('');
   const bear=st.debate.bear.map(x=>`<li>${x}</li>`).join('');
   const flags=d.flags.map(f=>`<span class="flag">${f}</span>`).join('');
-  // 個股新聞
-  const newsHtml=(st.news&&st.news.length)?st.news.map(n=>{
+  // 個股新聞：公司公告收合另列
+  const newsItem=n=>{
     const rc=n.recency?`<span class="rec ${n.recency==='今日'?'today':''}">${n.recency}</span>`:'';
-    const t=n.link?`<a href="${n.link}" target="_blank" rel="noopener">${n.title}</a>`:n.title;
-    return `<div class="news-item">${t}<div class="news-meta">${rc}<span>${n.source}</span><span>${n.datetime||''}</span></div></div>`;
-  }).join(''):'<div style="color:var(--dim);font-size:13px">無近期新聞</div>';
+    const t=n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>`:esc(n.title);
+    return `<div class="news-item">${t}<div class="news-meta">${rc}<span>${esc(n.source)}</span><span>${n.datetime||''}</span></div></div>`;
+  };
+  const articles=st.news.filter(n=>!n.filing), filings=st.news.filter(n=>n.filing);
+  const newsHtml=(articles.map(newsItem).join('')||'<div style="color:var(--dim);font-size:13px">無近期新聞</div>')
+    +(filings.length?`<details class="filings"><summary>公司公告 ${filings.length} 則</summary>${filings.map(newsItem).join('')}</details>`:'');
   document.getElementById('detail').innerHTML=`
     <div class="dhead"><span class="nm">${st.name}</span><span class="id">${st.id}</span>
       <a class="stocklink" href="../?stock=${st.id}" target="_blank" rel="noopener">完整個股分析 ↗</a>
@@ -432,13 +516,13 @@ function renderDetail(){
       </div>
       <div style="margin-top:12px">風控旗標：${flags}</div>
     </div>
-    ${renderEvents()}
+    ${renderEvents(sec.name)}
     <div class="sec-h">🧑‍💼 分析師團隊</div>
     <div class="glossary">
       <b>指標說明</b>：20日報酬=近20交易日漲跌幅｜RSI(14)=相對強弱，&gt;70過熱、&lt;30超賣｜
       回測夏普值=每單位風險的報酬，越高越穩｜月營收年增=最新月營收 YoY（FinMind）｜
       毛利率季變動=最新季較上季增減，單位為百分點｜
-      大盤情緒分數=國際指標+外電綜合(-100~+100)｜買賣超單位為「張」<br>
+      大盤情緒分數=國際指標(-100~+100)，外電暫不計入｜買賣超單位為「張」<br>
       <b>綜合評分</b>只用「有資料」的面向加權（缺料面向排除後重新歸一化，不當 0 分計），
       大盤總經不進個股加權，只調整整體資金上限與行動門檻。</div>
     <div class="tabs">${tabs}</div>${cards}
@@ -461,22 +545,11 @@ function weightsText(d){
   const parts=Object.keys(nm).filter(k=>w[k]).map(k=>`${nm[k]} ${Math.round(w[k]*100)}%`);
   return parts.length?parts.join(' + '):'無可用面向';
 }
-function renderEvents(){
-  const head='<div class="sec-h">🌐 今日外電／總經事件（影響全市場）</div>';
-  if(DATA.events_failed)
-    return head+'<div style="color:var(--warn);font-size:13px;padding:2px 0 6px">⚠️ 外電抓取失敗，今日有無重大事件不明；大盤評分的事件面暫以中性計。</div>';
-  if(!DATA.events||!DATA.events.length)
-    return head+'<div style="color:var(--dim);font-size:13px;padding:2px 0 6px">今日無近 48 小時重大外電（即時搜尋未抓到符合時效的事件）</div>';
-  const items=DATA.events.map(e=>{
-    const ic={bullish:'imp-bull',bearish:'imp-bear'}[e.impact]||'imp-neu';
-    const lbl={bullish:'利多',bearish:'利空'}[e.impact]||'中性';
-    const h=e.link?`<a href="${e.link}" target="_blank" rel="noopener">${e.headline}</a>`:e.headline;
-    const rc=e.recency?`<span class="rec ${e.recency==='今日'?'today':''}">${e.recency}</span>`:'';
-    return `<div class="ev-item">${h}
-      <div class="news-meta">${rc}<span class="ev-impact ${ic}">${lbl}·強度${e.severity}</span>
-      <span>${e.category}</span><span>${e.rationale}</span><span>${e.source||''}</span>${e.date?`<span>${e.date}</span>`:''}</div></div>`;
-  }).join('');
-  return head+`<div class="ev-list">${items}</div>`;
+function renderEvents(name){
+  const evs=eventsOf(name);
+  return '<div class="sec-h">🌐 影響本族群的外電</div>'+(DATA.events_failed?EVENTS_FAILED
+    :evs.map(e=>eventCard(e,e.n-1)).join('')
+      ||'<div style="color:var(--dim);font-size:13px">外電重點沒有點名本族群，全部外電見今日總覽。</div>');
 }
 function selTab(k,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.acard').forEach(c=>c.classList.remove('active'));
@@ -488,30 +561,30 @@ function selStk(i){select(curSec,i)}
 function select(si,ki,skipHash){
   const sec=DATA.sectors[si]; if(!sec) return;
   curSec=si; curStk=Math.max(0,Math.min(ki,sec.stocks.length-1));
-  renderSectors();renderStocks();renderDetail();
+  renderSectors();renderStocks();renderDetail();setView('st');
   if(!skipHash){
-    const h=`#${encodeURIComponent(sec.name)}/${sec.stocks[curStk]?sec.stocks[curStk].id:''}`;
+    const h=hashOf(curSec,curStk);
     if(location.hash!==h) history.replaceState(null,'',h);
   }
   document.querySelector('.detail').scrollTop=0;
 }
 function applyHash(){
-  const raw=decodeURIComponent(location.hash.replace(/^#/,''));
-  if(!raw) return false;
-  const [secName,stkId]=raw.split('/');
+  // 先切再解碼：族群名可能含「/」（AI ASIC/IP、銅箔/CCL）
+  const [secName,stkId]=location.hash.slice(1).split('/').map(decodeURIComponent);
+  if(!secName) return false;
   const si=DATA.sectors.findIndex(s=>s.name===secName);
   if(si<0) return false;
   const ki=Math.max(0,DATA.sectors[si].stocks.findIndex(s=>String(s.id)===stkId));
   select(si,ki,true);
   return true;
 }
-window.addEventListener('hashchange',applyHash);
+window.addEventListener('hashchange',()=>{ if(!applyHash()) setView('ov'); });
 
 // ── 鍵盤操作：↑↓ 換個股、←→ 換族群（輸入框中不攔截）──────────────
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
   const sec=DATA.sectors[curSec]; if(!sec) return;
-  const move={ArrowDown:()=>select(curSec,curStk+1),
+  const move=!document.body.classList.contains('ov')&&{ArrowDown:()=>select(curSec,curStk+1),
               ArrowUp:()=>select(curSec,curStk-1),
               ArrowRight:()=>select(Math.min(curSec+1,DATA.sectors.length-1),0),
               ArrowLeft:()=>select(Math.max(curSec-1,0),0)}[e.key];
@@ -522,9 +595,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('row')) e.target.click();
 });
 
-renderHeader();
-if(!DATA.sectors.length){ renderDetail(); }
-else if(!applyHash()){ select(0,0); }
+renderHeader();renderOverview();
+if(!applyHash()) setView('ov');
 </script></body></html>
 """
 
