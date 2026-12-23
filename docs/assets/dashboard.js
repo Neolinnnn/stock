@@ -1,5 +1,5 @@
 /* AI 個股戰情儀表板：指標計算、繪圖與卡片渲染。
-   由 docs/stock_dashboard.html（全螢幕版）與個股分析分頁共用。
+   用於首頁「個股分析」分頁（原獨立頁 stock_dashboard.html 已併入）。
    對外只暴露 window.StockDashboard，資料載入由呼叫端負責。 */
 (function () {
 'use strict';
@@ -1013,6 +1013,7 @@
     const rows = [
       ['趨勢判斷', dirTag(s['趨勢方向'])],
       ['短線狀態', dirTag(s['KD狀態'])],
+      ['布林位置', dirTag(s['布林位置'])],
       ['主力行為', `<span class="tag ${d.signal?.label?.includes('進') ? 'r' : 'y'}">${d.signal?.label || '—'}</span>`],
       ['籌碼結構', `<span class="tag ${sc.chip >= 55 ? 'r' : sc.chip <= 45 ? 'g' : 'y'}">${sc.chip >= 55 ? '偏多' : sc.chip <= 45 ? '偏空' : '中性'}</span>`],
       ['隔日沖風險 <span class="est">(估)</span>', `<b>${Math.round(rk.daytrade)}%</b>`],
@@ -1368,8 +1369,6 @@
     });
 
     hideTip();
-    const stEl = $('status');
-    if (stEl) stEl.style.display = 'none';
     $('grid').style.display = 'grid';
 
     // canvas 需在插入 DOM 後才量得到寬度。
