@@ -300,49 +300,86 @@
   "product_mix": {
     "product_lines": [
       {
-        "name": "高效能運算 (HPC)/AI",
-        "share_pct": 33,
-        "yoy_growth": null,
-        "trend": "up"
-      },
-      {
-        "name": "通訊電子",
-        "share_pct": 34,
+        "name": "AI / HPC",
+        "share_pct": 42,
         "yoy_growth": null,
         "trend": "flat"
       },
       {
-        "name": "其他（未揭露明細）",
-        "share_pct": 33,
+        "name": "3C",
+        "share_pct": 35,
         "yoy_growth": null,
-        "trend": "down"
+        "trend": "flat"
+      },
+      {
+        "name": "MEMS",
+        "share_pct": 7,
+        "yoy_growth": null,
+        "trend": "flat"
+      },
+      {
+        "name": "Industrial",
+        "share_pct": 7,
+        "yoy_growth": null,
+        "trend": "flat"
+      },
+      {
+        "name": "GPS",
+        "share_pct": 5,
+        "yoy_growth": null,
+        "trend": "flat"
+      },
+      {
+        "name": "Automotive",
+        "share_pct": 2,
+        "yoy_growth": null,
+        "trend": "flat"
+      },
+      {
+        "name": "其他",
+        "share_pct": 2,
+        "yoy_growth": null,
+        "trend": "flat"
       }
     ],
     "regions": [
       {
-        "name": "北美",
-        "share_pct": 34
+        "name": "東南亞",
+        "share_pct": 35
       },
       {
-        "name": "亞洲",
-        "share_pct": 29
+        "name": "台灣",
+        "share_pct": 32
+      },
+      {
+        "name": "美洲",
+        "share_pct": 15
+      },
+      {
+        "name": "中國及香港",
+        "share_pct": 11
       },
       {
         "name": "歐洲",
-        "share_pct": 17
+        "share_pct": 6
+      },
+      {
+        "name": "其他",
+        "share_pct": 1
       }
     ],
-    "customers": [
-      "美系CSP（雲端服務供應商）大廠",
-      "伺服器品牌廠",
-      "AI伺服器組裝廠"
-    ],
-    "biz_model": "楠梓電主要提供印刷電路板(PCB)製造與板組裝(EMS)服務，客戶多為終端品牌的組裝廠(ODM)，顯示其商業模式為代工(OEM)/ODM。",
-    "moat": "楠梓電的核心競爭優勢在於其高階HDI製程良率，特別是在12層以上高階HDI板的量產能力，是切入AI加速卡市場的關鍵。此外，公司具備熱管理解決方案，結合厚銅與特殊散熱材料的製程能力，以滿足AI伺服器高功耗的散熱需求。彈性的台灣與泰國雙基地產能配置，也有助於靈活應對客戶對產地與關稅的考量。",
-    "summary": "楠梓電正積極從傳統消費性電子PCB轉型至高階AI伺服器與高效能運算(HPC)領域。截至2025年前三季，HPC/AI產品佔營收比重已達33%，通訊電子佔34%，公司目標在2026年將AI相關營收佔比提升至40%以上。 在地區營收方面，2023年外銷佔比超過80%，其中北美34%、亞洲29%、歐洲17%。",
+    "customers": [],
+    "biz_model": "專注於高階印刷電路板（PCB）與多元PCB製造之供應商",
+    "moat": "擁有超過50年精密製造底蘊，深耕高層數PCB及高階HDI領域，並主攻中量多樣高階應用",
+    "summary": "楠梓電子深耕高層數PCB及高階HDI領域，主要製造基地設於台灣高雄楠梓。產品應用廣泛涵蓋AI、HPC、車用、3C、航太、工業與醫療等高階終端市場。",
     "source_type": "investor_conference",
-    "source": "楠梓電子2025年12月11日法人說明會簡報、2025年7月23日新聞報導",
-    "data_period": "產品線: 2025 Q1-Q3; 地區: 2023",
-    "updated_at": "2026-10-05"
+    "source": "2026/11/26 公告的簡報第 8 頁",
+    "source_url": "https://mopsov.twse.com.tw/nas/STR/231620261126M001.pdf",
+    "source_file": "231620261126M001.pdf",
+    "source_date": "2026-11-26",
+    "data_period": "2026前三季",
+    "check": "text",
+    "updated_at": "2026-12-24",
+    "checked_at": "2026-12-24"
   }
 }
