@@ -70,6 +70,8 @@ def twse(monkeypatch):
     def urlopen(url, **_):
         asked = re.search(r'date=(\d{4})', url)
         rows = lists.get(asked[1], []) if asked else lists[max(lists)]
+        if rows is None:
+            raise ConnectionError('斷線')
         return io.BytesIO(json.dumps({'stat': 'ok', 'data': rows}).encode())
     monkeypatch.setattr(trading_calendar.urllib.request, 'urlopen', urlopen)
     return lists
@@ -93,3 +95,9 @@ def test_list_without_the_year_is_unavailable(twse, capsys):
     twse['2026'] = []
     assert fetch_holidays(date(2026, 12, 24)) is None
     assert '2026' in capsys.readouterr().err
+
+
+def test_adjacent_year_failure_keeps_this_years_list(twse, capsys):
+    twse['2027'] = None      # 只有隔年清單斷線：12/25 仍要認得
+    assert not is_trading_day(date(2026, 12, 25), fetch_holidays(date(2026, 12, 25)))
+    assert '2027' in capsys.readouterr().err

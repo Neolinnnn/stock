@@ -26,19 +26,19 @@ HOLIDAY_URL = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?re
 
 
 def fetch_holidays(d: date) -> set[date] | None:
-    """d 前後一週所屬年度的休市日；跨年前後要看兩個年度。"""
+    """d 前後一週所屬年度的休市日；跨年前後要看兩個年度，其中一年失敗仍保留另一年。"""
     out = set()
-    try:
-        for year in sorted({(d + timedelta(days=n)).year for n in (-7, 7)}):
-            # 證交所憑證缺 SKI，TLS 設定見 ssl_ctx
+    for year in sorted({(d + timedelta(days=n)).year for n in (-7, 7)}):
+        # 證交所憑證缺 SKI，TLS 設定見 ssl_ctx
+        try:
             with urllib.request.urlopen(HOLIDAY_URL.format(year), timeout=20, context=SSL_CTX) as r:
                 rows = json.load(r)['data']
             out |= {date.fromisoformat(day) for day, name, _ in rows
                     if '開始交易' not in name and '最後交易' not in name}
-        if not any(h.year == d.year for h in out):
-            raise ValueError(f'清單沒有 {d.year} 年')
-    except Exception as e:
-        print(f'[trading_calendar] 休市日清單取得失敗，退回週五規則：{e}', file=sys.stderr)
+        except Exception as e:
+            print(f'[trading_calendar] {year} 年休市日清單取得失敗：{e}', file=sys.stderr)
+    if not any(h.year == d.year for h in out):
+        print(f'[trading_calendar] 沒有 {d.year} 年休市日清單，退回週五規則', file=sys.stderr)
         return None
     return out
 
