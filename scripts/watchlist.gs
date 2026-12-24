@@ -44,44 +44,31 @@ function doPost(e) {
   }
 }
 
+// 只回代碼：價格、訊號與燈號由網頁讀自己的掃描結果，兩邊才不會對不上
 function handleList() {
-  const rows = getRows();
-  if (!rows.length) return jsonResp({ stocks: [], updated_at: new Date().toISOString() });
-
-  const twse = fetchTWSE();
-  const scan = fetchLatestScan();
-
-  const stocks = rows.map(({ id, added_at }) => {
-    const t = twse[id] || {};
-    const s = scan[id]  || {};
-    return {
-      id,
-      name:       t.name      || s.name  || id,
-      added_at,
-      price:      t.price      !== undefined ? t.price      : '',
-      change_pct: t.change_pct !== undefined ? t.change_pct : '',
-      rsi:        s.rsi       || '',
-      ret20:      s.ret20     || '',
-      signal:     s.signal    || '',
-      chip_total: s.chipTotal || '',
-    };
-  });
-
-  return jsonResp({ stocks, updated_at: new Date().toISOString() });
+  return jsonResp({ stocks: getRows().map(({ id, added_at }) => ({ id, name: id, added_at })) });
 }
 
 function handleAdd(id) {
   if (!id) return jsonResp({ error: 'missing_id' });
   id = String(id).trim();
-  const rows = getRows();
-  if (rows.length >= MAX_STOCKS)           return jsonResp({ error: 'limit_reached' });
-  if (rows.find(r => r.id === id))         return jsonResp({ error: 'duplicate' });
+  // 連點兩下會同時進來兩次，不排隊就會各寫一列
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const rows = getRows();
+    if (rows.length >= MAX_STOCKS)   return jsonResp({ error: 'limit_reached' });
+    if (rows.find(r => r.id === id)) return jsonResp({ error: 'duplicate' });
 
-  const twse = fetchTWSE();
-  if (!twse[id]) return jsonResp({ error: 'not_found' });
+    const name = lookupName(id);
+    if (!name) return jsonResp({ error: 'not_found' });
 
-  getSheet().appendRow([id, new Date().toISOString().slice(0, 10)]);
-  return jsonResp({ ok: true, id, name: twse[id].name });
+    getSheet().appendRow([id, new Date().toISOString().slice(0, 10)]);
+    SpreadsheetApp.flush();
+    return jsonResp({ ok: true, id, name });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function handleRemove(id) {
@@ -89,13 +76,14 @@ function handleRemove(id) {
   id = String(id).trim();
   const sheet = getSheet();
   const data  = sheet.getDataRange().getValues();
+  let removed = false;
   for (let i = data.length - 1; i >= 1; i--) {
     if (String(data[i][0]) === id) {
       sheet.deleteRow(i + 1);
-      return jsonResp({ ok: true });
+      removed = true;
     }
   }
-  return jsonResp({ error: 'not_found' });
+  return jsonResp(removed ? { ok: true } : { error: 'not_found' });
 }
 
 /**
@@ -149,29 +137,23 @@ function getSheet() {
 
 function getRows() {
   const data = getSheet().getDataRange().getValues();
-  return data.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), added_at: String(r[1]) }));
+  const rows = data.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), added_at: String(r[1]) }));
+  return rows.filter((r, i) => rows.findIndex(x => x.id === r.id) === i);   // 舊資料有重複列
 }
 
-function fetchTWSE() {
-  try {
-    const res = UrlFetchApp.fetch(
-      'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL',
-      { muteHttpExceptions: true }
-    );
-    if (res.getResponseCode() !== 200) return {};
-    const arr = JSON.parse(res.getContentText());
-    const map = {};
-    arr.forEach(item => {
-      const id      = item.Code;
-      const closing = parseFloat((item.ClosingPrice || '').replace(/,/g, '')) || null;
-      const changeStr = (item.Change || '').trim();
-      const change    = parseFloat(changeStr);
-      const prev      = (closing !== null && !isNaN(change)) ? closing - change : null;
-      const pct       = (prev !== null && prev !== 0) ? +((change / prev) * 100).toFixed(2) : '';
-      map[id] = { name: item.Name || id, price: closing, change_pct: pct };
-    });
-    return map;
-  } catch { return {}; }
+// 上市查證交所、上櫃查櫃買；查不到回 null，資料源掛掉則拋錯，不誤判成代碼無效
+function lookupName(id) {
+  const sources = [
+    ['https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 'Code', 'Name'],
+    ['https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes', 'SecuritiesCompanyCode', 'CompanyName'],
+  ];
+  for (const [url, codeKey, nameKey] of sources) {
+    const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw new Error('quote_source_down');
+    const hit = JSON.parse(res.getContentText()).find(x => x[codeKey] === id);
+    if (hit) return hit[nameKey];
+  }
+  return null;
 }
 
 function fetchLatestScan() {
@@ -207,20 +189,10 @@ function sendAlertEmail() {
 
   const scan = fetchLatestScan();
 
-  const alertIds = rows.filter(({ id }) => {
-    const s = scan[id] || {};
-    return s.signal && s.signal !== '' && s.signal !== '—';
-  });
-
-  if (!alertIds.length) return;
-
-  const twse = fetchTWSE();
-
-  const alerts = alertIds.map(({ id }) => {
-    const s = scan[id] || {};
-    const t = twse[id] || {};
-    return { id, name: t.name || s.name || id, signal: s.signal, rsi: s.rsi, ret20: s.ret20, chipTotal: s.chipTotal };
-  });
+  // HOLD 是「沒有訊號」，不寄
+  const alerts = rows.filter(({ id }) => ['BUY', 'SELL'].includes((scan[id] || {}).signal))
+    .map(({ id }) => ({ id, ...scan[id] }));
+  if (!alerts.length) return;
 
   const today   = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
   const subject = `[台股自選] ${alerts.length} 檔出現訊號 ${today}`;
