@@ -1,7 +1,7 @@
-"""動能雷達：行情快取的日期對齊與補缺日、分割還原、連續弱勢週數。"""
+"""動能雷達：行情快取的日期對齊與補缺日、不完整時不產報告、分割還原、連續弱勢週數。"""
 import json
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -13,6 +13,7 @@ import rotation_radar as rr
 @pytest.fixture
 def radar(monkeypatch, tmp_path):
     """快取與輸出導到 tmp；行情由 quotes（日期 → 兩市場個股）提供，未列出的日子為休市。"""
+    monkeypatch.setattr(rr, 'ROOT', tmp_path)
     monkeypatch.setattr(rr, 'CACHE_DIR', tmp_path)
     monkeypatch.setattr(rr, 'HISTORY_PATH', tmp_path / 'history.json')
     monkeypatch.setattr(rr, 'INDUSTRY_PATH', tmp_path / 'industry.json')
@@ -70,17 +71,39 @@ def test_collect_discards_cache_from_the_misdated_source(radar):
     assert _history()['stocks']['8069']['close'] == [50]
 
 
-def _write_history(last_day, closes, n=21):
-    """closes：{代號: 收盤序列}；日期為連續編號，最後一天為 last_day。"""
-    dates = [f'202611{i:02d}' for i in range(1, n)] + [last_day]
+def _scanned(day):
+    """每日掃描產出過 day 的報告。"""
+    path = rr.ROOT / 'daily_reports' / day / 'summary.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('{}', encoding='utf-8')
+
+
+def _write_history(last_day, closes, n=61):
+    """closes：{代號: 收盤序列}，不足 n 日者往前以首日價格補齊；最後一天為 last_day，當日已掃描。"""
+    end = datetime.strptime(last_day, '%Y%m%d')
+    dates = [f'{end - timedelta(days=i):%Y%m%d}' for i in reversed(range(n))]
     rr.HISTORY_PATH.write_text(json.dumps({'basis': rr.BASIS, 'dates': dates, 'stocks': {
-        sid: {'name': sid, 'mkt': 'twse', 'close': c, 'value': [200_000] * n}
+        sid: {'name': sid, 'mkt': 'twse', 'close': [c[0]] * (n - len(c)) + c, 'value': [200_000] * n}
         for sid, c in closes.items()}}), encoding='utf-8')
+    _scanned(last_day)
 
 
 def _report():
     rr.report()
     return json.loads(rr.REPORT_PATH.read_text(encoding='utf-8'))
+
+
+@pytest.mark.parametrize('n, scanned', [
+    (61, '20261224'),      # 2026-12-24 實例：換資料來源後重收，斷線停在 9/16，三個月前的動能照樣標 ok
+    (60, '20260916'),      # 天數不足，算不出 60 日動能
+])
+def test_report_keeps_old_file_when_cache_is_incomplete(radar, n, scanned):
+    rr.REPORT_PATH.write_text('{"data_end": "20261218"}', encoding='utf-8')
+    _write_history('20260916', {'2330': [100]}, n)
+    _scanned(scanned)
+    with pytest.raises(RuntimeError, match='快取不完整'):
+        rr.report()
+    assert rr.REPORT_PATH.read_text(encoding='utf-8') == '{"data_end": "20261218"}'
 
 
 def test_split_is_not_read_as_a_crash(radar):

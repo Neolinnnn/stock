@@ -79,16 +79,10 @@ async function load() {
     <div class="meta-row">
       <span>產出時間 <b>${esc(d.generated_at)}</b></span>
       <span>資料區間 <b>${esc(d.data_start)} ~ ${esc(d.data_end)}</b>（${d.days_collected} 交易日）</span>
-      ${d.window ? `<span>動能視窗 <b>${d.window} 日</b>${d.status === 'partial_window' ? '（資料未滿 21 日，暫用短視窗）' : ''}</span>` : ''}
+      ${d.window ? `<span>動能視窗 <b>${d.window} 日</b></span>` : ''}
       ${d.universe_size ? `<span>流動性池 <b>${d.universe_size}</b> 檔（20日均成交值 ≥ 1 億）</span>` : ''}
     </div>
   </div>`;
-
-  if (d.status === 'warming_up') {
-    html += `<div class="card warn">📡 資料暖機中：${esc(d.note)}。快取每日自動累積，約 4 週後有完整 20 日動能。</div>`;
-    document.getElementById('main').innerHTML = html;
-    return;
-  }
 
   if (d.market) {
     html += `

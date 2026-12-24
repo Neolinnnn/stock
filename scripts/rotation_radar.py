@@ -12,6 +12,7 @@
   - sectors：官方產業別動能排行（中位數報酬），標記與現有名單的重疊度
   - entry_candidates：動能前 10%、流動性夠、但不在 104 檔名單內的個股（進場候選）
   - exit_candidates：名單內動能落在全市場後 30% 的個股，含連續週數（汰除候選）
+快取沒補到最近交易日或天數不足時不產出，保留舊檔並以非 0 結束。
 名單增刪由使用者決定，本腳本只產生建議。
 """
 import argparse
@@ -36,6 +37,7 @@ TPEX_REVENUE_URL = 'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O'
 
 BASIS = 'daily-page'      # 快取的行情來源；沒有此標記的舊快取日期錯位，整份重抓
 KEEP_DAYS = 90            # 快取保留天數（60 日動能 + 緩衝）
+MIN_DAYS = 61             # 產報告至少需要的天數（60 日動能）
 FETCH_GAP = 3             # 連續補抓多日時每日間隔秒數
 MAX_DAILY_MOVE = 0.11     # 台股單日漲跌幅上限 10%，超過即為分割／減資等公司行動
 MIN_AVG_VALUE = 100_000   # 流動性門檻：20 日均成交值 ≥ 1 億（快取單位：千元）
@@ -188,21 +190,18 @@ def _ret(close: list, window: int):
 def report():
     hist = load_history()
     dates = hist['dates']
-    days = len(dates)
+    # 最近交易日以每日掃描的報告為準：掃描已確認當日有 K 棒，休市日清單則可能漏列
+    latest = max(p.parent.name for p in (ROOT / 'daily_reports').glob('2*/summary.json'))
+    if len(dates) < MIN_DAYS or dates[-1] < latest:
+        raise RuntimeError(f'快取不完整：{len(dates)} 日（至少 {MIN_DAYS}），最新 {dates[-1] if dates else "無"}'
+                           f'，最近交易日 {latest}。保留舊報告，先跑 --collect 補齊')
     out = {
         'generated_at': datetime.now().strftime('%Y-%m-%d %H:%M'),
-        'data_start': dates[0] if dates else None,
-        'data_end': dates[-1] if dates else None,
-        'days_collected': days,
+        'data_start': dates[0],
+        'data_end': dates[-1],
+        'days_collected': len(dates),
     }
-    if days < 6:
-        out['status'] = 'warming_up'
-        out['note'] = f'快取僅 {days} 日，至少需 6 日才計算動能（20 日動能需 21 日）'
-        REPORT_PATH.write_text(json.dumps(out, ensure_ascii=False), encoding='utf-8')
-        print(f'[radar-report] 資料暖機中（{days} 日），已寫入狀態')
-        return
-
-    window = min(20, days - 1)  # 資料不足 21 日時用現有天數，並在輸出標明
+    window = 20
     try:
         ind_map = json.loads(INDUSTRY_PATH.read_text(encoding='utf-8'))['map']
     except Exception:
@@ -238,7 +237,7 @@ def report():
     # 市場廣度
     rets = [u['ret'] for u in liquid]
     out.update({
-        'status': 'ok' if window == 20 else 'partial_window',
+        'status': 'ok',
         'window': window,
         'universe_size': n,
         'market': {
