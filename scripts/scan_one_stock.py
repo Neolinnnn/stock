@@ -82,7 +82,7 @@ def scan_fundamentals(sid: str, name: str) -> bool:
 
 
 def scan_product_mix(sid: str, name: str) -> bool:
-    """呼叫 Gemini 抓產銷組合，寫回 fundamentals 的 product_mix。"""
+    """讀公司最新簡報或年報更新產銷組合，寫回 fundamentals 的 product_mix。"""
     import enrich_product_mix
     from gemini_writer import GeminiWriter
     writer = GeminiWriter()

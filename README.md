@@ -14,7 +14,7 @@
 Apps Script（gas/dispatch.gs，交易日 20:15～20:45）
   └→ workflow_dispatch：台股每日掃描（.github/workflows/daily_scan.yml）
        ├ scripts/daily_scan.py          族群掃描 → daily_reports/YYYYMMDD/summary.json
-       ├ fundamentals_* / enrich_product_mix   基本面、產銷組合（Gemini grounding）
+       ├ fundamentals_* / enrich_product_mix   基本面、產銷組合（Gemini 讀公司簡報與年報）
        ├ breakout_scan.py               領頭羊突破（第二訊號源）
        ├ analyzer_daily.py              Analyzer Framework 選股（上傳 Notion）
        ├ rotation_radar.py --collect    全市場行情快取
@@ -27,7 +27,7 @@ Apps Script（gas/dispatch.gs，交易日 20:15～20:45）
 
 資料來源：FinMind（日 K、法人、基本面，多 token 輪替）、證交所／櫃買每日行情、
 集保股權分散表（大戶）、鉅亨網新聞。文字生成統一經 `gemini_writer.py`（Gemini，
-失敗時非 grounding 任務退回 Groq）。
+失敗時不需附件的任務退回 Groq）。
 
 ---
 

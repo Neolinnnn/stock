@@ -13,6 +13,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+from enrich_product_mix import share_total
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 
 
@@ -21,12 +23,8 @@ def _has_pm(d: dict) -> bool:
     pm = d.get("product_mix")
     if not pm:
         return False
-    lines = pm.get("product_lines", [])
-    shares = [l.get("share_pct") for l in lines]
-    if not lines or any(s is None for s in shares):
-        return False
-    total = sum(s for s in shares if isinstance(s, (int, float)))
-    return 80 <= total <= 120
+    total = share_total(pm.get("product_lines", []))
+    return total is not None and total[0] <= 120 and total[1] >= 80
 
 
 def main():

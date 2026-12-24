@@ -70,3 +70,38 @@ def test_gemini_revoked_key_tries_next_key(monkeypatch, code, body):
     monkeypatch.setattr(gw.urllib.request, 'urlopen', urlopen)
     monkeypatch.setattr(gw.time, 'sleep', lambda s: None)
     assert gw.call_gemini('p', keys=['bad', 'good']) == 'ok'
+
+
+# ── 附件（公司文件）任務 ─────────────────────────────────────────────────────
+
+def test_pdf_is_sent_before_prompt(monkeypatch):
+    sent = {}
+
+    def urlopen(req, timeout=None):
+        sent.update(json.loads(req.data))
+        return _ok({'candidates': [{'content': {'parts': [{'text': 'ok'}]}}]})(req)
+    monkeypatch.setattr(gw.urllib.request, 'urlopen', urlopen)
+    assert gw.call_gemini('問題', pdfs=[b'%PDF'], keys=['k']) == 'ok'
+    parts = sent['contents'][0]['parts']
+    assert parts[0]['inline_data'] == {'mime_type': 'application/pdf', 'data': 'JVBERg=='}
+    assert parts[1] == {'text': '問題'}
+
+
+@pytest.mark.parametrize('task', sorted(gw.DOCUMENT_TASKS))
+def test_document_task_without_pdf_is_refused(monkeypatch, task):
+    """沒有附件就不可作答，否則模型會憑記憶編出看似合理的數字。"""
+    monkeypatch.setenv('GEMINI_API_KEY', 'k')
+    monkeypatch.setattr(gw, 'call_llm', lambda *a, **k: pytest.fail('不該送出'))
+    with pytest.raises(ValueError):
+        gw.GeminiWriter().generate(task, {'data': 'x'})
+
+
+def test_document_request_never_falls_back_to_groq(monkeypatch):
+    monkeypatch.setenv('GROQ_API_KEY', 'g')
+
+    def fail(*a, **k):
+        raise RuntimeError('429')
+    monkeypatch.setattr(gw, 'call_gemini', fail)
+    monkeypatch.setattr(gw, 'call_groq', lambda *a, **k: pytest.fail('不該退回 Groq'))
+    with pytest.raises(RuntimeError):
+        gw.call_llm('問題', pdfs=[b'%PDF'])

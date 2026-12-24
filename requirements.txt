@@ -11,4 +11,5 @@ scipy>=1.11.0
 tqdm>=4.66.0
 scikit-learn>=1.3.0
 yfinance>=0.2.40        # 價格備援：FinMind 額度耗盡/失敗時 _yf_history 啟用（軟依賴）
+pypdf[crypto]>=5.0     # 讀公司簡報與年報 PDF（部分年報有 AES 加密，需 crypto）
 python-dotenv>=1.0.0   # 本機開發：自動載入 .env 的 FINMIND_TOKEN 等環境變數
