@@ -7,6 +7,10 @@
  * 另需設定 GitHub token（供網頁觸發 Actions 用，避免 token 落在瀏覽器）：
  *   專案設定 → 指令碼屬性 → 新增 GH_TOKEN = <fine-grained PAT>
  *   權限範圍：Neolinnnn/stock 的 Actions: Read & Write
+ *
+ * 買賣紀錄（網頁「我的持倉」）另需設定通關碼，未設定時一律拒絕存取：
+ *   專案設定 → 指令碼屬性 → 新增 TRADE_PASSCODE = <自訂，至少 10 個字元>
+ *   紀錄存在同一份試算表的 trades 工作表，第一次使用時自動建立。試算表請勿開放「知道連結的人」檢視。
  */
 
 const SPREADSHEET_ID = '1Nkcun6gcxMZk-6gqYGJJVSRuT_Q_hJvR-7WX6AE8cxM';
@@ -38,6 +42,7 @@ function doPost(e) {
     if (body.action === 'add')      return handleAdd(body.id);
     if (body.action === 'remove')   return handleRemove(body.id);
     if (body.action === 'dispatch') return handleDispatch(body.workflow, body.inputs);
+    if (String(body.action).indexOf('trade_') === 0) return handleTrade(body);
     return jsonResp({ error: 'unknown_action' });
   } catch (err) {
     return jsonResp({ error: err.message || 'server_error' });
@@ -137,6 +142,102 @@ function handleDispatch(workflow, inputs) {
   }
   return jsonResp({ error: 'dispatch_failed', status: code,
                     detail: String(res.getContentText()).slice(0, 200) });
+}
+
+// ── 買賣紀錄 ────────────────────────────────────────────────────────────────
+
+const TRADE_SHEET = 'trades';
+const TRADE_COLS  = ['trade_id', 'stock_id', 'name', 'list_date', 'exit_rule',
+                     'buy_date', 'buy_price', 'shares', 'sell_date', 'sell_price'];
+const PASSCODE_MIN_LEN = 10;
+
+/**
+ * 端點網址是公開的，持股屬個人資料，所以讀和寫都要通關碼；只走 POST，通關碼不會出現在網址。
+ * 每個動作成功後都回傳完整清單，前端不必再抓一次。
+ */
+function handleTrade(body) {
+  const pass = PropertiesService.getScriptProperties().getProperty('TRADE_PASSCODE') || '';
+  if (pass.length < PASSCODE_MIN_LEN) return jsonResp({ error: 'passcode_not_configured' });
+  if (body.passcode !== pass) {
+    Utilities.sleep(1000);   // 拖慢猜測
+    return jsonResp({ error: 'bad_passcode' });
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getTradeSheet();
+    const rows  = readTrades(sheet);
+    const idx   = rows.findIndex(r => r.trade_id === body.trade_id);
+    let error = '';
+    if (body.action === 'trade_buy') {
+      // 同一個 trade_id 已存在＝前一次其實有寫入、只是回應沒收到，重送不重複記
+      if (idx === -1) error = tradeBuy(sheet, rows.length, body);
+    } else if (body.action === 'trade_sell') {
+      error = idx === -1 ? 'not_found' : tradeSell(sheet, idx, rows[idx], body);
+    } else if (body.action === 'trade_delete') {
+      if (idx === -1) error = 'not_found'; else sheet.deleteRow(idx + 2);
+    } else if (body.action !== 'trade_list') {
+      error = 'unknown_action';
+    }
+    if (error) return jsonResp({ error });
+    SpreadsheetApp.flush();
+    return jsonResp({ ok: true, trades: readTrades(sheet).filter(t => t.trade_id) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function tradeBuy(sheet, count, b) {
+  if (!/^[0-9a-f-]{36}$/.test(b.trade_id))              return 'invalid_trade_id';
+  if (!/^[0-9]{4,6}[A-Z]?$/.test(b.stock_id))           return 'invalid_stock_id';
+  if (!/^TP\d{1,2}_SL\d{1,2}$/.test(b.exit_rule))       return 'invalid_exit_rule';
+  if (!isPastDate(b.buy_date))                          return 'invalid_date';
+  if (!isPrice(b.buy_price))                            return 'invalid_price';
+  if (b.shares && !(Number.isInteger(b.shares) && b.shares > 0)) return 'invalid_shares';
+  // 開頭是 = + - @ 的文字會被試算表當成公式
+  const name = String(b.name || '').replace(/^[=+\-@]+/, '').slice(0, 20);
+  const listDate = /^\d{8}$/.test(b.list_date) ? b.list_date : '';
+  sheet.getRange(count + 2, 1, 1, TRADE_COLS.length).setNumberFormat('@').setValues([[
+    b.trade_id, b.stock_id, name, listDate, b.exit_rule,
+    b.buy_date, String(b.buy_price), b.shares ? String(b.shares) : '', '', '']]);
+  return '';
+}
+
+// 已賣出的也可以再送一次，用來更正賣出價或日期
+function tradeSell(sheet, idx, row, b) {
+  if (!isPastDate(b.sell_date) || b.sell_date < row.buy_date) return 'invalid_date';
+  if (!isPrice(b.sell_price))                                 return 'invalid_price';
+  sheet.getRange(idx + 2, TRADE_COLS.indexOf('sell_date') + 1, 1, 2)
+    .setNumberFormat('@').setValues([[b.sell_date, String(b.sell_price)]]);
+  return '';
+}
+
+function isPrice(v) { return typeof v === 'number' && isFinite(v) && v > 0 && v < 100000; }
+
+function isPastDate(s) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s).getTime())
+    && s <= Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+}
+
+function getTradeSheet() {
+  const book = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = book.getSheetByName(TRADE_SHEET);
+  if (!sheet) {
+    sheet = book.insertSheet(TRADE_SHEET);
+    sheet.getRange(1, 1, 1, TRADE_COLS.length).setValues([TRADE_COLS]);
+  }
+  return sheet;
+}
+
+// 一律存成純文字並讀顯示值：否則試算表會把日期轉成 Date、把 0050 轉成 50
+function readTrades(sheet) {
+  return sheet.getDataRange().getDisplayValues().slice(1).map(r => {
+    const t = {};
+    TRADE_COLS.forEach((c, i) => { t[c] = r[i]; });
+    ['buy_price', 'shares', 'sell_price'].forEach(c => { t[c] = t[c] === '' ? null : Number(t[c]); });
+    return t;
+  });
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────

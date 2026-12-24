@@ -277,6 +277,16 @@ FinMind 日 K（`TaiwanStockPrice`）為未還原價，分割、減資、除權�
 
 ---
 
+## 我的持倉（使用者實際買進）
+
+首頁「💼 我的持倉」分頁（`docs/assets/trades.js`），spec 見 `docs/superpowers/specs/2026-12-24-my-trades-design.md`。
+
+- 紀錄只存在 Google 試算表的 `trades` 工作表，經 `scripts/watchlist.gs` 讀寫且一律驗證通關碼；**不可寫進 repo、`docs/` 或 Actions 記錄**
+- 出場規則是 `rules.MY_EXIT_*`（TP15_SL15，使用者指定用回測勝率最高者），與建議持倉的 HYBRID 無關；改規則只影響之後的買進
+- `watchlist.gs` 合併後不會自動生效，要由使用者貼到 Apps Script，並在既有部署上發佈新版本（網址才不會變）
+
+---
+
 ## 專案結構
 
 ```

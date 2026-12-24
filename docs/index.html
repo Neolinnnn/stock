@@ -140,6 +140,16 @@
   .tp{color:var(--yellow);font-weight:600;}
 
   #loading{text-align:center;padding:60px;color:var(--sub);}
+  .tr-form{display:grid;gap:12px;font-size:13px;}
+  .tr-form label{display:grid;gap:4px;color:var(--sub);}
+  .tr-form input{background:var(--inset);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:9px 10px;font-size:16px;width:100%;}  /* 小於 16px 時 iOS 會自動放大頁面 */
+  .tr-form .btn-primary{padding:10px;font-size:14px;} .tr-form .btn-primary:disabled{opacity:.5;}
+  .tr-err{color:var(--red);min-height:1.2em;}
+  .tr-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  .tr-tiles .card{margin:0;padding:12px 14px;} .tr-tiles b{display:block;font-size:22px;font-variant-numeric:tabular-nums;}
+  .tr-tiles span{font-size:12px;color:var(--sub);}
+  .tr-act{display:flex;gap:8px;margin-top:10px;}
+  @media(max-width:600px){.tr-tiles{grid-template-columns:1fr 1fr;}}
   .wl-add-bar{display:flex;gap:8px;margin-bottom:16px;align-items:center;}
   .wl-add-bar input{background:var(--inset);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:13px;width:140px;}
   .wl-add-bar input::placeholder{color:var(--sub);}
@@ -403,6 +413,7 @@
 <link rel="stylesheet" href="./assets/dashboard.css">
 <script src="./assets/dashboard.js"></script>
 <script src="./assets/wf_verdict.js"></script>
+<script src="./assets/trades.js"></script>
 </head>
 <body>
 <header>
@@ -412,6 +423,7 @@
     <a id="nav-weekly"    role="button" tabindex="0" onclick="setPage('weekly')">週報</a>
     <a id="nav-stock"     role="button" tabindex="0" onclick="setPage('stock')">🔍 個股分析</a>
     <a id="nav-watchlist" role="button" tabindex="0" onclick="setPage('watchlist')">⭐ 自選清單</a>
+    <a id="nav-trades"    role="button" tabindex="0" onclick="setPage('trades')">💼 我的持倉</a>
     <a id="nav-lab"       role="button" tabindex="0" onclick="setPage('lab')">⚗️ 策略實驗室</a>
     <a id="nav-backtest" href="./backtest.html">📊 策略回測</a>
     <a href="./homework.html">📚 基本面功課</a>
@@ -435,6 +447,7 @@
   <div id="page-stock"     class="page-section"></div>
   <div id="page-watchlist" class="page-section"></div>
 
+  <div id="page-trades" class="page-section"></div>
   <div id="page-lab" class="page-section"></div>
 
   <!-- 老王燈號提示卡（單例，點燈號開啟；手機沒有 hover 所以不用 title） -->
@@ -2133,7 +2146,7 @@ async function _renderLabBreakout(){
 
 function setPage(page){
   CUR_PAGE = page;
-  ['daily','weekly','stock','watchlist','lab'].forEach(p=>{
+  ['daily','weekly','stock','watchlist','trades','lab'].forEach(p=>{
     const navEl = document.getElementById(`nav-${p}`);
     if(navEl) navEl.classList.toggle('active', p===page);
     const pageEl = document.getElementById(`page-${p}`);
@@ -2144,6 +2157,7 @@ function setPage(page){
   if(page==='daily')     _hmDraw();   // 隱藏時量不到寬度，切回首頁補畫
   if(page==='weekly')    renderWeekly();
   if(page==='watchlist') loadWatchlist();
+  if(page==='trades')    loadTrades();
   if(page==='stock')   { initStockPage(); redrawStock(); }
   if(page==='lab')       renderLabPage();
   syncStockUrl();
@@ -2831,6 +2845,7 @@ function renderDaily(data){
         </div>`:''}
         <div style="margin-top:8px">
           <button class="pm-btn" onclick="openPM('${escHtml(q.id)}','${escHtml(q.name)}')">🏭 產銷組合</button>
+          <button class="btn-primary" style="float:right" onclick="openBuy('${escHtml(q.id)}','${escHtml(q.name)}',${Number(q.price)||0},'${date}')">＋ 買進 ${fmt(q.price,1)}</button>
         </div>
       </div>`;
     });
