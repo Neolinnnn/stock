@@ -20,7 +20,8 @@ INDEX_URLS = {
     'TPEx': 'https://www.tpex.org.tw/www/zh-tw/indexInfo/inx?date={:%Y/%m}/01&response=json',
 }
 TWSE_INST = 'https://www.twse.com.tw/rwd/zh/fund/T86?date={:%Y%m%d}&selectType=ALLBUT0999&response=json'
-TPEX_INST = 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=AL&date={:%Y/%m/%d}&response=json'
+# EW＝不含權證：全部（AL）約 740 KB，GitHub 主機抓常逾時或斷線；EW 約 130 KB，股票內容相同
+TPEX_INST = 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={:%Y/%m/%d}&response=json'
 TWSE_QUOTES = 'https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date={:%Y%m%d}&type=ALLBUT0999'
 TPEX_QUOTES = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date={:%Y/%m/%d}&response=json'
 
