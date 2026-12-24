@@ -35,6 +35,13 @@ PHASE2_TIMEOUT = 25          # 第二階段未創新高的天數上限（交易�
 # 名額有限時依夏普排序，也讓弱勢前半段（2024-01~2025-05）平均報酬由 -0.85% 轉正。
 MAX_CONCURRENT = 12
 
+# 「我的持倉」分頁（使用者實際買進）的出場：停利／停損／最長持有交易日，對應引擎的 TP15_SL15。
+# 使用者 2026-12-24 指定用行動清單回測勝率最高者：近 3 年 14 種出場中 TP15_SL15 勝率 33.3%（120 筆）最高，
+# 但平均 -7.0%，不是賠最少的（MA5_MA10 勝率 30.1%、平均 -1.8%）。與正式持倉的 HYBRID 無關。
+MY_EXIT_TP = 0.15
+MY_EXIT_SL = 0.15
+MY_EXIT_MAX_HOLD = 60
+
 
 def _num(value):
     """數值轉成 float；None、NaN、無限大、bool、字串等不能比較的一律回傳 None。"""
@@ -105,5 +112,10 @@ def web_text() -> dict:
                  f'同時最多持有 {MAX_CONCURRENT} 檔，超額時取 CV夏普 較高者'),
         'exit': (f'收盤跌到進場價 −{PHASE1_SL:.0%} 停損；收盤漲到 +{PROFIT_TRIGGER:.0%} 後改為保護獲利：'
                  f'跌破 MA10、回到 +{PROFIT_FLOOR:.0%}，或 {PHASE2_TIMEOUT} 個交易日沒有新高就賣'),
+        # 網頁要拿來計算的數字（docs/assets/trades.js）
+        'my_exit': {'id': f'TP{MY_EXIT_TP * 100:.0f}_SL{MY_EXIT_SL * 100:.0f}', 'max_hold': MY_EXIT_MAX_HOLD,
+                    'text': (f'收盤漲到買進價 +{MY_EXIT_TP:.0%} 停利、跌到 −{MY_EXIT_SL:.0%} 停損，'
+                             f'或抱滿 {MY_EXIT_MAX_HOLD} 個交易日；觸發後下一個交易日開盤賣出')},
+        'cost_pct': ROUND_TRIP_COST_PCT,
         'cost': f'個股 {ROUND_TRIP_COST_PCT:g}%、0050 {BENCH_COST_PCT:g}%',
     }
