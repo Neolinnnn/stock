@@ -207,6 +207,9 @@ Key 收集規則：依序讀 `<PREFIX>`、`<PREFIX>_1`、`<PREFIX>_2`…，**序
   2026-11 前每天重算全部歷史頁，已由 `scripts/restore_docs_asof.py` 自 git 歷史還原，無當日值者移除
 - 可以：當日重跑覆蓋當日報告、以截至當日的資料補建／重建歷史（`scan_as_of.py`）、
   更正股票代號或名稱誤植（只改受影響欄位，並在 commit 說明）
+- 把關：`tests/test_history_immutable.py` 在 PR 擋下更動或刪除舊 `summary.json` 原有內容（新增欄位可以）。
+  正當更正在 commit 訊息加一行 `更正歷史報告：20260511 20260512 原因`。直接推 main 不跑測試，擋不到；
+  docs 頁面也不在檢查範圍
 
 ### 回測價格：含息還原價（自算）
 
