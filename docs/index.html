@@ -101,6 +101,22 @@
   th{background:var(--inset);color:var(--sub);font-weight:500;padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1;}
   td{padding:7px 10px;border-bottom:1px solid var(--line);}
   tr:hover td{background:var(--raise);}
+  /* 策略實驗室：只有點得開的列才變色 */
+  #page-lab tr:hover td{background:none;}
+  #page-lab .lab-row{cursor:pointer;}
+  #page-lab .lab-row:hover>td{background:var(--raise);}
+  .lab-tg{background:none;border:0;padding:2px 6px 2px 0;font-size:18px;line-height:1;vertical-align:-1px;color:var(--accent);cursor:pointer;}
+  .lab-tg:focus-visible,.lab-pill:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .lab-pill{padding:3px 12px;border:1px solid var(--border);border-radius:14px;background:transparent;color:var(--sub);font-size:12px;cursor:pointer;}
+  .lab-pill.active{background:var(--accent);color:#fff;}
+  /* 表格比手機寬、要左右捲；詳情寬度跟著外框，不跟著表格 */
+  #lab-filters,#lab-universe{container-type:inline-size;}
+  .lab-detail>td{padding:0;background:var(--inset);}
+  .lab-detail>td>div{position:sticky;left:0;width:100cqw;box-sizing:border-box;padding:12px 14px;font-size:12px;line-height:1.7;}
+  .lab-detail .lab-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px;}
+  .lab-detail h4{font-size:12px;margin:0 0 4px;}
+  .lab-detail table{font-size:12px;}
+  .lab-detail table th,.lab-detail table td{padding:4px 6px;position:static;font-variant-numeric:tabular-nums;}
 
   .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;}
   .buy{background:rgba(39,174,96,.2);color:var(--green);}
@@ -403,6 +419,7 @@
 <link rel="stylesheet" href="./assets/dashboard.css">
 <script src="./assets/dashboard.js"></script>
 <script src="./assets/wf_verdict.js"></script>
+<script src="./assets/lab.js"></script>
 <script src="./assets/watchlist.js"></script>
 </head>
 <body>
@@ -1779,17 +1796,6 @@ function _loadEntryLab(){
     .then(d=>(_LAB_CACHE=d)).catch(e=>{ _LAB_PROMISE=null; throw e; });
   return _LAB_PROMISE;
 }
-// 三項回測標準（CLAUDE.md）：① Wilson 下界 > 基準勝率 ② walk-forward 前後段各自勝過同期基準 ③ vs 0050 > 0
-function labStandards(s, base){
-  const f=s.wf_front||{}, b=s.wf_back||{}, bf=base.wf_front||{}, bb=base.wf_back||{};
-  const fails=[];
-  if(!(s.wilson_lb>base.win_rate)) fails.push('①Wilson');
-  if(!(f.win_rate>bf.win_rate&&b.win_rate>bb.win_rate)) fails.push('②walk-forward');
-  const v3=s.excess_return==null?null:s.excess_return>0;   // 舊版 JSON 無 0050 欄＝未判定
-  if(v3===false) fails.push('③0050');
-  return {pass:!fails.length&&v3===true, fails,
-    label:fails.length?`未通過 ${fails.join('、')}`:v3==null?'①② 通過・0050 未判定':'通過三項回測標準'};
-}
 // 實驗室表格標註（pin＝與 BASE 一起置頂）。現行行動清單的條件見 scripts/rules.py，
 // 動能評級（build_docs.entry_strategy）只是卡片上的參考徽章、不參與篩選；規則改了要同步這裡與 _renderLabCurrent
 const LAB_TAGS={
@@ -1890,11 +1896,11 @@ async function renderLabPage(){
   html+=`<div style="font-size:11px;color:var(--sub);margin-top:6px;">${monotone?'評分愈高→勝率與報酬愈高，呈單調遞增，評分系統有判別力。':'⚠️ 分層未呈單調遞增，評分系統的判別力存疑。'}</div></div>
 
   <!-- 過濾器全表：點欄位標題排序（_renderLabFilters，只重繪此表） -->
-  <div class="section-title">🧪 全部過濾器比較（點欄位標題排序）</div>
+  <div class="section-title">🧪 全部過濾器比較（點一列看詳情，點欄位標題排序）</div>
   <div class="card" style="overflow-x:auto;margin-bottom:18px;" id="lab-filters"></div>
 
   <!-- 全追蹤池分年比較 -->
-  <div class="section-title">🌐 全追蹤池逐日回測（2025／2026 分年比較）</div>
+  <div class="section-title">🌐 全追蹤池逐日回測（2025／2026 分年比較，點一列看詳情）</div>
   <div class="card" style="margin-bottom:18px;overflow-x:auto;" id="lab-universe">
     <div style="color:var(--sub);font-size:12px;">載入 condition_universe.json…</div>
   </div>
@@ -1921,6 +1927,7 @@ async function renderLabPage(){
     </div>
   </div>`;
   el.innerHTML=html;
+  if(_LAB_UNI===null) _LAB_UNI=undefined;   // 上次載入失敗，重新進頁面時再試
   _renderLabFilters();
   _renderLabCurrent();
   _renderLabBreakout();
@@ -1931,16 +1938,52 @@ async function renderLabPage(){
 // 📌 現行閘門／📍 基準固定置頂作對照；數值缺漏（如舊版無 vs 0050）一律排最後
 const LAB_SORT_COLS={n:'樣本', win_rate:'勝率', wilson_lb:'Wilson下界', avg_ret:'平均報酬',
   excess_return:'vs 0050', profit_factor:'獲利因子', avg_days:'持有天數'};
-let _LAB_SORT={key:'wilson_lb', dir:-1}, _LAB_HIDE_FEW=false;
+let _LAB_SORT={key:'wilson_lb', dir:-1}, _LAB_SHOW_FEW=false, _LAB_GROUP='全部';
+const _LAB_OPEN={f:null, u:null};   // 兩張表各自展開的條件：f＝全部過濾器比較、u＝全追蹤池
+// 重畫後讓剛按的按鈕留在原位並保留焦點：上方內容變高變矮時畫面才不會跳走，鍵盤也能接著操作
+function _labRedraw(mark, ...draws){
+  const find=()=>document.querySelector(`#page-lab [data-lab="${mark}"]`), y=()=>find().getBoundingClientRect().top;
+  const top=y();
+  draws.forEach(f=>f());
+  window.scrollBy({top:y()-top, behavior:'instant'});
+  find().focus({preventScroll:true});
+}
+window._labOpen=function(t,id){
+  _LAB_OPEN[t]=_LAB_OPEN[t]===id?null:id;
+  _labRedraw(`${t}:${id}`, t==='f'?_renderLabFilters:_renderLabUniverse);
+};
+window._labGroup=function(t,g){ _LAB_GROUP=g; _labRedraw(`g${t}:${g}`, _renderLabFilters, _renderLabUniverse); };
+window._labFew=function(){ _LAB_SHOW_FEW=!_LAB_SHOW_FEW; _labRedraw('few', _renderLabFilters); };
+const _labInGroup=id=>_LAB_GROUP==='全部'||LAB_GROUPS[_LAB_GROUP].includes(id);
+const _labGroupTabs=(t,ids)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${
+  ['全部',...Object.keys(LAB_GROUPS)].map(g=>`<button class="lab-pill${g===_LAB_GROUP?' active':''}" data-lab="g${t}:${g}" aria-pressed="${g===_LAB_GROUP}" onclick="_labGroup('${t}','${g}')">${g} ${
+    ids.filter(i=>i!=='BASE'&&(g==='全部'||LAB_GROUPS[g].includes(i))).length}</button>`).join('')}</div>`;
+const _labToggle=(mark,open,name)=>`<button class="lab-tg" data-lab="${mark}" aria-expanded="${open}" aria-label="${escHtml(name)}">${open?'▾':'▸'}</button>`;
+function _labDetailRow(id, cols){
+  const d=labDetail(id, _LAB_CACHE, _LAB_UNI), u=d.universe;
+  const mark=ok=>ok==null?'<span style="color:var(--sub)">—</span>':ok?'<b style="color:var(--green)">✓</b>':'<b style="color:var(--red)">✗</b>';
+  const checks=cs=>`<table><tr><th>標準</th><th>結果</th><th>比較對象</th><th>差距</th></tr>${cs.map(c=>
+    `<tr><td>${mark(c.ok)} ${c.name}</td><td>${c.value}</td><td>${c.target}</td><td>${c.gap}</td></tr>`).join('')}</table>`;
+  const exits=[['樣本','n'],['勝率','win'],['平均報酬','avg'],['vs 0050','excess'],['獲利因子','pf'],['持有天數','days'],['最差一筆','worst']];
+  return `<tr class="lab-detail"><td colspan="${cols}"><div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">${escHtml(d.summary)}</div>
+    <div class="lab-cols">
+      ${d.checks.length?`<div><h4>行動清單：三項回測標準</h4>${checks(d.checks)}</div>`:''}
+      <div><h4>全追蹤池${u.note?'':`：${u.n} 筆・勝率 ${u.win}・${escHtml(u.verdict)}`}</h4>${u.note?escHtml(u.note):checks(u.checks)}</div>
+      ${d.exits.length?`<div><h4>行動清單：三種出場方式（判定以第一種為準）</h4><table><tr><th></th>${d.exits.map(x=>`<th>${x.name}</th>`).join('')}</tr>
+        ${exits.map(([label,k])=>`<tr><td>${label}</td>${d.exits.map(x=>`<td>${x[k]??'—'}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
+    </div>
+    ${d.source?`<div style="color:var(--sub);margin-top:8px;">出處：${escHtml(d.source)}</div>`:''}
+  </div></td></tr>`;
+}
 window._labSort=function(k){
   _LAB_SORT=_LAB_SORT.key===k?{key:k, dir:-_LAB_SORT.dir}:{key:k, dir:-1};
   _renderLabFilters();
 };
-window._labHideFew=function(v){ _LAB_HIDE_FEW=v; _renderLabFilters(); };
 function _renderLabFilters(){
   const el=document.getElementById('lab-filters'), d=_LAB_CACHE;
   if(!el||!d) return;
-  const base=d.filters.BASE.exits.TP18SL15, MIN_N=20, {key, dir}=_LAB_SORT;
+  const base=d.filters.BASE.exits.TP18SL15, MIN_N=LAB_MIN_N, {key, dir}=_LAB_SORT;
   const pct=v=>(v*100).toFixed(0)+'%';
   const ppTxt=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1)+'pp';
   const val=r=>{ const v=r.s[key]; return typeof v==='number'&&isFinite(v)?v:null; };
@@ -1953,15 +1996,17 @@ function _renderLabFilters(){
       if(x==null||y==null) return (x==null)-(y==null);
       return dir*(x-y)||(b.s.wilson_lb-a.s.wilson_lb);   // 同值以 Wilson 下界決勝
     });
-  const rows=_LAB_HIDE_FEW?all.filter(r=>r.s.n>=MIN_N||pinned(r)):all;
+  const rows=all.filter(r=>r.s.n>=MIN_N||pinned(r));   // 樣本不足的另外收在表格最後，不參與排名
+  const few=all.filter(r=>!rows.includes(r)&&_labInGroup(r.id));
+  const fewPass=few.filter(r=>_LAB_UNI&&_LAB_UNI.rows.some(x=>x.id===r.id&&x.verdict.startsWith('✅'))).length;
   const col=LAB_SORT_COLS[key], order=dir<0?'大→小':'小→大';
   const th=(k,label,attr='')=>!k?`<th ${attr}>${label}</th>`
     :`<th onclick="_labSort('${k}')" ${attr} style="cursor:pointer;white-space:nowrap;${key===k?'color:var(--accent);':''}">${label}${key===k?(dir<0?' ▼':' ▲'):' <span style="opacity:.35">⇅</span>'}</th>`;
   const rowHtml=r=>{
     const isBase=r.id==='BASE', tag=LAB_TAGS[r.id], isCur=!!(tag&&tag.pin);
-    const beat=r.s.win_rate>base.win_rate, few=r.s.n<MIN_N;
-    return `<tr style="${isCur?'background:rgba(46,204,113,.07);':''}${isBase?'background:rgba(61,139,253,.07);':''}${few?'opacity:.55;':''}">
-      <td style="font-weight:${isCur||isBase?'700':'400'}">${tag?tag.icon+' ':''}${isBase?'📍 ':''}${r.source?'<span title="'+escHtml(r.source)+'">🌐</span> ':''}${escHtml(r.label)}${few?' <span style="font-size:10px;color:var(--sub)">樣本不足</span>':''}${tag?`<br>${_labTagBadge(tag)} <span style="font-size:10px;color:var(--sub);font-weight:400;">${col}排名 ${rows.indexOf(r)+1}/${rows.length}</span>`:''}</td>
+    const beat=r.s.win_rate>base.win_rate, few=r.s.n<MIN_N, open=_LAB_OPEN.f===r.id;
+    return `<tr class="lab-row" onclick="_labOpen('f','${r.id}')" style="${isCur?'background:rgba(46,204,113,.07);':''}${isBase?'background:rgba(61,139,253,.07);':''}${few?'opacity:.55;':''}">
+      <td style="font-weight:${isCur||isBase?'700':'400'}">${_labToggle('f:'+r.id,open,r.label+' 詳情')}${tag?tag.icon+' ':''}${isBase?'📍 ':''}${r.source?'<span title="'+escHtml(r.source)+'">🌐</span> ':''}${escHtml(r.label)}${few?' <span style="font-size:10px;color:var(--sub)">樣本不足</span>':''}${tag?`<br>${_labTagBadge(tag)} <span style="font-size:10px;color:var(--sub);font-weight:400;">${col}排名 ${rows.indexOf(r)+1}/${rows.length}</span>`:''}</td>
       <td>${r.s.n}</td>
       <td style="font-weight:700;color:${beat?'var(--green)':isBase?'var(--blue)':'var(--sub)'}">${pct(r.s.win_rate)}</td>
       <td><div class="bar-wrap" style="height:12px;"><div class="bar" style="width:${r.s.win_rate*100}%;background:${beat?'var(--green)':'var(--sub)'};opacity:.7;"></div></div></td>
@@ -1970,22 +2015,21 @@ function _renderLabFilters(){
       <td class="${r.s.excess_return>0?'up':r.s.excess_return<0?'dn':''}">${ppTxt(r.s.excess_return)}</td>
       <td>${r.s.profit_factor}</td>
       <td>${r.s.avg_days}</td>
-    </tr>`;
+    </tr>${open?_labDetailRow(r.id,9):''}`;
   };
-  // 依勝率等未經小樣本修正的欄位排序時，1~2 筆的 100% 會浮到最前面
-  const fewWarn=!_LAB_HIDE_FEW&&key!=='wilson_lb'&&key!=='n'&&rows.some(r=>r.s.n<MIN_N&&!pinned(r));
-  const src=rows.filter(r=>r.source);
+  const src=all.filter(r=>r.source);
   el.innerHTML=`
+  ${_labGroupTabs('f',all.map(r=>r.id))}
   <div style="display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:8px;">
     <span>排序：<b style="color:var(--text)">${col} ${order}</b>（點欄位標題切換，再點一次反向）</span>
-    <label style="cursor:pointer;white-space:nowrap;"><input type="checkbox" ${_LAB_HIDE_FEW?'checked':''} onchange="_labHideFew(this.checked)" style="vertical-align:middle;"> 隱藏樣本 &lt;${MIN_N} 筆</label>
     ${key!=='wilson_lb'||dir>0?`<a href="javascript:void(0)" onclick="_labSort('wilson_lb')" style="color:var(--accent);white-space:nowrap;">恢復預設（Wilson 下界）</a>`:''}
   </div>
-  ${fewWarn?`<div style="font-size:11px;color:var(--yellow);margin-bottom:6px;">⚠️ 依${col}排序時，樣本很少的條件容易排到前面（如 1 筆 100%），建議勾選「隱藏樣本 &lt;${MIN_N} 筆」。</div>`:''}
   <table>
     <tr>${th(null,'進場過濾器')}${th('n','樣本')}${th('win_rate','勝率')}${th(null,'勝率視覺','style="min-width:120px"')}${th('wilson_lb','Wilson下界')}${th('avg_ret','平均報酬')}${th('excess_return','vs 0050','title="逐筆減去同進出場日 0050 報酬後平均"')}${th('profit_factor','獲利因子')}${th('avg_days','持有天數')}</tr>
     ${_labGroupRow('▼ 現行規則與基準',9)}${rows.filter(pinned).map(rowHtml).join('')}
-    ${_labGroupRow(`▼ 其他候選條件（依${col} ${order}）`,9)}${rows.filter(r=>!pinned(r)).map(rowHtml).join('')}
+    ${_labGroupRow(`▼ 其他候選條件（依${col} ${order}）`,9)}${rows.filter(r=>!pinned(r)&&_labInGroup(r.id)).map(rowHtml).join('')}
+    ${few.length?`<tr class="lab-row" onclick="_labFew()"><td colspan="9" style="color:var(--sub)">${_labToggle('few',_LAB_SHOW_FEW,'樣本不足的條件')}另有 ${few.length} 個樣本不足${fewPass?`（其中 ${fewPass} 個在全追蹤池通過）`:''}</td></tr>`:''}
+    ${_LAB_SHOW_FEW?few.map(rowHtml).join(''):''}
   </table>
   <div style="font-size:11px;color:var(--sub);padding:8px 4px 2px;line-height:1.7;">
     📍＝歷史行動清單訊號：每日報告當天的行動清單，依<b>當時</b>規則（2026-07-13 起加乖離MA10≤2% 與族群強勢閘門，2026-09-24 起族群改為標籤）；
@@ -2041,15 +2085,17 @@ async function _renderLabCurrent(){
 
 // ── 全追蹤池逐日回測（condition_universe.json，scripts/backtest_condition_universe.py）──
 // 上表只在 qualified 清單出現日測過濾器，2025 年樣本稀少；此表把每個條件當獨立訊號在追蹤池逐日檢查。
-let _LAB_UNI=null, _LAB_UNI_EX='TP18SL15';
+let _LAB_UNI, _LAB_UNI_EX='TP18SL15';   // undefined＝還沒載入、null＝載入失敗
 window._labUniEx=function(ex){ _LAB_UNI_EX=ex; _renderLabUniverse(); };
 async function _renderLabUniverse(){
   const el=document.getElementById('lab-universe');
   if(!el) return;
-  if(!_LAB_UNI){
+  if(_LAB_UNI===undefined){
     try{ _LAB_UNI=await fetchJSON('./condition_universe.json?v='+Math.floor(Date.now()/3600000)); }
-    catch{ el.innerHTML='<div style="color:var(--sub);font-size:12px;">尚無全追蹤池回測資料</div>'; return; }
+    catch{ _LAB_UNI=null; }
+    _renderLabFilters();   // 上表的詳情與「在全追蹤池通過」要用到這份資料
   }
+  if(!_LAB_UNI){ el.innerHTML='<div style="color:var(--sub);font-size:12px;">尚無全追蹤池回測資料</div>'; return; }
   const u=_LAB_UNI, ex=_LAB_UNI_EX, isMain=ex==='TP18SL15', years=u.years||['2025','2026'];
   const pct=v=>v==null?'—':(v*100).toFixed(0)+'%';
   const ppTxt=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1)+'pp';
@@ -2063,8 +2109,7 @@ async function _renderLabUniverse(){
   const rows=u.rows.filter(r=>r[ex]&&r[ex].all&&r[ex].all.n)
     .sort((a,b)=>(b[ex].all.wilson_lb||0)-(a[ex].all.wilson_lb||0));
   const passed=u.rows.filter(r=>(r.verdict||'').startsWith('✅')).length;
-  const btn=(k,label)=>`<button class="period-tab${k===ex?' active':''}" onclick="_labUniEx('${k}')"
-    style="padding:3px 12px;border:1px solid var(--border);border-radius:14px;background:${k===ex?'var(--accent)':'transparent'};color:${k===ex?'#fff':'var(--sub)'};font-size:12px;cursor:pointer;">${label}</button>`;
+  const btn=(k,label)=>`<button class="lab-pill${k===ex?' active':''}" onclick="_labUniEx('${k}')">${label}</button>`;
   let h=`${srcNote(u.source_note)}<div style="font-size:12px;color:var(--sub);line-height:1.8;margin-bottom:8px;">
       上表只在 qualified 清單出現日測過濾器（2025 年僅數十筆）；此表把每個條件當<b style="color:var(--text)">獨立進場訊號</b>，
       在追蹤池逐日檢查，${years.join('、')} 各有數百筆樣本。基準＝無條件進場（同池隨機時點）。<br>
@@ -2073,6 +2118,7 @@ async function _renderLabUniverse(){
       ${u.benchmark?`・0050 同期買進持有 ${u.benchmark.return_pct>0?'+':''}${u.benchmark.return_pct}%`:''}
       ${u.bench?'':'・<span style="color:var(--yellow)">無 0050 資料，標準③未判定</span>'}
     </div>
+    ${_labGroupTabs('u',rows.map(r=>r.id))}
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">
       <span style="color:var(--sub)">出場：</span>${btn('TP18SL15','停利18%／停損15%')}${btn('TRAIL15','追蹤停損15%')}
       <span style="color:var(--sub);margin-left:6px;">通過三項回測標準：<b style="color:${passed?'var(--green)':'var(--text)'}">${passed}</b> 項</span>
@@ -2082,11 +2128,12 @@ async function _renderLabUniverse(){
         ${years.map(y=>`<th>${y} 勝率</th>`).join('')}<th title="逐筆減去同進出場日 0050 報酬後平均">vs 0050</th>${isMain?'<th>判定</th>':''}</tr>`;
   // 此表的 BASE 是「隨機進場」；📌 現行閘門與 BASE 置頂對照，⚡ 等參考標註只加徽章不置頂
   const pinned=r=>r.id==='BASE'||!!(LAB_TAGS[r.id]&&LAB_TAGS[r.id].pin);
+  const cols=7+years.length+(isMain?1:0);
   const rowHtml=r=>{
-    const s=r[ex].all, isBase=r.id==='BASE', few=s.n<(u.min_n||20), tag=LAB_TAGS[r.id], cur=!!(tag&&tag.pin);
+    const s=r[ex].all, isBase=r.id==='BASE', few=s.n<(u.min_n||20), tag=LAB_TAGS[r.id], cur=!!(tag&&tag.pin), open=_LAB_OPEN.u===r.id;
     const beat=!isBase&&base.all&&s.win_rate>base.all.win_rate;
-    return `<tr style="${isBase?'background:rgba(61,139,253,.07);':''}${cur?'background:rgba(46,204,113,.07);':''}${few?'opacity:.55;':''}">
-      <td style="font-weight:${isBase||cur?'700':'400'}">${isBase?'📍 ':''}${tag?tag.icon+' ':''}${r.source?'<span title="'+escHtml(r.source)+'">🌐</span> ':''}${escHtml(r.label)}${tag?`<br>${_labTagBadge(tag)} <span style="font-size:10px;color:var(--sub);font-weight:400;">Wilson 排名 ${rows.indexOf(r)+1}/${rows.length}</span>`:''}</td>
+    return `<tr class="lab-row" onclick="_labOpen('u','${r.id}')" style="${isBase?'background:rgba(61,139,253,.07);':''}${cur?'background:rgba(46,204,113,.07);':''}${few?'opacity:.55;':''}">
+      <td style="font-weight:${isBase||cur?'700':'400'}">${_labToggle('u:'+r.id,open,r.label+' 詳情')}${isBase?'📍 ':''}${tag?tag.icon+' ':''}${r.source?'<span title="'+escHtml(r.source)+'">🌐</span> ':''}${escHtml(r.label)}${tag?`<br>${_labTagBadge(tag)} <span style="font-size:10px;color:var(--sub);font-weight:400;">Wilson 排名 ${rows.indexOf(r)+1}/${rows.length}</span>`:''}</td>
       <td>${s.n}</td>
       <td style="font-weight:700;color:${isBase?'var(--blue)':beat?'var(--green)':'var(--sub)'}">${pct(s.win_rate)}</td>
       <td>${pct(s.wilson_lb)}</td>
@@ -2095,11 +2142,10 @@ async function _renderLabUniverse(){
       ${years.map(y=>yrCell(r[ex][y],y)).join('')}
       <td class="${s.excess_return>0?'up':s.excess_return<0?'dn':''}">${ppTxt(s.excess_return)}</td>
       ${isMain?`<td style="font-size:11px;color:${vColor(r.verdict||'')}">${escHtml(r.verdict||'')}</td>`:''}
-    </tr>`;
+    </tr>${open?_labDetailRow(r.id,cols):''}`;
   };
-  const cols=7+years.length+(isMain?1:0);
   h+=_labGroupRow('▼ 現行閘門＋比較基準',cols)+rows.filter(pinned).map(rowHtml).join('')
-    +_labGroupRow('▼ 其他候選條件（依 Wilson 下界排序）',cols)+rows.filter(r=>!pinned(r)).map(rowHtml).join('');
+    +_labGroupRow('▼ 其他候選條件（依 Wilson 下界排序）',cols)+rows.filter(r=>!pinned(r)&&_labInGroup(r.id)).map(rowHtml).join('');
   h+=`</table>
     <div style="font-size:11px;color:var(--sub);padding:8px 4px 2px;line-height:1.7;">
       判定依回測標準：① Wilson 95% 下界 &gt; 基準勝率 ② ${years.join('、')} 各自勝過同年基準 ③ vs 0050 超額報酬 &gt; 0；樣本 &lt;${u.min_n||20} 不判定（淡色）。
@@ -3110,7 +3156,7 @@ async function _fillEntryBt(){
   const vs=s.excess_return==null?'':`・vs 0050 ${s.excess_return>0?'+':''}${s.excess_return.toFixed(1)}pp`;
   const std=labStandards(s, base);
   const html=`<span style="color:var(--sub)">（回測勝率 ${Math.round(s.win_rate*100)}%・平均 ${s.avg_ret>0?'+':''}${s.avg_ret}%${vs}）</span>`
-    +(!std.fails.length?'':` <span style="color:var(--yellow)" title="${escHtml(std.label)}，詳見策略實驗室">⚠️ 未過回測標準</span>`);
+    +(!std.few&&!std.fails.length?'':` <span style="color:var(--yellow)" title="${escHtml(std.label)}，詳見策略實驗室">⚠️ ${std.few?'樣本不足':'未過回測標準'}</span>`);
   document.querySelectorAll('.es-bt').forEach(el=>{ el.innerHTML=html; });
 }
 
