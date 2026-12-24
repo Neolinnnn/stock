@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))  # indicators package
 import pandas as pd
 from datafeed import finmind_fetch
 from indicators.stock_analyzer import analyze_stock
-from backtest_entry_lab import wilson_lb
+from engine import wilson_lb
 
 # ── 設定 ─────────────────────────────────────────────────────────────────────
 RANGE_START = '20250601'

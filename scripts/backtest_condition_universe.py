@@ -10,7 +10,7 @@ entry_lab 只在 qualified 清單出現的日子測過濾器，而該清單 2025
 規則（與 entry_lab / breakout_lab 一致）：
 - 特徵：entry_lab.build_features，嚴格只用 ≤ 訊號日資料（無前視偏差）
 - 進場：訊號日次日開盤；同股未出場不重複進場（各出場策略各自判定）
-- 出場：TP18/SL15（主）、追蹤停損 15%；最長 60 日
+- 出場：TP18/SL15（主）、追蹤停損 15%；最長 60 日；由 engine 計算，與回測頁同一套
 - 基準 BASE：無條件（未持倉即進場）＝同一追蹤池、隨機時點進場
 - 價格先經 regime_exit_analysis.clean_ohlcv 濾掉 0 價缺口列，避免停損被假觸發成 −100%
 
@@ -33,10 +33,11 @@ import pandas as pd
 
 from backtest_breakout_lab import load_universe
 from backtest_entry_lab import (
-    FILTER_SOURCES, FILTERS, build_features, compute_indicators, fetch_chip,
-    fetch_ohlcv, get_entry, load_benchmark, sim_tpsl, sim_trailing, summarize,
+    EXITS as LAB_EXITS, FILTER_SOURCES, FILTERS, build_features, compute_indicators, fetch_chip,
+    fetch_ohlcv, load_benchmark, to_bars,
 )
 from datafeed import fallback_note
+from engine import simulate, summarize
 from regime_exit_analysis import clean_ohlcv
 
 SIGNAL_START = '20250101'
@@ -44,10 +45,7 @@ YEARS = ('2025', '2026')
 MIN_N = 20                        # 樣本低於此數不判定
 SKIP = {'SECTOR', 'CV1'}          # 需 qualified 清單欄位
 INST_IDS = {'TRUST10', 'TRUST3', 'INST3'}   # 需分法人籌碼（fetch_chip 的 trust/dealer 欄）
-EXITS = {
-    'TP18SL15': lambda df, d, p: sim_tpsl(df, d, p, 0.18, 0.15),
-    'TRAIL15': lambda df, d, p: sim_trailing(df, d, p, 0.15),
-}
+EXITS = {ex: LAB_EXITS[ex] for ex in ('TP18SL15', 'TRAIL15')}
 
 
 def stock_features(df: pd.DataFrame, chip: pd.DataFrame, taiex: pd.DataFrame) -> dict:
@@ -61,48 +59,31 @@ def stock_features(df: pd.DataFrame, chip: pd.DataFrame, taiex: pd.DataFrame) ->
     return out
 
 
-def run_filter(fn, feats: dict, ohlcv_map: dict, bench, ex: str, memo: dict) -> list[dict]:
-    """條件 fn 在全池逐日觸發，同股未出場不重複進場。回傳 summarize 的輸入。
-    memo 以 (股票, 訊號日, 出場策略) 快取出場模擬，各條件共用。"""
-    trades = []
-    for sid, fdays in feats.items():
-        df = ohlcv_map[sid]
-        busy_until = ''
-        for d, f in fdays.items():          # 依日期遞增（build 時即按序插入）
-            if d < busy_until or not fn(f, {}):
-                continue
-            key = (sid, d, ex)
-            if key not in memo:
-                entry_date, entry_price = get_entry(df, d)
-                res = EXITS[ex](df, entry_date, entry_price) if entry_date and entry_price else None
-                memo[key] = (entry_date, res)
-            entry_date, res = memo[key]
-            if entry_date is None:
-                continue
-            busy_until = res['exit'] if res else '99999999'   # 未結算＝持有至今
-            trades.append({'date': d, 'result': res,
-                           'bench': bench.ret_pct(entry_date, res['exit']) if res else None})
-    return trades
+def run_filter(fn, feats: dict, bars: dict, bench, ex: str) -> list[dict]:
+    """條件 fn 在全池逐日觸發的交易；同股未賣出前不重複進場。"""
+    signals = [{'date': d, 'stock_id': sid, 'stock_name': sid}
+               for sid, days in feats.items() for d, f in days.items() if fn(f, {})]
+    return simulate(signals, bars, EXITS[ex], bench)['trades']
 
 
 def evaluate(trades: list[dict]) -> dict:
-    """全期與分年統計。"""
+    """全期與分年（依訊號日）統計。"""
     return {'all': summarize(trades),
-            **{y: summarize([t for t in trades if t['date'][:4] == y]) for y in YEARS}}
+            **{y: summarize([t for t in trades if t['signal_date'][:4] == y]) for y in YEARS}}
 
 
 def verdict(st: dict, base: dict) -> str:
     """依三項回測標準判定（只看主出場 TP18SL15）。"""
     s = st['all']
-    if s.get('n', 0) < MIN_N:
+    if s['n'] < MIN_N:
         return '樣本不足'
     fails = []
     if s['wilson_lb'] <= base['all']['win_rate']:
         fails.append('①Wilson')
     for y in YEARS:
-        if not st[y].get('n') or st[y]['win_rate'] <= base[y].get('win_rate', 0):
+        if not st[y]['n'] or st[y]['win_rate'] <= (base[y]['win_rate'] or 0):
             fails.append(f'②{y}')
-    if 'excess_return' not in s:
+    if s['excess_return'] is None:
         return '❌ ' + '、'.join(fails) if fails else '⚠️ ①②過，0050 未判定'
     if s['excess_return'] <= 0:
         fails.append('③0050')
@@ -114,11 +95,11 @@ def _pct(v):
 
 
 def _yr(s):
-    return f"{s['win_rate']:.0%}（{s['n']}）" if s.get('n') else '—'
+    return f"{s['win_rate']:.0%}（{s['n']}）" if s['n'] else '—'
 
 
 def _vs(s):
-    return f"{s['excess_return']:+.2f}pp" if 'excess_return' in s else '—'
+    return '—' if s['excess_return'] is None else f"{s['excess_return']:+.2f}pp"
 
 
 def render_md(rows: list[dict], meta: dict) -> str:
@@ -143,7 +124,7 @@ def render_md(rows: list[dict], meta: dict) -> str:
     ]
     for r in rows:
         s = r['TP18SL15']['all']
-        if not s.get('n'):
+        if not s['n']:
             why = '缺分法人籌碼資料' if r['id'] in INST_IDS and not meta['inst_chip'] else '無觸發'
             lines.append(f"| {r['label']} | 0 | — | — | — | — | — | — | — | {why} |")
             continue
@@ -156,7 +137,7 @@ def render_md(rows: list[dict], meta: dict) -> str:
               '|------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|']
     for r in rows:
         s = r['TRAIL15']['all']
-        if s.get('n'):
+        if s['n']:
             lines.append(f"| {r['label']} | {s['n']} | {_pct(s['win_rate'])} | {s['avg_ret']:+.2f}% | "
                          f"{s['profit_factor']} | {_yr(r['TRAIL15']['2025'])} | "
                          f"{_yr(r['TRAIL15']['2026'])} | {_vs(s)} |")
@@ -175,14 +156,14 @@ def main():
     bench = load_benchmark(args.refresh)
     print(f'追蹤池 {len(universe)} 檔，計算特徵中…')
 
-    ohlcv_map, feats, missing, inst_chip = {}, {}, [], 0
+    bars, feats, missing, inst_chip = {}, {}, [], 0
     for n, sid in enumerate(universe, 1):
         df = clean_ohlcv(fetch_ohlcv(sid, args.refresh))
         if df.empty or len(df) < 80:
             missing.append(sid)
             continue
         df = compute_indicators(df)
-        ohlcv_map[sid] = df
+        bars[sid] = to_bars(df)
         chip = fetch_chip(sid, args.refresh)
         inst_chip += int(not chip.empty and chip['trust'].notna().any())
         feats[sid] = stock_features(df, chip, taiex)
@@ -191,24 +172,24 @@ def main():
     days = sorted({d for f in feats.values() for d in f})
     print(f'有效 {len(feats)} 檔、{len(days)} 個交易日（{days[0]}～{days[-1]}）')
 
-    memo, rows = {}, []
+    rows = []
     for fid, (label, fn) in FILTERS.items():
         if fid in SKIP:
             continue
         row = {'id': fid, 'label': '基準（無條件進場）' if fid == 'BASE' else label}
         for ex in EXITS:
-            row[ex] = evaluate(run_filter(fn, feats, ohlcv_map, bench, ex, memo))
+            row[ex] = evaluate(run_filter(fn, feats, bars, bench, ex))
         rows.append(row)
     base = next(r for r in rows if r['id'] == 'BASE')['TP18SL15']
     for r in rows:
         r['verdict'] = '（基準）' if r['id'] == 'BASE' else verdict(r['TP18SL15'], base)
-    rows.sort(key=lambda r: -(r['TP18SL15']['all'].get('wilson_lb') or -1))
+    rows.sort(key=lambda r: -(r['TP18SL15']['all']['wilson_lb'] or -1))
 
     print(f"\n{'條件':<26}{'樣本':>6}{'勝率':>6}{'Wilson':>8}{'平均%':>8}"
           f"{'2025':>12}{'2026':>12}{'vs0050':>9}  判定")
     for r in rows:
         s = r['TP18SL15']['all']
-        if s.get('n'):
+        if s['n']:
             print(f"{r['label']:<26}{s['n']:>6}{s['win_rate']:>6.0%}{s['wilson_lb']:>8.0%}"
                   f"{s['avg_ret']:>8.2f}{_yr(r['TP18SL15']['2025']):>12}{_yr(r['TP18SL15']['2026']):>12}"
                   f"{_vs(s):>9}  {r['verdict']}")

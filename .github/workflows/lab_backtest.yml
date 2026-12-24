@@ -27,6 +27,9 @@ on:
       - 'scripts/backtest_condition_universe.py'
       - 'scripts/sector_rotation_backtest.py'
       - 'scripts/backtest_market_exit.py'
+      - 'scripts/backtest_signal_lab.py'   # 大盤轉弱比較的選股訊號
+      - 'scripts/engine.py'
+      - 'scripts/rules.py'
       - 'scripts/price_adjust.py'
       - 'scripts/benchmark.py'
       - '.github/workflows/lab_backtest.yml'
@@ -123,7 +126,7 @@ jobs:
           pushed=false
           for i in 1 2 3; do
             # -X theirs：rebase 時 theirs 才是本 job 的 commit（ours 是 main），衝突時保留剛產出的結果
-            if git pull --rebase -X theirs origin main && git push; then pushed=true; break; fi
+            if git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push; then pushed=true; break; fi   # 在分支上手動跑時推回該分支
             git rebase --abort 2>/dev/null || true
             echo "Push 失敗，第 ${i} 次重試..."
             sleep $((i * 5))

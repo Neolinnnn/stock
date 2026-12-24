@@ -19,10 +19,9 @@ MA20，就永遠拿不到 BUY。本 lab 量化兩類放寬方案的實際績效�
   qualified  雙條件達標推薦：BUY + CV 三閘門 + 乖離MA10≤2% + 族群強勢
   gate       HYBRID 進場閘門：BUY + 大盤>MA60 + 收盤>MA5>MA20>MA60 + 族群強勢 + 乖離
 
-出場：HYBRID（PROFIT_TRIGGER/FLOOR/SL/TIMEOUT，與 position_tracker 同參數），
-另跑 TP18/SL15 作為穩健性對照。進場價＝訊號日次一交易日收盤（與正式流程一致）。
+出場：HYBRID（正式持倉規則），另跑 TP18/SL15 作為穩健性對照。進出場時點、成本與統計
+由 engine 計算，與回測頁同一套；統計欄名見 engine.summarize。
 
-報酬一律扣除來回交易成本（手續費 0.1425%×2 未折讓＋證交稅 0.3%）。
 同時持倉上限掃描另比較兩種名額分配順序（CV 夏普高→低＝現行／低→高），
 並以等權、每檔 1/上限 資金的組合權益曲線計算總報酬與最大回撤。
 
@@ -40,7 +39,8 @@ import types
 from pathlib import Path
 
 import rules
-from backtest_entry_lab import wilson_lb
+from benchmark import BENCH_ID, Benchmark
+from engine import portfolio, simulate, walk_forward
 
 ROOT = Path(__file__).parent.parent
 CACHE_DIR = ROOT / 'backtest_cache'
@@ -140,6 +140,8 @@ class Series:
         self.dates = [r['date'] for r in rows]
         self.close = _adjust_splits([r['close'] for r in rows])
         self.idx = {d: i for i, d in enumerate(self.dates)}
+        # engine 用的日 K：開盤價跟著收盤價一起還原
+        self.bars = {r['date']: {'open': r['open'] * c / r['close'], 'close': c} for r, c in zip(rows, self.close)}
         self.ma5 = sma(self.close, 5)
         self.ma10 = sma(self.close, 10)
         self.ma20 = sma(self.close, 20)
@@ -262,168 +264,29 @@ VARIANTS = {
 }
 
 
-# ── 出場模擬 ─────────────────────────────────────────────────────────────────
+# ── 回測（進出場與統計都由 engine 計算） ─────────────────────────────────────
 
-def _net(p: float, entry: float) -> float:
-    """扣除來回成本後的報酬率。"""
-    return p / entry - 1 - rules.ROUND_TRIP_COST_PCT / 100
-
-
-def sim_hybrid(s: Series, t: int) -> dict | None:
-    """HYBRID：訊號日 t → t+1 收盤進場，t+2 起逐日推進（同 position_tracker）。"""
-    e = t + 1
-    if e >= len(s.close):
-        return None
-    entry = s.close[e]
-    trigger, floor, stop = entry * (1 + rules.PROFIT_TRIGGER), entry * (1 + rules.PROFIT_FLOOR), entry * (1 - rules.PHASE1_SL)
-    phase, hwm, flat = 1, entry, 0
-    for u in range(e + 1, len(s.close)):
-        p = s.close[u]
-        if phase == 1:
-            if p <= stop:
-                return {'ret': _net(p, entry), 'days': u - e, 'why': 'SL', 'exit_i': u}
-            if p >= trigger:
-                phase, hwm, flat = 2, p, 0
-            continue
-        if p > hwm:
-            hwm, flat = p, 0
-        else:
-            flat += 1
-        if p <= floor:
-            return {'ret': _net(p, entry), 'days': u - e, 'why': 'FLOOR', 'exit_i': u}
-        if s.ma10[u] is not None and p < s.ma10[u]:
-            return {'ret': _net(p, entry), 'days': u - e, 'why': 'MA10', 'exit_i': u}
-        if flat >= rules.PHASE2_TIMEOUT:
-            return {'ret': _net(p, entry), 'days': u - e, 'why': 'TIME', 'exit_i': u}
-    return None   # 尚未結算
-
-
-def sim_tpsl(s: Series, t: int, tp=0.18, sl=0.15) -> dict | None:
-    e = t + 1
-    if e >= len(s.close):
-        return None
-    entry = s.close[e]
-    for u in range(e + 1, len(s.close)):
-        p = s.close[u]
-        if p >= entry * (1 + tp):
-            return {'ret': _net(p, entry), 'days': u - e, 'why': 'TP', 'exit_i': u}
-        if p <= entry * (1 - sl):
-            return {'ret': _net(p, entry), 'days': u - e, 'why': 'SL', 'exit_i': u}
-        if u - e >= 60:
-            return {'ret': _net(p, entry), 'days': u - e, 'why': 'MAX', 'exit_i': u}
-    return None
-
-
-EXITS = {'HYBRID': sim_hybrid, 'TP18SL15': sim_tpsl}
+EXITS = {'HYBRID': 'HYBRID', 'TP18SL15': 'TP18_SL15'}   # 輸出欄名 → engine 出場代號
 
 CAP_GRID = [6, 8, 10, 12, 15, 20, None]   # 同時持倉上限掃描格點（None=不設限）
 
 # 名額不足時的分配順序。現行 position_tracker 取 CV 夏普高者；但 2026-06 的
 # 賣出訊號研究發現 CV 夏普 ≥5 的過熱區長單多半虧損，高→低未必是對的方向，故並列比較。
 RANKERS = {
-    'sharpe_desc': ('CV夏普高→低（現行）', lambda sharpe: -sharpe),
-    'sharpe_asc':  ('CV夏普低→高',         lambda sharpe: sharpe),
+    'sharpe_desc': ('CV夏普高→低（現行）', lambda sharpe: sharpe),
+    'sharpe_asc':  ('CV夏普低→高',         lambda sharpe: -sharpe),
 }
 
 
-def portfolio_stats(taken: list[tuple], dates: list[str], cap: int | None) -> dict:
-    """等權組合的權益曲線：每檔配置 1/cap 資金，未用資金不計息、不複利。
-
-    taken：[(series, 進場索引 e, 出場模擬結果 r 或 None)]。持有期間以收盤價逐日評價，
-    出場日改記扣成本後的實現報酬，其後維持不變；未結算者評價到最後一根。
-    回傳 {'port_ret': 期末累計報酬%, 'port_dd': 最大回撤%}（與 summarize 的 total_ret＝逐筆報酬加總區分）；不設上限時無法定義權重，回傳空 dict。
-    """
-    if not cap or not dates:
-        return {}
-    pos = {d: i for i, d in enumerate(dates)}
-    n = len(dates)
-    marks = [0.0] * n        # 持有中部位的未實現損益
-    realized = [0.0] * n     # 出場當日入帳的實現損益（之後累加）
-    w = 1 / cap
-    for s, e, r in taken:
-        entry = s.close[e]
-        end = r['exit_i'] if r else len(s.close) - 1
-        for u in range(e, end):
-            i = pos.get(s.dates[u])
-            if i is not None:
-                marks[i] += (s.close[u] / entry - 1) * w
-        i_end = pos.get(s.dates[end])
-        if i_end is None:
-            continue
-        if r:
-            realized[i_end] += r['ret'] * w
-        else:
-            marks[i_end] += (s.close[end] / entry - 1) * w
-    acc, peak, max_dd, curve = 0.0, 1.0, 0.0, 1.0
-    for i in range(n):
-        acc += realized[i]
-        curve = 1 + acc + marks[i]
-        peak = max(peak, curve)
-        max_dd = min(max_dd, curve / peak - 1)
-    return {'port_ret': round((curve - 1) * 100, 1), 'port_dd': round(max_dd * 100, 1)}
-
-
-def simulate_capped(hits, cap: int | None, sim=sim_hybrid, rank: str = 'sharpe_desc',
-                    dates: list[str] | None = None) -> tuple[list[dict], float, dict]:
-    """逐日推進、受同時持倉上限約束的模擬。
-
-    回傳 (交易明細, 平均同時持倉數, 組合統計)。同日多檔候選時依 RANKERS[rank]
-    的順序搶占剩餘倉位；dates 為回放交易日軸，提供時才計算組合權益曲線。
-    """
+def simulate_capped(signals: list[dict], bars: dict, cap: int | None, dates: list[str], mid: str,
+                    bench: Benchmark, rank: str = 'sharpe_desc') -> dict:
+    """同時最多持有 cap 檔（None＝不設限）的統計；名額不足時依 RANKERS[rank] 由大到小分配。
+    不設上限時無法定義權重，不算投組報酬。"""
     key = RANKERS[rank][1]
-    by_date: dict[str, list] = {}
-    for d, s, t, sharpe in hits:
-        by_date.setdefault(d, []).append((sharpe, s, t))
-    trades, open_pos, taken = [], [], []      # open_pos: [(出場日, 個股代號)]
-    daily_open = []
-    for d in sorted(by_date):
-        open_pos = [x for x in open_pos if x[0] > d]
-        held = {sid for _, sid in open_pos}
-        for sharpe, s, t in sorted(by_date[d], key=lambda x: key(x[0])):
-            if s.id in held or t + 1 >= len(s.close):   # 最後一根的訊號次日才進場
-                continue
-            if cap is not None and len(open_pos) >= cap:
-                break
-            r = sim(s, t)
-            exit_date = s.dates[r['exit_i']] if r else '99999999'
-            open_pos.append((exit_date, s.id))
-            held.add(s.id)
-            taken.append((s, t + 1, r))
-            trades.append({'date': d, 'id': s.id, 'name': s.name, 'sector': s.sector,
-                           'sharpe': round(sharpe, 2),
-                           'ret': r['ret'] if r else None,
-                           'days': r['days'] if r else None,
-                           'why': r['why'] if r else 'OPEN'})
-        daily_open.append(len(open_pos))
-    avg_open = sum(daily_open) / len(daily_open) if daily_open else 0.0
-    port = portfolio_stats(taken, dates or [], cap)
-    return trades, round(avg_open, 1), port
-
-
-# ── 統計 ─────────────────────────────────────────────────────────────────────
-
-def summarize(trades: list[dict]) -> dict:
-    settled = [t for t in trades if t.get('ret') is not None]
-    if not settled:
-        return {'n': 0, 'n_open': len(trades)}
-    rets = [t['ret'] for t in settled]
-    wins = sum(1 for r in rets if r > 0)
-    gains = sum(r for r in rets if r > 0)
-    losses = -sum(r for r in rets if r <= 0)
-    srt = sorted(rets)
-    return {
-        'n': len(settled),
-        'n_open': len(trades) - len(settled),
-        'win_rate': round(wins / len(settled) * 100, 1),
-        'wilson_lb': round(wilson_lb(wins, len(settled)) * 100, 1),
-        'avg_ret': round(sum(rets) / len(rets) * 100, 2),
-        'median_ret': round(srt[len(srt) // 2] * 100, 2),
-        'profit_factor': round(gains / losses, 2) if losses > 0 else 99.0,
-        'total_ret': round(sum(rets) * 100, 1),
-        'avg_days': round(sum(t['days'] for t in settled) / len(settled), 1),
-        'worst': round(min(rets) * 100, 2),
-        'best': round(max(rets) * 100, 2),
-    }
+    trades = simulate([{**s, 'sharpe': key(s['sharpe'])} for s in signals], bars, 'HYBRID', bench, cap)['trades']
+    held = sum(t['entry_date'] <= d < (t['exit_date'] or '99999999') for t in trades for d in dates)
+    return {**walk_forward(trades, mid), 'avg_open': round(held / len(dates), 1),
+            **(portfolio(trades, bars, dates, cap) if cap else {})}
 
 
 # ── 主流程 ───────────────────────────────────────────────────────────────────
@@ -451,6 +314,8 @@ def main():
     taiex_ma60 = sma(taiex_close, rules.TAIEX_MA_DAYS)
     taiex_bull = {r['date']: (taiex_ma60[i] is not None and taiex_close[i] > taiex_ma60[i])
                   for i, r in enumerate(taiex_rows)}
+    bars = {s.id: s.bars for s in stocks}
+    bench = Benchmark({r['date']: r for r in fetch_ohlcv(BENCH_ID, args.refresh)})
     print(f'  共 {len(stocks)} 檔')
 
     # 交易日軸 + 每日族群強弱（族群平均 20 日報酬 > 3%）
@@ -483,7 +348,7 @@ def main():
                     raw_hits.append((d, s, t))
 
         # 閘門判定一次算完，乖離門檻留到掃描時才比較
-        passed: list[tuple] = []   # (date, series, t, bias, qualified_ok, gate_ok)
+        passed: list[tuple] = []   # (engine 訊號, bias, qualified_ok, gate_ok)
         for d, s, t in raw_hits:
             sharpe, win, dd = s.cv(t)
             if sharpe < 0:                                  # analyze_stock：CV 夏普<0 降 HOLD
@@ -493,61 +358,37 @@ def main():
                 continue
             strong = s.sector in sector_strong[d]
             cv = {'signal': 'BUY', 'cv_sharpe': sharpe, 'cv_win_rate': win, 'cv_max_dd': dd}
-            passed.append((d, s, t, rules.bias_ma10(c, ma10),
+            passed.append(({'date': d, 'stock_id': s.id, 'stock_name': s.name, 'sharpe': sharpe},
+                           rules.bias_ma10(c, ma10),
                            rules.passes_dual_filter(cv) and strong,
-                           bool(taiex_bull.get(d)) and c > ma5 > ma20 > ma60 and strong,
-                           sharpe))
+                           bool(taiex_bull.get(d)) and c > ma5 > ma20 > ma60 and strong))
 
         results[key] = {'label': label, 'raw_signals': len(raw_hits), 'bias': {}}
         for bias_cap in BIAS_GRID:
             picks = {
-                'qualified': [(d, s, t) for d, s, t, b, q, g, sh in passed if q and b <= bias_cap],
-                'gate':      [(d, s, t) for d, s, t, b, q, g, sh in passed if g and b <= bias_cap],
+                'qualified': [s for s, b, q, g in passed if q and b <= bias_cap],
+                'gate':      [s for s, b, q, g in passed if g and b <= bias_cap],
             }
             tracks = {}
             for track, hits in picks.items():
-                for exit_name, sim in EXITS.items():
-                    trades, busy = [], {}   # busy[sid] = 出場前不得重複進場
-                    for d, s, t in sorted(hits, key=lambda x: (x[0], x[1].id)):
-                        if busy.get(s.id, -1) >= t:
-                            continue
-                        r = sim(s, t)
-                        busy[s.id] = r['exit_i'] if r else len(s.close)
-                        trades.append({'date': d, 'id': s.id, 'name': s.name, 'sector': s.sector,
-                                       'ret': r['ret'] if r else None,
-                                       'days': r['days'] if r else None,
-                                       'why': r['why'] if r else 'OPEN'})
-                    tracks[f'{track}/{exit_name}'] = {
-                        'all': summarize(trades),
-                        'first_half': summarize([x for x in trades if x['date'] < mid]),
-                        'second_half': summarize([x for x in trades if x['date'] >= mid]),
-                        'trades': trades,
-                    }
+                for exit_name, rule in EXITS.items():
+                    trades = simulate(hits, bars, rule, bench)['trades']
+                    tracks[f'{track}/{exit_name}'] = {**walk_forward(trades, mid), 'trades': trades}
             results[key]['bias'][f'{bias_cap:g}'] = tracks
             if bias_cap == rules.MAX_BIAS_MA10:
-                gate_hits = [(d, s, t, sh) for d, s, t, b, q, g, sh in passed
-                             if g and b <= bias_cap]
                 # 'cap' 維持現行排序（相容舊欄位）；'cap_rank' 為各排序方式的完整比較
                 results[key]['cap'], results[key]['cap_rank'] = {}, {}
                 for rank in RANKERS:
                     results[key]['cap_rank'][rank] = {}
                     for cap in CAP_GRID:
-                        tr, avg_open, port = simulate_capped(gate_hits, cap, rank=rank,
-                                                             dates=all_dates)
-                        row = {
-                            **summarize(tr), 'avg_open': avg_open, **port,
-                            'first_half': summarize([x for x in tr if x['date'] < mid]),
-                            'second_half': summarize([x for x in tr if x['date'] >= mid]),
-                        }
+                        row = simulate_capped(picks['gate'], bars, cap, all_dates, mid, bench, rank)
                         results[key]['cap_rank'][rank][str(cap)] = row
                         if rank == 'sharpe_desc':
                             results[key]['cap'][str(cap)] = row
-            g = tracks['gate/HYBRID']['all']
-            q = tracks['qualified/HYBRID']['all']
-            print(f"  {key:8s} 乖離≤{bias_cap:>3g}%｜qualified {q.get('n', 0):3d} 筆 "
-                  f"勝率 {q.get('win_rate', 0):4.1f}% PF {q.get('profit_factor', 0):4.2f}"
-                  f"｜gate {g.get('n', 0):3d} 筆 勝率 {g.get('win_rate', 0):4.1f}% "
-                  f"PF {g.get('profit_factor', 0):4.2f}")
+            q, g = tracks['qualified/HYBRID'], tracks['gate/HYBRID']
+            print(f"  {key:8s} 乖離≤{bias_cap:>3g}%｜" + '｜'.join(
+                f"{name} {x['n']:3d} 筆 勝率 {x['win_rate'] or 0:.1%} PF {x['profit_factor'] or 0:4.2f}"
+                for name, x in (('qualified', q), ('gate', g))))
 
     out = ROOT / 'docs' / 'signal_lab.json'
     out.write_text(json.dumps({

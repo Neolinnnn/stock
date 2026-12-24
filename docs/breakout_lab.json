@@ -1,17 +1,17 @@
 {
- "generated_at": "2026-12-23 18:51",
+ "generated_at": "2026-12-24 01:19",
  "rules": {
   "gate": "TAIEX > MA60",
   "breakout": "收盤創20日新高",
   "volume": "量比 ≥ 1.5",
   "chip": "法人5日淨買超 > 0",
   "structure": "收盤>MA20、MA20上揚、乖離≤10%",
-  "exit": "追蹤停損15%（硬停損-20%、最長60日）"
+  "exit": "追蹤停損15%（最長60日）"
  },
  "period": {
   "start": "20250101",
-  "signals": 281,
-  "wf_split": "20251008",
+  "signals": 280,
+  "wf_split": "20251009",
   "universe": 104
  },
  "benchmark": {
@@ -21,250 +21,295 @@
   "return_pct": 76.98
  },
  "exits": {
-  "TRAIL15": {
-   "n": 281,
-   "win_rate": 0.5196,
-   "wilson_lb": 0.4613,
-   "avg_ret": 14.92,
-   "median_ret": 1.93,
-   "profit_factor": 3.45,
-   "expectancy": 14.92,
-   "avg_days": 39.9,
-   "worst": -27.63,
-   "best": 194.57,
-   "bench_n": 281,
-   "bench_avg_return": 7.54,
-   "excess_return": 6.79,
-   "beat_rate": 0.4164,
+  "TP18SL15": {
+   "n": 294,
+   "wins": 171,
+   "losses": 123,
+   "win_rate": 0.5816,
+   "wilson_lb": 0.5245,
+   "avg_ret": 5.14,
+   "median_ret": 15.99,
+   "profit_factor": 1.72,
+   "worst": -30.52,
+   "best": 39.98,
+   "avg_days": 30.9,
+   "open_count": 0,
+   "avg_ret_with_open": 5.14,
+   "bench_n": 294,
+   "bench_avg_return": 4.92,
+   "excess_return": 0.23,
+   "beat_rate": 0.517,
    "wf_front": {
-    "n": 141,
-    "win_rate": 0.539,
-    "wilson_lb": 0.4568,
-    "avg_ret": 14.07,
-    "median_ret": 7.69,
-    "profit_factor": 3.29,
-    "expectancy": 14.07,
-    "avg_days": 47.1,
-    "worst": -27.63,
-    "best": 194.57,
-    "bench_n": 141,
-    "bench_avg_return": 7.4,
-    "excess_return": 6.08,
-    "beat_rate": 0.4326
+    "n": 152,
+    "wins": 88,
+    "losses": 64,
+    "win_rate": 0.5789,
+    "wilson_lb": 0.4995,
+    "avg_ret": 4.39,
+    "median_ret": 13.88,
+    "profit_factor": 1.64,
+    "worst": -30.52,
+    "best": 35.83,
+    "avg_days": 35.5,
+    "open_count": 0,
+    "avg_ret_with_open": 4.39,
+    "bench_n": 152,
+    "bench_avg_return": 4.83,
+    "excess_return": -0.44,
+    "beat_rate": 0.5066
    },
    "wf_back": {
-    "n": 140,
-    "win_rate": 0.5,
-    "wilson_lb": 0.4183,
-    "avg_ret": 15.77,
-    "median_ret": 0.79,
-    "profit_factor": 3.62,
-    "expectancy": 15.77,
-    "avg_days": 32.7,
-    "worst": -26.91,
-    "best": 165.1,
-    "bench_n": 140,
-    "bench_avg_return": 7.68,
-    "excess_return": 7.51,
-    "beat_rate": 0.4
+    "n": 142,
+    "wins": 83,
+    "losses": 59,
+    "win_rate": 0.5845,
+    "wilson_lb": 0.5023,
+    "avg_ret": 5.95,
+    "median_ret": 17.87,
+    "profit_factor": 1.81,
+    "worst": -27.86,
+    "best": 39.98,
+    "avg_days": 26.0,
+    "open_count": 0,
+    "avg_ret_with_open": 5.95,
+    "bench_n": 142,
+    "bench_avg_return": 5.01,
+    "excess_return": 0.94,
+    "beat_rate": 0.5282
    }
   },
-  "TP18SL15": {
-   "n": 281,
-   "win_rate": 0.5836,
-   "wilson_lb": 0.5252,
-   "avg_ret": 5.45,
-   "median_ret": 18.23,
-   "profit_factor": 1.85,
-   "expectancy": 5.45,
-   "avg_days": 29.7,
-   "worst": -22.36,
-   "best": 29.45,
-   "bench_n": 281,
-   "bench_avg_return": 4.74,
-   "excess_return": 0.13,
-   "beat_rate": 0.5552,
+  "TRAIL15": {
+   "n": 280,
+   "wins": 145,
+   "losses": 135,
+   "win_rate": 0.5179,
+   "wilson_lb": 0.4595,
+   "avg_ret": 14.68,
+   "median_ret": 1.15,
+   "profit_factor": 3.3,
+   "worst": -30.09,
+   "best": 208.53,
+   "avg_days": 40.3,
+   "open_count": 0,
+   "avg_ret_with_open": 14.68,
+   "bench_n": 280,
+   "bench_avg_return": 7.62,
+   "excess_return": 7.07,
+   "beat_rate": 0.4214,
    "wf_front": {
-    "n": 141,
-    "win_rate": 0.5745,
-    "wilson_lb": 0.4919,
-    "avg_ret": 5.01,
-    "median_ret": 18.02,
-    "profit_factor": 1.82,
-    "expectancy": 5.01,
-    "avg_days": 35.0,
-    "worst": -22.36,
-    "best": 28.94,
-    "bench_n": 141,
-    "bench_avg_return": 4.72,
-    "excess_return": -0.29,
-    "beat_rate": 0.5816
+    "n": 143,
+    "wins": 78,
+    "losses": 65,
+    "win_rate": 0.5455,
+    "wilson_lb": 0.4637,
+    "avg_ret": 14.98,
+    "median_ret": 7.33,
+    "profit_factor": 3.38,
+    "worst": -30.09,
+    "best": 208.53,
+    "avg_days": 47.6,
+    "open_count": 0,
+    "avg_ret_with_open": 14.98,
+    "bench_n": 143,
+    "bench_avg_return": 7.51,
+    "excess_return": 7.46,
+    "beat_rate": 0.4685
    },
    "wf_back": {
-    "n": 140,
-    "win_rate": 0.5929,
-    "wilson_lb": 0.51,
-    "avg_ret": 5.89,
-    "median_ret": 18.53,
-    "profit_factor": 1.88,
-    "expectancy": 5.89,
-    "avg_days": 24.5,
-    "worst": -22.32,
-    "best": 29.45,
-    "bench_n": 140,
-    "bench_avg_return": 4.75,
-    "excess_return": 0.55,
-    "beat_rate": 0.5286
+    "n": 137,
+    "wins": 67,
+    "losses": 70,
+    "win_rate": 0.4891,
+    "wilson_lb": 0.4068,
+    "avg_ret": 14.38,
+    "median_ret": -2.8,
+    "profit_factor": 3.22,
+    "worst": -27.5,
+    "best": 165.78,
+    "avg_days": 32.6,
+    "open_count": 0,
+    "avg_ret_with_open": 14.38,
+    "bench_n": 137,
+    "bench_avg_return": 7.72,
+    "excess_return": 6.66,
+    "beat_rate": 0.3723
    }
   },
   "MA5HALF": {
-   "n": 281,
-   "win_rate": 0.4235,
-   "wilson_lb": 0.3671,
-   "avg_ret": 2.7,
-   "median_ret": -0.91,
-   "profit_factor": 2.24,
-   "expectancy": 2.7,
-   "avg_days": 8.9,
-   "worst": -18.35,
-   "best": 83.85,
-   "bench_n": 281,
-   "bench_avg_return": 1.64,
-   "excess_return": 0.48,
-   "beat_rate": 0.3559,
+   "n": 450,
+   "wins": 162,
+   "losses": 288,
+   "win_rate": 0.36,
+   "wilson_lb": 0.317,
+   "avg_ret": 1.69,
+   "median_ret": -1.96,
+   "profit_factor": 1.62,
+   "worst": -18.94,
+   "best": 143.09,
+   "avg_days": 8.6,
+   "open_count": 0,
+   "avg_ret_with_open": 1.69,
+   "bench_n": 448,
+   "bench_avg_return": 1.51,
+   "excess_return": 0.21,
+   "beat_rate": 0.3237,
    "wf_front": {
-    "n": 141,
-    "win_rate": 0.4326,
-    "wilson_lb": 0.3537,
-    "avg_ret": 2.31,
-    "median_ret": -1.05,
-    "profit_factor": 2.14,
-    "expectancy": 2.31,
-    "avg_days": 9.2,
-    "worst": -9.21,
-    "best": 78.1,
-    "bench_n": 141,
-    "bench_avg_return": 1.12,
-    "excess_return": 0.6,
-    "beat_rate": 0.3759
+    "n": 236,
+    "wins": 78,
+    "losses": 158,
+    "win_rate": 0.3305,
+    "wilson_lb": 0.2736,
+    "avg_ret": 1.46,
+    "median_ret": -1.97,
+    "profit_factor": 1.55,
+    "worst": -13.01,
+    "best": 143.09,
+    "avg_days": 8.6,
+    "open_count": 0,
+    "avg_ret_with_open": 1.46,
+    "bench_n": 234,
+    "bench_avg_return": 1.23,
+    "excess_return": 0.3,
+    "beat_rate": 0.3077
    },
    "wf_back": {
-    "n": 140,
-    "win_rate": 0.4143,
-    "wilson_lb": 0.336,
-    "avg_ret": 3.09,
-    "median_ret": -0.84,
-    "profit_factor": 2.33,
-    "expectancy": 3.09,
-    "avg_days": 8.6,
-    "worst": -18.35,
-    "best": 83.85,
-    "bench_n": 140,
-    "bench_avg_return": 2.16,
-    "excess_return": 0.35,
-    "beat_rate": 0.3357
+    "n": 214,
+    "wins": 84,
+    "losses": 130,
+    "win_rate": 0.3925,
+    "wilson_lb": 0.3295,
+    "avg_ret": 1.94,
+    "median_ret": -1.96,
+    "profit_factor": 1.69,
+    "worst": -18.94,
+    "best": 83.26,
+    "avg_days": 8.5,
+    "open_count": 0,
+    "avg_ret_with_open": 1.94,
+    "bench_n": 214,
+    "bench_avg_return": 1.82,
+    "excess_return": 0.12,
+    "beat_rate": 0.3411
    }
   }
  },
  "pool_split": {
   "before": {
-   "TRAIL15": {
-    "n": 242,
-    "win_rate": 0.5785,
-    "wilson_lb": 0.5155,
-    "avg_ret": 19.1,
-    "median_ret": 9.38,
-    "profit_factor": 4.75,
-    "expectancy": 19.1,
-    "avg_days": 42.7,
-    "worst": -27.63,
-    "best": 194.57,
-    "bench_n": 242,
-    "bench_avg_return": 9.82,
-    "excess_return": 8.7,
-    "beat_rate": 0.438
-   },
    "TP18SL15": {
-    "n": 242,
-    "win_rate": 0.6529,
-    "wilson_lb": 0.5909,
-    "avg_ret": 8.23,
-    "median_ret": 18.51,
-    "profit_factor": 2.63,
-    "expectancy": 8.23,
-    "avg_days": 30.9,
-    "worst": -22.36,
-    "best": 29.45,
-    "bench_n": 242,
-    "bench_avg_return": 6.71,
-    "excess_return": 0.93,
-    "beat_rate": 0.6116
+    "n": 255,
+    "wins": 165,
+    "losses": 90,
+    "win_rate": 0.6471,
+    "wilson_lb": 0.5866,
+    "avg_ret": 8.09,
+    "median_ret": 17.86,
+    "profit_factor": 2.45,
+    "worst": -30.52,
+    "best": 39.98,
+    "avg_days": 32.1,
+    "open_count": 0,
+    "avg_ret_with_open": 8.09,
+    "bench_n": 255,
+    "bench_avg_return": 6.98,
+    "excess_return": 1.11,
+    "beat_rate": 0.5647
+   },
+   "TRAIL15": {
+    "n": 241,
+    "wins": 139,
+    "losses": 102,
+    "win_rate": 0.5768,
+    "wilson_lb": 0.5137,
+    "avg_ret": 18.95,
+    "median_ret": 8.9,
+    "profit_factor": 4.54,
+    "worst": -30.09,
+    "best": 208.53,
+    "avg_days": 43.1,
+    "open_count": 0,
+    "avg_ret_with_open": 18.95,
+    "bench_n": 241,
+    "bench_avg_return": 9.96,
+    "excess_return": 8.99,
+    "beat_rate": 0.4523
    },
    "MA5HALF": {
-    "n": 242,
-    "win_rate": 0.4339,
-    "wilson_lb": 0.373,
-    "avg_ret": 3.22,
-    "median_ret": -0.87,
-    "profit_factor": 2.54,
-    "expectancy": 3.22,
-    "avg_days": 9.2,
-    "worst": -11.38,
-    "best": 83.85,
-    "bench_n": 242,
-    "bench_avg_return": 2.08,
-    "excess_return": 0.55,
-    "beat_rate": 0.3595
+    "n": 398,
+    "wins": 150,
+    "losses": 248,
+    "win_rate": 0.3769,
+    "wilson_lb": 0.3307,
+    "avg_ret": 2.11,
+    "median_ret": -1.89,
+    "profit_factor": 1.8,
+    "worst": -18.19,
+    "best": 143.09,
+    "avg_days": 8.8,
+    "open_count": 0,
+    "avg_ret_with_open": 2.11,
+    "bench_n": 396,
+    "bench_avg_return": 1.85,
+    "excess_return": 0.31,
+    "beat_rate": 0.3232
    }
   },
   "after": {
-   "TRAIL15": {
-    "n": 39,
-    "win_rate": 0.1538,
-    "wilson_lb": 0.0725,
-    "avg_ret": -11.04,
-    "median_ret": -12.86,
-    "profit_factor": 0.1,
-    "expectancy": -11.04,
-    "avg_days": 22.8,
-    "worst": -26.91,
-    "best": 20.41,
-    "bench_n": 39,
-    "bench_avg_return": -6.61,
-    "excess_return": -5.02,
-    "beat_rate": 0.2821
-   },
    "TP18SL15": {
     "n": 39,
+    "wins": 6,
+    "losses": 33,
     "win_rate": 0.1538,
     "wilson_lb": 0.0725,
-    "avg_ret": -11.8,
-    "median_ret": -16.52,
-    "profit_factor": 0.2,
-    "expectancy": -11.8,
-    "avg_days": 22.6,
-    "worst": -22.32,
-    "best": 28.24,
+    "avg_ret": -14.15,
+    "median_ret": -17.98,
+    "profit_factor": 0.17,
+    "worst": -27.86,
+    "best": 27.41,
+    "avg_days": 23.1,
+    "open_count": 0,
+    "avg_ret_with_open": -14.15,
     "bench_n": 39,
-    "bench_avg_return": -7.5,
-    "excess_return": -4.89,
+    "bench_avg_return": -8.59,
+    "excess_return": -5.56,
     "beat_rate": 0.2051
    },
-   "MA5HALF": {
+   "TRAIL15": {
     "n": 39,
-    "win_rate": 0.359,
-    "wilson_lb": 0.2274,
-    "avg_ret": -0.51,
-    "median_ret": -1.78,
-    "profit_factor": 0.81,
-    "expectancy": -0.51,
-    "avg_days": 6.9,
-    "worst": -18.35,
-    "best": 38.94,
+    "wins": 6,
+    "losses": 33,
+    "win_rate": 0.1538,
+    "wilson_lb": 0.0725,
+    "avg_ret": -11.65,
+    "median_ret": -13.44,
+    "profit_factor": 0.09,
+    "worst": -27.5,
+    "best": 22.12,
+    "avg_days": 22.9,
+    "open_count": 0,
+    "avg_ret_with_open": -11.65,
     "bench_n": 39,
-    "bench_avg_return": -1.11,
-    "excess_return": 0.01,
-    "beat_rate": 0.3333
+    "bench_avg_return": -6.84,
+    "excess_return": -4.82,
+    "beat_rate": 0.2308
+   },
+   "MA5HALF": {
+    "n": 52,
+    "wins": 12,
+    "losses": 40,
+    "win_rate": 0.2308,
+    "wilson_lb": 0.1372,
+    "avg_ret": -1.53,
+    "median_ret": -2.6,
+    "profit_factor": 0.54,
+    "worst": -18.94,
+    "best": 38.36,
+    "avg_days": 6.5,
+    "open_count": 0,
+    "avg_ret_with_open": -1.53,
+    "bench_n": 52,
+    "bench_avg_return": -1.02,
+    "excess_return": -0.5,
+    "beat_rate": 0.3269
    }
   }
  },
@@ -276,7 +321,7 @@
    "entry_price": 136.39,
    "vol_ratio": 2.64,
    "chip5": 1356378.0,
-   "ret_pct": -15.01,
+   "ret_pct": -15.594,
    "exit_date": "20250401",
    "days": 52,
    "why": "TRAIL"
@@ -288,7 +333,7 @@
    "entry_price": 1117.77,
    "vol_ratio": 2.21,
    "chip5": 18643861.0,
-   "ret_pct": -14.78,
+   "ret_pct": -15.368,
    "exit_date": "20250312",
    "days": 38,
    "why": "TRAIL"
@@ -300,7 +345,7 @@
    "entry_price": 106.52,
    "vol_ratio": 2.39,
    "chip5": 3725683.0,
-   "ret_pct": -21.3,
+   "ret_pct": -21.881,
    "exit_date": "20250331",
    "days": 51,
    "why": "TRAIL"
@@ -312,7 +357,7 @@
    "entry_price": 110.73,
    "vol_ratio": 2.37,
    "chip5": 152917.0,
-   "ret_pct": -15.33,
+   "ret_pct": -15.915,
    "exit_date": "20250122",
    "days": 11,
    "why": "TRAIL"
@@ -324,7 +369,7 @@
    "entry_price": 578.64,
    "vol_ratio": 1.77,
    "chip5": 3310706.0,
-   "ret_pct": -5.56,
+   "ret_pct": -6.149,
    "exit_date": "20250313",
    "days": 38,
    "why": "TRAIL"
@@ -336,7 +381,7 @@
    "entry_price": 1434.48,
    "vol_ratio": 2.13,
    "chip5": 4808395.0,
-   "ret_pct": -16.33,
+   "ret_pct": -16.918,
    "exit_date": "20250408",
    "days": 54,
    "why": "TRAIL"
@@ -348,7 +393,7 @@
    "entry_price": 167.1,
    "vol_ratio": 2.75,
    "chip5": 13537884.0,
-   "ret_pct": -10.0,
+   "ret_pct": -10.585,
    "exit_date": "20250317",
    "days": 40,
    "why": "TRAIL"
@@ -360,7 +405,7 @@
    "entry_price": 102.75,
    "vol_ratio": 2.47,
    "chip5": 147878.0,
-   "ret_pct": -17.75,
+   "ret_pct": -18.333,
    "exit_date": "20250408",
    "days": 54,
    "why": "TRAIL"
@@ -372,7 +417,7 @@
    "entry_price": 99.69,
    "vol_ratio": 3.33,
    "chip5": 10930448.0,
-   "ret_pct": -10.74,
+   "ret_pct": -11.325,
    "exit_date": "20250401",
    "days": 44,
    "why": "TRAIL"
@@ -384,7 +429,7 @@
    "entry_price": 493.6,
    "vol_ratio": 1.55,
    "chip5": 5585580.0,
-   "ret_pct": -12.68,
+   "ret_pct": -13.269,
    "exit_date": "20250409",
    "days": 41,
    "why": "TRAIL"
@@ -396,7 +441,7 @@
    "entry_price": 57.98,
    "vol_ratio": 1.52,
    "chip5": 1675958.0,
-   "ret_pct": -23.96,
+   "ret_pct": -24.547,
    "exit_date": "20250408",
    "days": 39,
    "why": "TRAIL"
@@ -408,10 +453,10 @@
    "entry_price": 146.63,
    "vol_ratio": 3.5,
    "chip5": 3618869.0,
-   "ret_pct": -21.98,
-   "exit_date": "20250407",
-   "days": 37,
-   "why": "HARD"
+   "ret_pct": -30.085,
+   "exit_date": "20250408",
+   "days": 38,
+   "why": "TRAIL"
   },
   {
    "stock_id": "5269",
@@ -420,7 +465,7 @@
    "entry_price": 2126.66,
    "vol_ratio": 1.98,
    "chip5": 155615.0,
-   "ret_pct": -17.49,
+   "ret_pct": -18.074,
    "exit_date": "20250311",
    "days": 20,
    "why": "TRAIL"
@@ -432,7 +477,7 @@
    "entry_price": 51.35,
    "vol_ratio": 1.8,
    "chip5": 2378066.0,
-   "ret_pct": -21.34,
+   "ret_pct": -21.923,
    "exit_date": "20250408",
    "days": 38,
    "why": "TRAIL"
@@ -444,7 +489,7 @@
    "entry_price": 268.44,
    "vol_ratio": 1.87,
    "chip5": 2255804.0,
-   "ret_pct": -4.93,
+   "ret_pct": -5.515,
    "exit_date": "20250401",
    "days": 35,
    "why": "TRAIL"
@@ -456,7 +501,7 @@
    "entry_price": 70.55,
    "vol_ratio": 4.67,
    "chip5": 1898193.0,
-   "ret_pct": -16.82,
+   "ret_pct": -17.406,
    "exit_date": "20250408",
    "days": 36,
    "why": "TRAIL"
@@ -468,7 +513,7 @@
    "entry_price": 17.54,
    "vol_ratio": 2.55,
    "chip5": 888000.0,
-   "ret_pct": -18.72,
+   "ret_pct": -19.3,
    "exit_date": "20250401",
    "days": 31,
    "why": "TRAIL"
@@ -480,7 +525,7 @@
    "entry_price": 80.38,
    "vol_ratio": 1.56,
    "chip5": 148232.0,
-   "ret_pct": -3.95,
+   "ret_pct": -4.535,
    "exit_date": "20250409",
    "days": 35,
    "why": "TRAIL"
@@ -492,7 +537,7 @@
    "entry_price": 63.9,
    "vol_ratio": 5.97,
    "chip5": 224700.0,
-   "ret_pct": -12.98,
+   "ret_pct": -13.562,
    "exit_date": "20250401",
    "days": 31,
    "why": "TRAIL"
@@ -504,7 +549,7 @@
    "entry_price": 138.11,
    "vol_ratio": 3.59,
    "chip5": 3139441.0,
-   "ret_pct": -24.6,
+   "ret_pct": -25.186,
    "exit_date": "20250408",
    "days": 34,
    "why": "TRAIL"
@@ -516,7 +561,7 @@
    "entry_price": 71.65,
    "vol_ratio": 1.71,
    "chip5": 1981951.0,
-   "ret_pct": -8.05,
+   "ret_pct": -8.634,
    "exit_date": "20250408",
    "days": 33,
    "why": "TRAIL"
@@ -528,7 +573,7 @@
    "entry_price": 60.99,
    "vol_ratio": 2.09,
    "chip5": 645000.0,
-   "ret_pct": -14.8,
+   "ret_pct": -15.388,
    "exit_date": "20250320",
    "days": 22,
    "why": "TRAIL"
@@ -540,7 +585,7 @@
    "entry_price": 1402.71,
    "vol_ratio": 2.27,
    "chip5": 1418589.0,
-   "ret_pct": -13.64,
+   "ret_pct": -14.221,
    "exit_date": "20250312",
    "days": 15,
    "why": "TRAIL"
@@ -552,7 +597,7 @@
    "entry_price": 85.53,
    "vol_ratio": 1.86,
    "chip5": 306000.0,
-   "ret_pct": -19.87,
+   "ret_pct": -20.453,
    "exit_date": "20250331",
    "days": 28,
    "why": "TRAIL"
@@ -564,7 +609,7 @@
    "entry_price": 60.72,
    "vol_ratio": 1.62,
    "chip5": 2957830.0,
-   "ret_pct": -14.05,
+   "ret_pct": -14.631,
    "exit_date": "20250409",
    "days": 32,
    "why": "TRAIL"
@@ -576,7 +621,7 @@
    "entry_price": 140.46,
    "vol_ratio": 1.51,
    "chip5": 143740.0,
-   "ret_pct": -16.55,
+   "ret_pct": -17.134,
    "exit_date": "20250328",
    "days": 26,
    "why": "TRAIL"
@@ -588,7 +633,7 @@
    "entry_price": 50.97,
    "vol_ratio": 2.61,
    "chip5": 2751217.0,
-   "ret_pct": -19.81,
+   "ret_pct": -20.398,
    "exit_date": "20250408",
    "days": 30,
    "why": "TRAIL"
@@ -600,7 +645,7 @@
    "entry_price": 97.44,
    "vol_ratio": 1.76,
    "chip5": 1269954.0,
-   "ret_pct": -20.31,
+   "ret_pct": -20.891,
    "exit_date": "20250331",
    "days": 26,
    "why": "TRAIL"
@@ -612,7 +657,7 @@
    "entry_price": 91.39,
    "vol_ratio": 1.51,
    "chip5": 1521341.0,
-   "ret_pct": -10.0,
+   "ret_pct": -10.585,
    "exit_date": "20250401",
    "days": 25,
    "why": "TRAIL"
@@ -624,7 +669,7 @@
    "entry_price": 190.88,
    "vol_ratio": 2.19,
    "chip5": 1056271.0,
-   "ret_pct": -27.63,
+   "ret_pct": -28.213,
    "exit_date": "20250409",
    "days": 28,
    "why": "TRAIL"
@@ -636,7 +681,7 @@
    "entry_price": 126.42,
    "vol_ratio": 2.15,
    "chip5": 41000.0,
-   "ret_pct": -21.67,
+   "ret_pct": -22.257,
    "exit_date": "20250408",
    "days": 27,
    "why": "TRAIL"
@@ -648,7 +693,7 @@
    "entry_price": 627.86,
    "vol_ratio": 2.87,
    "chip5": 98716.0,
-   "ret_pct": -25.74,
+   "ret_pct": -26.328,
    "exit_date": "20250407",
    "days": 24,
    "why": "TRAIL"
@@ -660,7 +705,7 @@
    "entry_price": 54.63,
    "vol_ratio": 1.8,
    "chip5": 1172327.0,
-   "ret_pct": -8.93,
+   "ret_pct": -9.514,
    "exit_date": "20250708",
    "days": 37,
    "why": "TRAIL"
@@ -672,9 +717,9 @@
    "entry_price": 106.33,
    "vol_ratio": 2.16,
    "chip5": 24423018.0,
-   "ret_pct": 12.94,
-   "exit_date": "20250808",
-   "days": 60,
+   "ret_pct": 13.718,
+   "exit_date": "20250811",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -684,9 +729,9 @@
    "entry_price": 79.6,
    "vol_ratio": 2.01,
    "chip5": 2214097.0,
-   "ret_pct": 7.69,
-   "exit_date": "20250808",
-   "days": 60,
+   "ret_pct": 7.335,
+   "exit_date": "20250811",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -696,9 +741,9 @@
    "entry_price": 117.03,
    "vol_ratio": 1.61,
    "chip5": 20106.0,
-   "ret_pct": 19.71,
-   "exit_date": "20250808",
-   "days": 60,
+   "ret_pct": 19.886,
+   "exit_date": "20250811",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -708,9 +753,9 @@
    "entry_price": 26.81,
    "vol_ratio": 2.9,
    "chip5": 1290774.0,
-   "ret_pct": -0.91,
-   "exit_date": "20250808",
-   "days": 60,
+   "ret_pct": -1.498,
+   "exit_date": "20250811",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -720,9 +765,9 @@
    "entry_price": 46.32,
    "vol_ratio": 4.55,
    "chip5": 177241.0,
-   "ret_pct": -10.11,
-   "exit_date": "20250812",
-   "days": 60,
+   "ret_pct": -10.059,
+   "exit_date": "20250813",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -732,9 +777,9 @@
    "entry_price": 465.17,
    "vol_ratio": 1.69,
    "chip5": 119813.0,
-   "ret_pct": 11.19,
-   "exit_date": "20250814",
-   "days": 60,
+   "ret_pct": 5.72,
+   "exit_date": "20250815",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -744,9 +789,9 @@
    "entry_price": 190.41,
    "vol_ratio": 1.69,
    "chip5": 447142.0,
-   "ret_pct": 64.56,
-   "exit_date": "20250815",
-   "days": 60,
+   "ret_pct": 64.993,
+   "exit_date": "20250818",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -756,9 +801,9 @@
    "entry_price": 847.41,
    "vol_ratio": 1.94,
    "chip5": 45950.0,
-   "ret_pct": 29.11,
-   "exit_date": "20250820",
-   "days": 60,
+   "ret_pct": 28.527,
+   "exit_date": "20250821",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -768,9 +813,9 @@
    "entry_price": 54.74,
    "vol_ratio": 2.69,
    "chip5": 340033.0,
-   "ret_pct": 194.57,
-   "exit_date": "20250820",
-   "days": 60,
+   "ret_pct": 208.533,
+   "exit_date": "20250821",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -780,9 +825,9 @@
    "entry_price": 255.81,
    "vol_ratio": 3.06,
    "chip5": 3668387.0,
-   "ret_pct": 2.16,
-   "exit_date": "20250822",
-   "days": 60,
+   "ret_pct": 3.085,
+   "exit_date": "20250825",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -792,9 +837,9 @@
    "entry_price": 170.63,
    "vol_ratio": 2.53,
    "chip5": 397072.0,
-   "ret_pct": 86.34,
-   "exit_date": "20250822",
-   "days": 60,
+   "ret_pct": 91.275,
+   "exit_date": "20250825",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -804,9 +849,9 @@
    "entry_price": 124.51,
    "vol_ratio": 1.78,
    "chip5": 914492.0,
-   "ret_pct": -11.81,
-   "exit_date": "20250825",
-   "days": 60,
+   "ret_pct": -12.762,
+   "exit_date": "20250826",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -816,9 +861,9 @@
    "entry_price": 72.14,
    "vol_ratio": 2.04,
    "chip5": 3358339.0,
-   "ret_pct": 6.44,
-   "exit_date": "20250825",
-   "days": 60,
+   "ret_pct": 5.444,
+   "exit_date": "20250826",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -828,9 +873,9 @@
    "entry_price": 373.37,
    "vol_ratio": 1.98,
    "chip5": 2366656.0,
-   "ret_pct": 91.83,
-   "exit_date": "20250827",
-   "days": 60,
+   "ret_pct": 90.45,
+   "exit_date": "20250828",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -840,9 +885,9 @@
    "entry_price": 582.84,
    "vol_ratio": 1.79,
    "chip5": 248152.0,
-   "ret_pct": 19.25,
-   "exit_date": "20250827",
-   "days": 60,
+   "ret_pct": 19.174,
+   "exit_date": "20250828",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -852,9 +897,9 @@
    "entry_price": 643.14,
    "vol_ratio": 2.56,
    "chip5": 1036928.0,
-   "ret_pct": 48.15,
-   "exit_date": "20250827",
-   "days": 60,
+   "ret_pct": 47.252,
+   "exit_date": "20250828",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -864,9 +909,9 @@
    "entry_price": 101.64,
    "vol_ratio": 1.92,
    "chip5": 3073818.0,
-   "ret_pct": 24.5,
-   "exit_date": "20250828",
-   "days": 60,
+   "ret_pct": 24.872,
+   "exit_date": "20250829",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -876,9 +921,9 @@
    "entry_price": 43.03,
    "vol_ratio": 1.78,
    "chip5": 296822.0,
-   "ret_pct": 152.01,
-   "exit_date": "20250828",
-   "days": 60,
+   "ret_pct": 154.873,
+   "exit_date": "20250829",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -888,9 +933,9 @@
    "entry_price": 567.91,
    "vol_ratio": 1.56,
    "chip5": 2042233.0,
-   "ret_pct": 4.94,
-   "exit_date": "20250828",
-   "days": 60,
+   "ret_pct": 5.017,
+   "exit_date": "20250829",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -900,9 +945,9 @@
    "entry_price": 330.7,
    "vol_ratio": 1.52,
    "chip5": 220106.0,
-   "ret_pct": 66.72,
-   "exit_date": "20250828",
-   "days": 60,
+   "ret_pct": 66.133,
+   "exit_date": "20250829",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -912,7 +957,7 @@
    "entry_price": 96.17,
    "vol_ratio": 2.66,
    "chip5": 585058.0,
-   "ret_pct": -4.38,
+   "ret_pct": -4.961,
    "exit_date": "20250715",
    "days": 28,
    "why": "TRAIL"
@@ -924,9 +969,9 @@
    "entry_price": 368.41,
    "vol_ratio": 1.67,
    "chip5": 407660.0,
-   "ret_pct": 22.15,
-   "exit_date": "20250828",
-   "days": 60,
+   "ret_pct": 22.223,
+   "exit_date": "20250829",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -936,7 +981,7 @@
    "entry_price": 22.15,
    "vol_ratio": 1.58,
    "chip5": 5601245.0,
-   "ret_pct": -16.25,
+   "ret_pct": -16.838,
    "exit_date": "20250801",
    "days": 40,
    "why": "TRAIL"
@@ -948,9 +993,9 @@
    "entry_price": 999.83,
    "vol_ratio": 2.44,
    "chip5": 90715.0,
-   "ret_pct": 69.37,
-   "exit_date": "20250901",
-   "days": 60,
+   "ret_pct": 68.065,
+   "exit_date": "20250902",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -960,9 +1005,9 @@
    "entry_price": 1039.99,
    "vol_ratio": 1.69,
    "chip5": 59117303.0,
-   "ret_pct": 9.38,
-   "exit_date": "20250903",
-   "days": 60,
+   "ret_pct": 9.741,
+   "exit_date": "20250904",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -972,9 +1017,9 @@
    "entry_price": 778.57,
    "vol_ratio": 1.9,
    "chip5": 2171662.0,
-   "ret_pct": 23.61,
-   "exit_date": "20250903",
-   "days": 60,
+   "ret_pct": 24.935,
+   "exit_date": "20250904",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -984,9 +1029,9 @@
    "entry_price": 301.28,
    "vol_ratio": 1.7,
    "chip5": 720127.0,
-   "ret_pct": 25.62,
-   "exit_date": "20250903",
-   "days": 60,
+   "ret_pct": 25.038,
+   "exit_date": "20250904",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -996,9 +1041,9 @@
    "entry_price": 79.83,
    "vol_ratio": 2.06,
    "chip5": 744903.0,
-   "ret_pct": 14.65,
-   "exit_date": "20250903",
-   "days": 60,
+   "ret_pct": 16.029,
+   "exit_date": "20250904",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1008,9 +1053,9 @@
    "entry_price": 104.14,
    "vol_ratio": 1.94,
    "chip5": 38845.0,
-   "ret_pct": -1.05,
-   "exit_date": "20250903",
-   "days": 60,
+   "ret_pct": -0.697,
+   "exit_date": "20250904",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1020,7 +1065,7 @@
    "entry_price": 260.58,
    "vol_ratio": 2.44,
    "chip5": 672590.0,
-   "ret_pct": -7.44,
+   "ret_pct": -8.025,
    "exit_date": "20250708",
    "days": 19,
    "why": "TRAIL"
@@ -1032,9 +1077,9 @@
    "entry_price": 75.62,
    "vol_ratio": 2.14,
    "chip5": 7843887.0,
-   "ret_pct": -3.14,
-   "exit_date": "20250904",
-   "days": 60,
+   "ret_pct": -2.169,
+   "exit_date": "20250905",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1044,7 +1089,7 @@
    "entry_price": 74.87,
    "vol_ratio": 3.24,
    "chip5": 861991.0,
-   "ret_pct": -18.53,
+   "ret_pct": -19.111,
    "exit_date": "20250807",
    "days": 40,
    "why": "TRAIL"
@@ -1056,9 +1101,9 @@
    "entry_price": 119.21,
    "vol_ratio": 2.04,
    "chip5": 3178738.0,
-   "ret_pct": -1.28,
-   "exit_date": "20250904",
-   "days": 60,
+   "ret_pct": -1.041,
+   "exit_date": "20250905",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1068,9 +1113,9 @@
    "entry_price": 198.81,
    "vol_ratio": 3.26,
    "chip5": 32000.0,
-   "ret_pct": 36.74,
-   "exit_date": "20250905",
-   "days": 60,
+   "ret_pct": 38.847,
+   "exit_date": "20250908",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1080,7 +1125,7 @@
    "entry_price": 19.54,
    "vol_ratio": 3.25,
    "chip5": 7537715.0,
-   "ret_pct": -9.25,
+   "ret_pct": -9.835,
    "exit_date": "20250716",
    "days": 19,
    "why": "TRAIL"
@@ -1092,9 +1137,9 @@
    "entry_price": 266.38,
    "vol_ratio": 1.59,
    "chip5": 239861.0,
-   "ret_pct": -1.71,
-   "exit_date": "20250917",
-   "days": 60,
+   "ret_pct": -1.575,
+   "exit_date": "20250918",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1104,9 +1149,9 @@
    "entry_price": 112.36,
    "vol_ratio": 2.96,
    "chip5": 9407510.0,
-   "ret_pct": 31.0,
-   "exit_date": "20250917",
-   "days": 60,
+   "ret_pct": 32.636,
+   "exit_date": "20250918",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1116,9 +1161,9 @@
    "entry_price": 152.73,
    "vol_ratio": 1.58,
    "chip5": 2359370.0,
-   "ret_pct": 37.33,
-   "exit_date": "20250922",
-   "days": 60,
+   "ret_pct": 38.015,
+   "exit_date": "20250923",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1128,9 +1173,9 @@
    "entry_price": 215.03,
    "vol_ratio": 1.53,
    "chip5": 1199899.0,
-   "ret_pct": 7.76,
-   "exit_date": "20250919",
-   "days": 60,
+   "ret_pct": 7.629,
+   "exit_date": "20250922",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1140,9 +1185,9 @@
    "entry_price": 121.75,
    "vol_ratio": 1.58,
    "chip5": 4047944.0,
-   "ret_pct": 39.04,
-   "exit_date": "20251002",
-   "days": 60,
+   "ret_pct": 40.088,
+   "exit_date": "20251003",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1152,9 +1197,9 @@
    "entry_price": 2998.16,
    "vol_ratio": 2.37,
    "chip5": 802461.0,
-   "ret_pct": 24.44,
-   "exit_date": "20250922",
-   "days": 60,
+   "ret_pct": 25.508,
+   "exit_date": "20250923",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1164,9 +1209,9 @@
    "entry_price": 580.62,
    "vol_ratio": 2.16,
    "chip5": 529372.0,
-   "ret_pct": 30.01,
-   "exit_date": "20250922",
-   "days": 60,
+   "ret_pct": 29.925,
+   "exit_date": "20250923",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1176,9 +1221,9 @@
    "entry_price": 293.92,
    "vol_ratio": 2.27,
    "chip5": 4304272.0,
-   "ret_pct": 53.72,
-   "exit_date": "20250923",
-   "days": 60,
+   "ret_pct": 53.131,
+   "exit_date": "20250924",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1188,9 +1233,9 @@
    "entry_price": 53.63,
    "vol_ratio": 1.59,
    "chip5": 320179.0,
-   "ret_pct": 18.66,
-   "exit_date": "20250923",
-   "days": 60,
+   "ret_pct": 18.988,
+   "exit_date": "20250924",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1200,7 +1245,7 @@
    "entry_price": 551.45,
    "vol_ratio": 2.55,
    "chip5": 14188.0,
-   "ret_pct": -19.62,
+   "ret_pct": -20.205,
    "exit_date": "20250925",
    "days": 60,
    "why": "TRAIL"
@@ -1212,7 +1257,7 @@
    "entry_price": 17.14,
    "vol_ratio": 1.84,
    "chip5": 9625543.0,
-   "ret_pct": -13.37,
+   "ret_pct": -13.957,
    "exit_date": "20250730",
    "days": 19,
    "why": "TRAIL"
@@ -1224,9 +1269,9 @@
    "entry_price": 99.07,
    "vol_ratio": 1.8,
    "chip5": 4484229.0,
-   "ret_pct": 48.94,
-   "exit_date": "20250926",
-   "days": 60,
+   "ret_pct": 48.832,
+   "exit_date": "20250930",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1236,9 +1281,9 @@
    "entry_price": 88.23,
    "vol_ratio": 3.56,
    "chip5": 2364353.0,
-   "ret_pct": 3.5,
-   "exit_date": "20250926",
-   "days": 60,
+   "ret_pct": 4.381,
+   "exit_date": "20250930",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1248,7 +1293,7 @@
    "entry_price": 104.29,
    "vol_ratio": 1.54,
    "chip5": 548098.0,
-   "ret_pct": 60.95,
+   "ret_pct": 60.367,
    "exit_date": "20250910",
    "days": 48,
    "why": "TRAIL"
@@ -1260,9 +1305,9 @@
    "entry_price": 80.29,
    "vol_ratio": 3.46,
    "chip5": 1753286.0,
-   "ret_pct": 35.67,
-   "exit_date": "20250926",
-   "days": 60,
+   "ret_pct": 35.698,
+   "exit_date": "20250930",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1272,9 +1317,9 @@
    "entry_price": 193.37,
    "vol_ratio": 2.12,
    "chip5": 1689438.0,
-   "ret_pct": 11.13,
-   "exit_date": "20250930",
-   "days": 60,
+   "ret_pct": 10.03,
+   "exit_date": "20251001",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1284,9 +1329,9 @@
    "entry_price": 102.04,
    "vol_ratio": 1.85,
    "chip5": 2153463.0,
-   "ret_pct": 21.8,
-   "exit_date": "20251003",
-   "days": 60,
+   "ret_pct": 23.112,
+   "exit_date": "20251007",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1296,7 +1341,7 @@
    "entry_price": 1340.84,
    "vol_ratio": 2.06,
    "chip5": 4240320.0,
-   "ret_pct": -6.18,
+   "ret_pct": -6.767,
    "exit_date": "20251002",
    "days": 59,
    "why": "TRAIL"
@@ -1308,7 +1353,7 @@
    "entry_price": 24.64,
    "vol_ratio": 3.01,
    "chip5": 3302452.0,
-   "ret_pct": 11.19,
+   "ret_pct": 10.604,
    "exit_date": "20250911",
    "days": 43,
    "why": "TRAIL"
@@ -1320,7 +1365,7 @@
    "entry_price": 93.42,
    "vol_ratio": 3.5,
    "chip5": 1503522.0,
-   "ret_pct": 25.27,
+   "ret_pct": 24.68,
    "exit_date": "20250909",
    "days": 39,
    "why": "TRAIL"
@@ -1332,9 +1377,9 @@
    "entry_price": 61.68,
    "vol_ratio": 1.79,
    "chip5": 8241188.0,
-   "ret_pct": 34.83,
-   "exit_date": "20251014",
-   "days": 60,
+   "ret_pct": 36.494,
+   "exit_date": "20251015",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1344,9 +1389,9 @@
    "entry_price": 82.06,
    "vol_ratio": 2.58,
    "chip5": 902051.0,
-   "ret_pct": 14.79,
-   "exit_date": "20251014",
-   "days": 60,
+   "ret_pct": 14.688,
+   "exit_date": "20251015",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1356,7 +1401,7 @@
    "entry_price": 64.0,
    "vol_ratio": 1.89,
    "chip5": 3319109.0,
-   "ret_pct": 38.94,
+   "ret_pct": 38.354,
    "exit_date": "20250930",
    "days": 49,
    "why": "TRAIL"
@@ -1368,9 +1413,9 @@
    "entry_price": 67.9,
    "vol_ratio": 2.34,
    "chip5": 2802061.0,
-   "ret_pct": -2.8,
-   "exit_date": "20251023",
-   "days": 60,
+   "ret_pct": -1.616,
+   "exit_date": "20251027",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1380,7 +1425,7 @@
    "entry_price": 282.96,
    "vol_ratio": 5.23,
    "chip5": 2081278.0,
-   "ret_pct": 18.45,
+   "ret_pct": 17.868,
    "exit_date": "20250904",
    "days": 28,
    "why": "TRAIL"
@@ -1392,9 +1437,9 @@
    "entry_price": 105.66,
    "vol_ratio": 3.61,
    "chip5": 39655.0,
-   "ret_pct": 11.21,
-   "exit_date": "20251028",
-   "days": 60,
+   "ret_pct": 11.097,
+   "exit_date": "20251029",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1404,9 +1449,9 @@
    "entry_price": 70.39,
    "vol_ratio": 1.85,
    "chip5": 1479070.0,
-   "ret_pct": 73.4,
-   "exit_date": "20251029",
-   "days": 60,
+   "ret_pct": 75.565,
+   "exit_date": "20251030",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1416,7 +1461,7 @@
    "entry_price": 887.03,
    "vol_ratio": 1.53,
    "chip5": 5274374.0,
-   "ret_pct": 7.93,
+   "ret_pct": 7.344,
    "exit_date": "20250902",
    "days": 22,
    "why": "TRAIL"
@@ -1428,9 +1473,9 @@
    "entry_price": 14.95,
    "vol_ratio": 1.63,
    "chip5": 400000.0,
-   "ret_pct": 40.8,
-   "exit_date": "20251104",
-   "days": 60,
+   "ret_pct": 36.539,
+   "exit_date": "20251105",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1440,9 +1485,9 @@
    "entry_price": 61.84,
    "vol_ratio": 2.95,
    "chip5": 66000.0,
-   "ret_pct": 22.4,
-   "exit_date": "20251104",
-   "days": 60,
+   "ret_pct": 19.738,
+   "exit_date": "20251105",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1452,7 +1497,7 @@
    "entry_price": 78.76,
    "vol_ratio": 1.68,
    "chip5": 5412874.0,
-   "ret_pct": -15.31,
+   "ret_pct": -15.895,
    "exit_date": "20250821",
    "days": 11,
    "why": "TRAIL"
@@ -1464,7 +1509,7 @@
    "entry_price": 39.25,
    "vol_ratio": 3.09,
    "chip5": 51319.0,
-   "ret_pct": 9.19,
+   "ret_pct": 8.606,
    "exit_date": "20251015",
    "days": 45,
    "why": "TRAIL"
@@ -1476,7 +1521,7 @@
    "entry_price": 240.15,
    "vol_ratio": 2.53,
    "chip5": 699031.0,
-   "ret_pct": 13.66,
+   "ret_pct": 13.08,
    "exit_date": "20251007",
    "days": 40,
    "why": "TRAIL"
@@ -1488,9 +1533,9 @@
    "entry_price": 31.0,
    "vol_ratio": 2.1,
    "chip5": 18000.0,
-   "ret_pct": 17.9,
-   "exit_date": "20251107",
-   "days": 60,
+   "ret_pct": 15.705,
+   "exit_date": "20251110",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1500,9 +1545,9 @@
    "entry_price": 40.21,
    "vol_ratio": 2.93,
    "chip5": 3212656.0,
-   "ret_pct": 17.32,
-   "exit_date": "20251107",
-   "days": 60,
+   "ret_pct": 16.488,
+   "exit_date": "20251110",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1512,9 +1557,9 @@
    "entry_price": 122.98,
    "vol_ratio": 2.23,
    "chip5": 37820104.0,
-   "ret_pct": 8.63,
-   "exit_date": "20251110",
-   "days": 60,
+   "ret_pct": 10.003,
+   "exit_date": "20251111",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1524,9 +1569,9 @@
    "entry_price": 89.13,
    "vol_ratio": 2.52,
    "chip5": 2065138.0,
-   "ret_pct": 129.53,
-   "exit_date": "20251112",
-   "days": 60,
+   "ret_pct": 134.648,
+   "exit_date": "20251113",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1536,7 +1581,7 @@
    "entry_price": 143.2,
    "vol_ratio": 2.99,
    "chip5": 96557.0,
-   "ret_pct": -10.22,
+   "ret_pct": -10.802,
    "exit_date": "20251106",
    "days": 57,
    "why": "TRAIL"
@@ -1548,9 +1593,9 @@
    "entry_price": 95.99,
    "vol_ratio": 1.95,
    "chip5": 3826505.0,
-   "ret_pct": 96.5,
-   "exit_date": "20251112",
-   "days": 60,
+   "ret_pct": 109.415,
+   "exit_date": "20251113",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1560,7 +1605,7 @@
    "entry_price": 50.08,
    "vol_ratio": 2.58,
    "chip5": 1586306.0,
-   "ret_pct": 57.06,
+   "ret_pct": 56.474,
    "exit_date": "20251104",
    "days": 54,
    "why": "TRAIL"
@@ -1572,7 +1617,7 @@
    "entry_price": 87.47,
    "vol_ratio": 1.63,
    "chip5": 1363628.0,
-   "ret_pct": 10.51,
+   "ret_pct": 9.93,
    "exit_date": "20250926",
    "days": 29,
    "why": "TRAIL"
@@ -1584,7 +1629,7 @@
    "entry_price": 113.8,
    "vol_ratio": 2.61,
    "chip5": 9389574.0,
-   "ret_pct": 12.28,
+   "ret_pct": 11.696,
    "exit_date": "20251110",
    "days": 55,
    "why": "TRAIL"
@@ -1596,9 +1641,9 @@
    "entry_price": 55.74,
    "vol_ratio": 1.78,
    "chip5": 1133030.0,
-   "ret_pct": 55.0,
-   "exit_date": "20251120",
-   "days": 60,
+   "ret_pct": 47.629,
+   "exit_date": "20251121",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1608,9 +1653,9 @@
    "entry_price": 1328.95,
    "vol_ratio": 2.6,
    "chip5": 1878792.0,
-   "ret_pct": 48.31,
-   "exit_date": "20251124",
-   "days": 60,
+   "ret_pct": 53.348,
+   "exit_date": "20251125",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1620,7 +1665,7 @@
    "entry_price": 157.43,
    "vol_ratio": 1.8,
    "chip5": 5806974.0,
-   "ret_pct": -6.62,
+   "ret_pct": -7.21,
    "exit_date": "20251031",
    "days": 43,
    "why": "TRAIL"
@@ -1632,7 +1677,7 @@
    "entry_price": 19.44,
    "vol_ratio": 1.94,
    "chip5": 45803446.0,
-   "ret_pct": 166.33,
+   "ret_pct": 165.747,
    "exit_date": "20251124",
    "days": 58,
    "why": "TRAIL"
@@ -1644,7 +1689,7 @@
    "entry_price": 81.61,
    "vol_ratio": 2.98,
    "chip5": 3827937.0,
-   "ret_pct": 15.56,
+   "ret_pct": 14.976,
    "exit_date": "20251107",
    "days": 46,
    "why": "TRAIL"
@@ -1656,7 +1701,7 @@
    "entry_price": 387.08,
    "vol_ratio": 1.67,
    "chip5": 1414867.0,
-   "ret_pct": -21.43,
+   "ret_pct": -22.014,
    "exit_date": "20251110",
    "days": 46,
    "why": "TRAIL"
@@ -1668,7 +1713,7 @@
    "entry_price": 2314.93,
    "vol_ratio": 2.61,
    "chip5": 99532.0,
-   "ret_pct": -10.3,
+   "ret_pct": -10.885,
    "exit_date": "20250918",
    "days": 12,
    "why": "TRAIL"
@@ -1680,7 +1725,7 @@
    "entry_price": 155.08,
    "vol_ratio": 2.21,
    "chip5": 21019277.0,
-   "ret_pct": 36.1,
+   "ret_pct": 35.517,
    "exit_date": "20251120",
    "days": 52,
    "why": "TRAIL"
@@ -1692,9 +1737,9 @@
    "entry_price": 80.01,
    "vol_ratio": 5.03,
    "chip5": 15736345.0,
-   "ret_pct": 9.31,
-   "exit_date": "20251205",
-   "days": 60,
+   "ret_pct": 9.709,
+   "exit_date": "20251208",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1704,9 +1749,9 @@
    "entry_price": 103.27,
    "vol_ratio": 4.3,
    "chip5": 4329289.0,
-   "ret_pct": -9.95,
-   "exit_date": "20251023",
-   "days": 29,
+   "ret_pct": -5.893,
+   "exit_date": "20251015",
+   "days": 23,
    "why": "TRAIL"
   },
   {
@@ -1716,9 +1761,9 @@
    "entry_price": 54.13,
    "vol_ratio": 2.34,
    "chip5": 1518777.0,
-   "ret_pct": -2.01,
-   "exit_date": "20251208",
-   "days": 60,
+   "ret_pct": -2.592,
+   "exit_date": "20251209",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1728,9 +1773,9 @@
    "entry_price": 16.5,
    "vol_ratio": 3.4,
    "chip5": 8959085.0,
-   "ret_pct": 106.34,
-   "exit_date": "20251208",
-   "days": 60,
+   "ret_pct": 108.781,
+   "exit_date": "20251209",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1740,9 +1785,9 @@
    "entry_price": 1772.79,
    "vol_ratio": 1.55,
    "chip5": 149037.0,
-   "ret_pct": 65.15,
-   "exit_date": "20251208",
-   "days": 60,
+   "ret_pct": 64.565,
+   "exit_date": "20251209",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1752,9 +1797,9 @@
    "entry_price": 1230.74,
    "vol_ratio": 1.52,
    "chip5": 59147662.0,
-   "ret_pct": 20.4,
-   "exit_date": "20251210",
-   "days": 60,
+   "ret_pct": 20.619,
+   "exit_date": "20251211",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1764,7 +1809,7 @@
    "entry_price": 638.18,
    "vol_ratio": 2.54,
    "chip5": 514180.0,
-   "ret_pct": 50.23,
+   "ret_pct": 49.648,
    "exit_date": "20251120",
    "days": 46,
    "why": "TRAIL"
@@ -1776,7 +1821,7 @@
    "entry_price": 653.3,
    "vol_ratio": 2.86,
    "chip5": 4873115.0,
-   "ret_pct": -18.71,
+   "ret_pct": -19.29,
    "exit_date": "20251119",
    "days": 44,
    "why": "TRAIL"
@@ -1788,7 +1833,7 @@
    "entry_price": 1343.86,
    "vol_ratio": 1.74,
    "chip5": 949985.0,
-   "ret_pct": -15.56,
+   "ret_pct": -16.141,
    "exit_date": "20251016",
    "days": 21,
    "why": "TRAIL"
@@ -1800,7 +1845,7 @@
    "entry_price": 131.9,
    "vol_ratio": 2.86,
    "chip5": 330496.0,
-   "ret_pct": 18.96,
+   "ret_pct": 18.374,
    "exit_date": "20251120",
    "days": 45,
    "why": "TRAIL"
@@ -1812,9 +1857,9 @@
    "entry_price": 44.3,
    "vol_ratio": 5.22,
    "chip5": 36000.0,
-   "ret_pct": 30.13,
-   "exit_date": "20251212",
-   "days": 60,
+   "ret_pct": 26.87,
+   "exit_date": "20251215",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1824,7 +1869,7 @@
    "entry_price": 220.06,
    "vol_ratio": 2.68,
    "chip5": 2959082.0,
-   "ret_pct": 11.79,
+   "ret_pct": 11.206,
    "exit_date": "20251015",
    "days": 16,
    "why": "TRAIL"
@@ -1836,10 +1881,10 @@
    "entry_price": 67.8,
    "vol_ratio": 1.72,
    "chip5": 2718065.0,
-   "ret_pct": -20.35,
-   "exit_date": "20251105",
-   "days": 29,
-   "why": "HARD"
+   "ret_pct": -20.644,
+   "exit_date": "20251106",
+   "days": 30,
+   "why": "TRAIL"
   },
   {
    "stock_id": "2382",
@@ -1848,7 +1893,7 @@
    "entry_price": 269.97,
    "vol_ratio": 1.51,
    "chip5": 15400321.0,
-   "ret_pct": -6.75,
+   "ret_pct": -7.335,
    "exit_date": "20251219",
    "days": 60,
    "why": "TRAIL"
@@ -1860,7 +1905,7 @@
    "entry_price": 179.34,
    "vol_ratio": 2.03,
    "chip5": 1013943.0,
-   "ret_pct": -16.03,
+   "ret_pct": -16.613,
    "exit_date": "20251118",
    "days": 37,
    "why": "TRAIL"
@@ -1872,7 +1917,7 @@
    "entry_price": 1147.81,
    "vol_ratio": 2.29,
    "chip5": 78988.0,
-   "ret_pct": -15.15,
+   "ret_pct": -15.737,
    "exit_date": "20251020",
    "days": 16,
    "why": "TRAIL"
@@ -1884,22 +1929,10 @@
    "entry_price": 215.57,
    "vol_ratio": 1.74,
    "chip5": 95910924.0,
-   "ret_pct": 1.35,
+   "ret_pct": 0.766,
    "exit_date": "20251125",
    "days": 40,
    "why": "TRAIL"
-  },
-  {
-   "stock_id": "2441",
-   "signal_date": "20250923",
-   "entry_date": "20250924",
-   "entry_price": 64.12,
-   "vol_ratio": 3.09,
-   "chip5": 4638141.0,
-   "ret_pct": 32.83,
-   "exit_date": "20251223",
-   "days": 60,
-   "why": "MAX"
   },
   {
    "stock_id": "2376",
@@ -1908,7 +1941,7 @@
    "entry_price": 283.03,
    "vol_ratio": 4.07,
    "chip5": 10157895.0,
-   "ret_pct": -14.65,
+   "ret_pct": -15.236,
    "exit_date": "20251118",
    "days": 33,
    "why": "TRAIL"
@@ -1920,7 +1953,7 @@
    "entry_price": 1107.33,
    "vol_ratio": 1.7,
    "chip5": 4889522.0,
-   "ret_pct": 13.0,
+   "ret_pct": 12.419,
    "exit_date": "20251124",
    "days": 33,
    "why": "TRAIL"
@@ -1932,9 +1965,9 @@
    "entry_price": 126.14,
    "vol_ratio": 2.74,
    "chip5": 1254602.0,
-   "ret_pct": -13.38,
-   "exit_date": "20260105",
-   "days": 60,
+   "ret_pct": -13.968,
+   "exit_date": "20260106",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1944,7 +1977,7 @@
    "entry_price": 2439.12,
    "vol_ratio": 2.81,
    "chip5": 1114842.0,
-   "ret_pct": -15.31,
+   "ret_pct": -15.893,
    "exit_date": "20251118",
    "days": 27,
    "why": "TRAIL"
@@ -1956,7 +1989,7 @@
    "entry_price": 364.52,
    "vol_ratio": 1.59,
    "chip5": 210959.0,
-   "ret_pct": 30.85,
+   "ret_pct": 30.266,
    "exit_date": "20251125",
    "days": 31,
    "why": "TRAIL"
@@ -1968,7 +2001,7 @@
    "entry_price": 40.36,
    "vol_ratio": 1.82,
    "chip5": 22906350.0,
-   "ret_pct": 41.8,
+   "ret_pct": 41.215,
    "exit_date": "20251218",
    "days": 47,
    "why": "TRAIL"
@@ -1980,9 +2013,9 @@
    "entry_price": 150.69,
    "vol_ratio": 1.64,
    "chip5": 879745.0,
-   "ret_pct": 50.66,
-   "exit_date": "20260108",
-   "days": 60,
+   "ret_pct": 51.071,
+   "exit_date": "20260109",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -1992,9 +2025,9 @@
    "entry_price": 94.7,
    "vol_ratio": 2.31,
    "chip5": 2815694.0,
-   "ret_pct": 107.68,
-   "exit_date": "20260108",
-   "days": 60,
+   "ret_pct": 111.823,
+   "exit_date": "20260109",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2004,9 +2037,9 @@
    "entry_price": 664.38,
    "vol_ratio": 2.5,
    "chip5": 1222522.0,
-   "ret_pct": 42.39,
-   "exit_date": "20260112",
-   "days": 60,
+   "ret_pct": 47.176,
+   "exit_date": "20260113",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2016,7 +2049,7 @@
    "entry_price": 132.99,
    "vol_ratio": 3.2,
    "chip5": 3888140.0,
-   "ret_pct": 17.45,
+   "ret_pct": 16.87,
    "exit_date": "20251209",
    "days": 38,
    "why": "TRAIL"
@@ -2028,7 +2061,7 @@
    "entry_price": 316.74,
    "vol_ratio": 1.97,
    "chip5": 1428108.0,
-   "ret_pct": -8.45,
+   "ret_pct": -9.034,
    "exit_date": "20251119",
    "days": 23,
    "why": "TRAIL"
@@ -2040,9 +2073,21 @@
    "entry_price": 167.96,
    "vol_ratio": 2.11,
    "chip5": 9319740.0,
-   "ret_pct": 52.82,
-   "exit_date": "20260114",
-   "days": 60,
+   "ret_pct": 52.805,
+   "exit_date": "20260115",
+   "days": 61,
+   "why": "MAX"
+  },
+  {
+   "stock_id": "2441",
+   "signal_date": "20251017",
+   "entry_date": "20251020",
+   "entry_price": 66.27,
+   "vol_ratio": 1.54,
+   "chip5": 1455613.0,
+   "ret_pct": 44.709,
+   "exit_date": "20260116",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2052,9 +2097,9 @@
    "entry_price": 32.19,
    "vol_ratio": 1.56,
    "chip5": 3729046.0,
-   "ret_pct": 107.67,
-   "exit_date": "20260116",
-   "days": 60,
+   "ret_pct": 117.513,
+   "exit_date": "20260119",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2064,7 +2109,7 @@
    "entry_price": 106.45,
    "vol_ratio": 2.52,
    "chip5": 2326428.0,
-   "ret_pct": -14.61,
+   "ret_pct": -15.197,
    "exit_date": "20251229",
    "days": 46,
    "why": "TRAIL"
@@ -2076,9 +2121,9 @@
    "entry_price": 125.41,
    "vol_ratio": 2.92,
    "chip5": 4010746.0,
-   "ret_pct": 21.26,
-   "exit_date": "20260128",
-   "days": 60,
+   "ret_pct": 19.887,
+   "exit_date": "20260129",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2088,10 +2133,10 @@
    "entry_price": 118.29,
    "vol_ratio": 1.97,
    "chip5": 2179621.0,
-   "ret_pct": -22.0,
-   "exit_date": "20251121",
-   "days": 11,
-   "why": "HARD"
+   "ret_pct": -22.585,
+   "exit_date": "20251124",
+   "days": 12,
+   "why": "TRAIL"
   },
   {
    "stock_id": "2369",
@@ -2100,7 +2145,7 @@
    "entry_price": 21.6,
    "vol_ratio": 1.89,
    "chip5": 2478000.0,
-   "ret_pct": -8.1,
+   "ret_pct": -8.687,
    "exit_date": "20251124",
    "days": 11,
    "why": "TRAIL"
@@ -2112,7 +2157,7 @@
    "entry_price": 49.83,
    "vol_ratio": 2.93,
    "chip5": 7551072.0,
-   "ret_pct": 11.61,
+   "ret_pct": 11.029,
    "exit_date": "20260202",
    "days": 54,
    "why": "TRAIL"
@@ -2124,9 +2169,9 @@
    "entry_price": 431.47,
    "vol_ratio": 4.95,
    "chip5": 2624079.0,
-   "ret_pct": -2.82,
-   "exit_date": "20260210",
-   "days": 60,
+   "ret_pct": -3.41,
+   "exit_date": "20260211",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2136,7 +2181,7 @@
    "entry_price": 193.66,
    "vol_ratio": 2.29,
    "chip5": 2202972.0,
-   "ret_pct": 21.48,
+   "ret_pct": 20.898,
    "exit_date": "20260126",
    "days": 40,
    "why": "TRAIL"
@@ -2148,7 +2193,7 @@
    "entry_price": 148.74,
    "vol_ratio": 1.86,
    "chip5": 3071494.0,
-   "ret_pct": -9.4,
+   "ret_pct": -9.981,
    "exit_date": "20251219",
    "days": 10,
    "why": "TRAIL"
@@ -2160,7 +2205,7 @@
    "entry_price": 145.65,
    "vol_ratio": 1.79,
    "chip5": 30037818.0,
-   "ret_pct": -10.26,
+   "ret_pct": -10.85,
    "exit_date": "20260122",
    "days": 31,
    "why": "TRAIL"
@@ -2172,7 +2217,7 @@
    "entry_price": 269.43,
    "vol_ratio": 2.09,
    "chip5": 637000.0,
-   "ret_pct": -1.08,
+   "ret_pct": -1.668,
    "exit_date": "20260305",
    "days": 52,
    "why": "TRAIL"
@@ -2184,7 +2229,7 @@
    "entry_price": 246.23,
    "vol_ratio": 1.83,
    "chip5": 6684841.0,
-   "ret_pct": 3.63,
+   "ret_pct": 3.044,
    "exit_date": "20260209",
    "days": 40,
    "why": "TRAIL"
@@ -2196,7 +2241,7 @@
    "entry_price": 115.03,
    "vol_ratio": 1.64,
    "chip5": 2966987.0,
-   "ret_pct": 9.48,
+   "ret_pct": 8.898,
    "exit_date": "20260305",
    "days": 50,
    "why": "TRAIL"
@@ -2208,7 +2253,7 @@
    "entry_price": 94.33,
    "vol_ratio": 2.5,
    "chip5": 11723631.0,
-   "ret_pct": 50.21,
+   "ret_pct": 49.623,
    "exit_date": "20260305",
    "days": 49,
    "why": "TRAIL"
@@ -2220,9 +2265,9 @@
    "entry_price": 350.54,
    "vol_ratio": 2.99,
    "chip5": 845698.0,
-   "ret_pct": 130.7,
-   "exit_date": "20260320",
-   "days": 60,
+   "ret_pct": 122.232,
+   "exit_date": "20260323",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2232,7 +2277,7 @@
    "entry_price": 43.54,
    "vol_ratio": 1.79,
    "chip5": 103000.0,
-   "ret_pct": 3.87,
+   "ret_pct": 3.282,
    "exit_date": "20260209",
    "days": 37,
    "why": "TRAIL"
@@ -2244,7 +2289,7 @@
    "entry_price": 338.65,
    "vol_ratio": 1.57,
    "chip5": 116092.0,
-   "ret_pct": 12.02,
+   "ret_pct": 11.432,
    "exit_date": "20260305",
    "days": 47,
    "why": "TRAIL"
@@ -2256,7 +2301,7 @@
    "entry_price": 38.67,
    "vol_ratio": 1.78,
    "chip5": 64270797.0,
-   "ret_pct": 71.13,
+   "ret_pct": 70.549,
    "exit_date": "20260305",
    "days": 43,
    "why": "TRAIL"
@@ -2268,7 +2313,7 @@
    "entry_price": 164.5,
    "vol_ratio": 2.93,
    "chip5": 9022076.0,
-   "ret_pct": -4.44,
+   "ret_pct": -5.023,
    "exit_date": "20260305",
    "days": 42,
    "why": "TRAIL"
@@ -2280,7 +2325,7 @@
    "entry_price": 307.98,
    "vol_ratio": 1.74,
    "chip5": 2724850.0,
-   "ret_pct": 20.06,
+   "ret_pct": 19.478,
    "exit_date": "20260305",
    "days": 42,
    "why": "TRAIL"
@@ -2292,7 +2337,7 @@
    "entry_price": 981.75,
    "vol_ratio": 1.62,
    "chip5": 2868374.0,
-   "ret_pct": 2.22,
+   "ret_pct": 1.631,
    "exit_date": "20260305",
    "days": 42,
    "why": "TRAIL"
@@ -2304,7 +2349,7 @@
    "entry_price": 166.72,
    "vol_ratio": 2.91,
    "chip5": 3746599.0,
-   "ret_pct": 35.0,
+   "ret_pct": 34.415,
    "exit_date": "20260305",
    "days": 42,
    "why": "TRAIL"
@@ -2316,7 +2361,7 @@
    "entry_price": 94.13,
    "vol_ratio": 3.46,
    "chip5": 155046.0,
-   "ret_pct": -8.63,
+   "ret_pct": -9.213,
    "exit_date": "20260203",
    "days": 28,
    "why": "TRAIL"
@@ -2328,7 +2373,7 @@
    "entry_price": 113.36,
    "vol_ratio": 3.04,
    "chip5": 2902760.0,
-   "ret_pct": -6.52,
+   "ret_pct": -7.107,
    "exit_date": "20260203",
    "days": 28,
    "why": "TRAIL"
@@ -2340,7 +2385,7 @@
    "entry_price": 150.97,
    "vol_ratio": 3.51,
    "chip5": 2261123.0,
-   "ret_pct": 6.58,
+   "ret_pct": 5.994,
    "exit_date": "20260203",
    "days": 27,
    "why": "TRAIL"
@@ -2352,7 +2397,7 @@
    "entry_price": 88.88,
    "vol_ratio": 2.64,
    "chip5": 4080489.0,
-   "ret_pct": 89.25,
+   "ret_pct": 88.665,
    "exit_date": "20260209",
    "days": 31,
    "why": "TRAIL"
@@ -2364,7 +2409,7 @@
    "entry_price": 159.35,
    "vol_ratio": 1.92,
    "chip5": 342938.0,
-   "ret_pct": -13.73,
+   "ret_pct": -14.31,
    "exit_date": "20260303",
    "days": 39,
    "why": "TRAIL"
@@ -2376,7 +2421,7 @@
    "entry_price": 136.11,
    "vol_ratio": 1.67,
    "chip5": 303000.0,
-   "ret_pct": 23.78,
+   "ret_pct": 23.194,
    "exit_date": "20260203",
    "days": 25,
    "why": "TRAIL"
@@ -2388,7 +2433,7 @@
    "entry_price": 40.55,
    "vol_ratio": 2.11,
    "chip5": 17752813.0,
-   "ret_pct": 165.1,
+   "ret_pct": 164.52,
    "exit_date": "20260305",
    "days": 36,
    "why": "TRAIL"
@@ -2400,9 +2445,9 @@
    "entry_price": 1013.65,
    "vol_ratio": 4.87,
    "chip5": 24010.0,
-   "ret_pct": 164.22,
-   "exit_date": "20260410",
-   "days": 60,
+   "ret_pct": 162.65,
+   "exit_date": "20260413",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2412,7 +2457,7 @@
    "entry_price": 248.8,
    "vol_ratio": 2.66,
    "chip5": 4872874.0,
-   "ret_pct": -14.73,
+   "ret_pct": -15.314,
    "exit_date": "20260305",
    "days": 35,
    "why": "TRAIL"
@@ -2424,7 +2469,7 @@
    "entry_price": 1472.48,
    "vol_ratio": 1.77,
    "chip5": 388797.0,
-   "ret_pct": 11.73,
+   "ret_pct": 11.142,
    "exit_date": "20260324",
    "days": 48,
    "why": "TRAIL"
@@ -2436,7 +2481,7 @@
    "entry_price": 1625.09,
    "vol_ratio": 1.53,
    "chip5": 301085.0,
-   "ret_pct": -3.32,
+   "ret_pct": -3.908,
    "exit_date": "20260209",
    "days": 25,
    "why": "TRAIL"
@@ -2448,9 +2493,9 @@
    "entry_price": 343.8,
    "vol_ratio": 2.28,
    "chip5": 89228.0,
-   "ret_pct": 102.31,
-   "exit_date": "20260413",
-   "days": 60,
+   "ret_pct": 107.196,
+   "exit_date": "20260414",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2460,7 +2505,7 @@
    "entry_price": 95.93,
    "vol_ratio": 3.55,
    "chip5": 812860.0,
-   "ret_pct": -13.27,
+   "ret_pct": -13.85,
    "exit_date": "20260223",
    "days": 28,
    "why": "TRAIL"
@@ -2472,9 +2517,9 @@
    "entry_price": 662.96,
    "vol_ratio": 3.22,
    "chip5": 226850.0,
-   "ret_pct": 161.9,
-   "exit_date": "20260413",
-   "days": 60,
+   "ret_pct": 165.784,
+   "exit_date": "20260414",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2484,7 +2529,7 @@
    "entry_price": 194.48,
    "vol_ratio": 2.54,
    "chip5": 1574708.0,
-   "ret_pct": -14.43,
+   "ret_pct": -15.013,
    "exit_date": "20260112",
    "days": 5,
    "why": "TRAIL"
@@ -2496,7 +2541,7 @@
    "entry_price": 34.1,
    "vol_ratio": 5.82,
    "chip5": 34000.0,
-   "ret_pct": -14.22,
+   "ret_pct": -14.808,
    "exit_date": "20260408",
    "days": 56,
    "why": "TRAIL"
@@ -2508,9 +2553,9 @@
    "entry_price": 999.77,
    "vol_ratio": 1.51,
    "chip5": 8945299.0,
-   "ret_pct": 74.13,
-   "exit_date": "20260414",
-   "days": 60,
+   "ret_pct": 77.027,
+   "exit_date": "20260415",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2520,9 +2565,9 @@
    "entry_price": 29.14,
    "vol_ratio": 1.64,
    "chip5": 1794500.0,
-   "ret_pct": 146.08,
-   "exit_date": "20260415",
-   "days": 60,
+   "ret_pct": 148.562,
+   "exit_date": "20260416",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2532,7 +2577,7 @@
    "entry_price": 25.9,
    "vol_ratio": 1.85,
    "chip5": 8995300.0,
-   "ret_pct": 2.32,
+   "ret_pct": 1.732,
    "exit_date": "20260202",
    "days": 18,
    "why": "TRAIL"
@@ -2544,7 +2589,7 @@
    "entry_price": 129.31,
    "vol_ratio": 2.42,
    "chip5": 7752690.0,
-   "ret_pct": 1.54,
+   "ret_pct": 0.953,
    "exit_date": "20260203",
    "days": 19,
    "why": "TRAIL"
@@ -2556,21 +2601,9 @@
    "entry_price": 62.3,
    "vol_ratio": 2.42,
    "chip5": 729000.0,
-   "ret_pct": 0.79,
+   "ret_pct": 0.209,
    "exit_date": "20260203",
    "days": 18,
-   "why": "TRAIL"
-  },
-  {
-   "stock_id": "3105",
-   "signal_date": "20260108",
-   "entry_date": "20260109",
-   "entry_price": 201.15,
-   "vol_ratio": 1.81,
-   "chip5": 13995598.0,
-   "ret_pct": 39.11,
-   "exit_date": "20260310",
-   "days": 34,
    "why": "TRAIL"
   },
   {
@@ -2580,7 +2613,7 @@
    "entry_price": 245.99,
    "vol_ratio": 1.78,
    "chip5": 7566619.0,
-   "ret_pct": 66.33,
+   "ret_pct": 65.744,
    "exit_date": "20260310",
    "days": 32,
    "why": "TRAIL"
@@ -2592,7 +2625,7 @@
    "entry_price": 3396.79,
    "vol_ratio": 1.69,
    "chip5": 1990884.0,
-   "ret_pct": 21.51,
+   "ret_pct": 20.927,
    "exit_date": "20260305",
    "days": 29,
    "why": "TRAIL"
@@ -2604,9 +2637,9 @@
    "entry_price": 56.3,
    "vol_ratio": 1.92,
    "chip5": 628799.0,
-   "ret_pct": 148.25,
-   "exit_date": "20260422",
-   "days": 60,
+   "ret_pct": 155.555,
+   "exit_date": "20260423",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2616,7 +2649,7 @@
    "entry_price": 57.0,
    "vol_ratio": 1.97,
    "chip5": 292025.0,
-   "ret_pct": 64.04,
+   "ret_pct": 63.45,
    "exit_date": "20260401",
    "days": 46,
    "why": "TRAIL"
@@ -2628,7 +2661,7 @@
    "entry_price": 100.0,
    "vol_ratio": 2.42,
    "chip5": 3480414.0,
-   "ret_pct": -4.0,
+   "ret_pct": -4.585,
    "exit_date": "20260203",
    "days": 12,
    "why": "TRAIL"
@@ -2640,7 +2673,7 @@
    "entry_price": 98.42,
    "vol_ratio": 2.99,
    "chip5": 7798290.0,
-   "ret_pct": -12.32,
+   "ret_pct": -12.9,
    "exit_date": "20260305",
    "days": 25,
    "why": "TRAIL"
@@ -2652,7 +2685,7 @@
    "entry_price": 507.94,
    "vol_ratio": 1.62,
    "chip5": 5636870.0,
-   "ret_pct": -7.81,
+   "ret_pct": -8.398,
    "exit_date": "20260310",
    "days": 23,
    "why": "TRAIL"
@@ -2664,7 +2697,7 @@
    "entry_price": 291.36,
    "vol_ratio": 2.23,
    "chip5": 716838.0,
-   "ret_pct": 10.24,
+   "ret_pct": 9.654,
    "exit_date": "20260310",
    "days": 21,
    "why": "TRAIL"
@@ -2676,7 +2709,7 @@
    "entry_price": 28.48,
    "vol_ratio": 1.63,
    "chip5": 1997259.0,
-   "ret_pct": 19.97,
+   "ret_pct": 19.38,
    "exit_date": "20260427",
    "days": 48,
    "why": "TRAIL"
@@ -2688,7 +2721,7 @@
    "entry_price": 61.5,
    "vol_ratio": 2.67,
    "chip5": 921661.0,
-   "ret_pct": -7.8,
+   "ret_pct": -8.39,
    "exit_date": "20260310",
    "days": 15,
    "why": "TRAIL"
@@ -2700,7 +2733,7 @@
    "entry_price": 101.76,
    "vol_ratio": 2.96,
    "chip5": 2619500.0,
-   "ret_pct": 73.94,
+   "ret_pct": 73.355,
    "exit_date": "20260518",
    "days": 60,
    "why": "TRAIL"
@@ -2712,7 +2745,7 @@
    "entry_price": 354.75,
    "vol_ratio": 1.54,
    "chip5": 15471344.0,
-   "ret_pct": -4.05,
+   "ret_pct": -4.635,
    "exit_date": "20260305",
    "days": 9,
    "why": "TRAIL"
@@ -2724,7 +2757,7 @@
    "entry_price": 179.96,
    "vol_ratio": 2.31,
    "chip5": 6701952.0,
-   "ret_pct": -13.98,
+   "ret_pct": -14.563,
    "exit_date": "20260305",
    "days": 8,
    "why": "TRAIL"
@@ -2736,9 +2769,9 @@
    "entry_price": 96.05,
    "vol_ratio": 2.28,
    "chip5": 3455145.0,
-   "ret_pct": 140.89,
-   "exit_date": "20260525",
-   "days": 60,
+   "ret_pct": 142.33,
+   "exit_date": "20260526",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2748,7 +2781,7 @@
    "entry_price": 289.63,
    "vol_ratio": 2.93,
    "chip5": 37361606.0,
-   "ret_pct": -4.47,
+   "ret_pct": -5.055,
    "exit_date": "20260520",
    "days": 55,
    "why": "TRAIL"
@@ -2760,9 +2793,9 @@
    "entry_price": 112.54,
    "vol_ratio": 2.2,
    "chip5": 209562.0,
-   "ret_pct": 38.72,
-   "exit_date": "20260528",
-   "days": 60,
+   "ret_pct": 40.288,
+   "exit_date": "20260529",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2772,9 +2805,9 @@
    "entry_price": 69.86,
    "vol_ratio": 2.87,
    "chip5": 12734547.0,
-   "ret_pct": 14.25,
-   "exit_date": "20260528",
-   "days": 60,
+   "ret_pct": 16.538,
+   "exit_date": "20260529",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2784,7 +2817,7 @@
    "entry_price": 94.07,
    "vol_ratio": 3.28,
    "chip5": 2456231.0,
-   "ret_pct": 23.31,
+   "ret_pct": 22.724,
    "exit_date": "20260521",
    "days": 47,
    "why": "TRAIL"
@@ -2796,7 +2829,7 @@
    "entry_price": 3913.9,
    "vol_ratio": 1.66,
    "chip5": 302291.0,
-   "ret_pct": -15.76,
+   "ret_pct": -16.341,
    "exit_date": "20260325",
    "days": 8,
    "why": "TRAIL"
@@ -2808,9 +2841,9 @@
    "entry_price": 241.08,
    "vol_ratio": 2.46,
    "chip5": 8163976.0,
-   "ret_pct": 39.8,
-   "exit_date": "20260615",
-   "days": 60,
+   "ret_pct": 40.415,
+   "exit_date": "20260616",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2820,9 +2853,9 @@
    "entry_price": 452.43,
    "vol_ratio": 1.98,
    "chip5": 1428758.0,
-   "ret_pct": 63.78,
-   "exit_date": "20260623",
-   "days": 60,
+   "ret_pct": 61.87,
+   "exit_date": "20260624",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -2832,7 +2865,7 @@
    "entry_price": 169.63,
    "vol_ratio": 1.91,
    "chip5": 4315638.0,
-   "ret_pct": 22.83,
+   "ret_pct": 22.247,
    "exit_date": "20260521",
    "days": 32,
    "why": "TRAIL"
@@ -2844,7 +2877,7 @@
    "entry_price": 105.56,
    "vol_ratio": 1.75,
    "chip5": 6366866.0,
-   "ret_pct": -3.85,
+   "ret_pct": -4.436,
    "exit_date": "20260424",
    "days": 12,
    "why": "TRAIL"
@@ -2856,7 +2889,7 @@
    "entry_price": 405.99,
    "vol_ratio": 1.72,
    "chip5": 227961.0,
-   "ret_pct": 22.43,
+   "ret_pct": 21.849,
    "exit_date": "20260520",
    "days": 27,
    "why": "TRAIL"
@@ -2868,7 +2901,7 @@
    "entry_price": 2517.01,
    "vol_ratio": 1.9,
    "chip5": 1532961.0,
-   "ret_pct": 67.32,
+   "ret_pct": 66.738,
    "exit_date": "20260630",
    "days": 53,
    "why": "TRAIL"
@@ -2880,7 +2913,7 @@
    "entry_price": 976.57,
    "vol_ratio": 1.88,
    "chip5": 1153409.0,
-   "ret_pct": 35.76,
+   "ret_pct": 35.18,
    "exit_date": "20260521",
    "days": 25,
    "why": "TRAIL"
@@ -2892,7 +2925,7 @@
    "entry_price": 31.5,
    "vol_ratio": 1.92,
    "chip5": 91000.0,
-   "ret_pct": 12.86,
+   "ret_pct": 12.272,
    "exit_date": "20260715",
    "days": 60,
    "why": "TRAIL"
@@ -2904,7 +2937,7 @@
    "entry_price": 512.79,
    "vol_ratio": 1.63,
    "chip5": 6839345.0,
-   "ret_pct": 42.94,
+   "ret_pct": 42.353,
    "exit_date": "20260629",
    "days": 49,
    "why": "TRAIL"
@@ -2916,10 +2949,10 @@
    "entry_price": 116.18,
    "vol_ratio": 1.71,
    "chip5": 847244.0,
-   "ret_pct": 15.34,
-   "exit_date": "20260715",
-   "days": 60,
-   "why": "MAX"
+   "ret_pct": 13.892,
+   "exit_date": "20260716",
+   "days": 61,
+   "why": "TRAIL"
   },
   {
    "stock_id": "6415",
@@ -2928,7 +2961,7 @@
    "entry_price": 310.0,
    "vol_ratio": 1.79,
    "chip5": 1640717.0,
-   "ret_pct": 64.19,
+   "ret_pct": 63.609,
    "exit_date": "20260609",
    "days": 36,
    "why": "TRAIL"
@@ -2940,7 +2973,7 @@
    "entry_price": 515.55,
    "vol_ratio": 1.93,
    "chip5": 729751.0,
-   "ret_pct": 1.93,
+   "ret_pct": 1.349,
    "exit_date": "20260429",
    "days": 7,
    "why": "TRAIL"
@@ -2952,7 +2985,7 @@
    "entry_price": 136.97,
    "vol_ratio": 2.27,
    "chip5": 46639921.0,
-   "ret_pct": 16.9,
+   "ret_pct": 16.316,
    "exit_date": "20260609",
    "days": 34,
    "why": "TRAIL"
@@ -2964,7 +2997,7 @@
    "entry_price": 222.86,
    "vol_ratio": 2.54,
    "chip5": 59312127.0,
-   "ret_pct": 16.12,
+   "ret_pct": 15.537,
    "exit_date": "20260612",
    "days": 35,
    "why": "TRAIL"
@@ -2976,7 +3009,7 @@
    "entry_price": 96.28,
    "vol_ratio": 2.23,
    "chip5": 1073071.0,
-   "ret_pct": 22.98,
+   "ret_pct": 22.391,
    "exit_date": "20260721",
    "days": 60,
    "why": "TRAIL"
@@ -2988,7 +3021,7 @@
    "entry_price": 419.41,
    "vol_ratio": 1.9,
    "chip5": 244544.0,
-   "ret_pct": 12.06,
+   "ret_pct": 11.476,
    "exit_date": "20260720",
    "days": 59,
    "why": "TRAIL"
@@ -3000,7 +3033,7 @@
    "entry_price": 157.23,
    "vol_ratio": 1.84,
    "chip5": 2029646.0,
-   "ret_pct": -14.77,
+   "ret_pct": -15.354,
    "exit_date": "20260504",
    "days": 6,
    "why": "TRAIL"
@@ -3012,7 +3045,7 @@
    "entry_price": 311.72,
    "vol_ratio": 2.42,
    "chip5": 20014774.0,
-   "ret_pct": -7.91,
+   "ret_pct": -8.5,
    "exit_date": "20260512",
    "days": 6,
    "why": "TRAIL"
@@ -3024,7 +3057,7 @@
    "entry_price": 34.25,
    "vol_ratio": 2.14,
    "chip5": 8968499.0,
-   "ret_pct": -16.06,
+   "ret_pct": -16.643,
    "exit_date": "20260520",
    "days": 10,
    "why": "TRAIL"
@@ -3036,7 +3069,7 @@
    "entry_price": 601.6,
    "vol_ratio": 2.25,
    "chip5": 103290.0,
-   "ret_pct": 23.59,
+   "ret_pct": 23.009,
    "exit_date": "20260612",
    "days": 25,
    "why": "TRAIL"
@@ -3048,7 +3081,7 @@
    "entry_price": 1322.86,
    "vol_ratio": 1.85,
    "chip5": 287628.0,
-   "ret_pct": -4.03,
+   "ret_pct": -4.614,
    "exit_date": "20260611",
    "days": 23,
    "why": "TRAIL"
@@ -3060,7 +3093,7 @@
    "entry_price": 172.22,
    "vol_ratio": 2.54,
    "chip5": 2727432.0,
-   "ret_pct": 14.61,
+   "ret_pct": 14.022,
    "exit_date": "20260609",
    "days": 21,
    "why": "TRAIL"
@@ -3072,7 +3105,7 @@
    "entry_price": 157.65,
    "vol_ratio": 2.73,
    "chip5": 8012950.0,
-   "ret_pct": -12.15,
+   "ret_pct": -12.733,
    "exit_date": "20260629",
    "days": 24,
    "why": "TRAIL"
@@ -3084,7 +3117,7 @@
    "entry_price": 95.54,
    "vol_ratio": 1.65,
    "chip5": 101511682.0,
-   "ret_pct": -2.92,
+   "ret_pct": -3.502,
    "exit_date": "20260611",
    "days": 10,
    "why": "TRAIL"
@@ -3096,7 +3129,7 @@
    "entry_price": 59.56,
    "vol_ratio": 3.81,
    "chip5": 656415.0,
-   "ret_pct": -9.21,
+   "ret_pct": -9.793,
    "exit_date": "20260629",
    "days": 20,
    "why": "TRAIL"
@@ -3108,9 +3141,9 @@
    "entry_price": 2334.08,
    "vol_ratio": 2.56,
    "chip5": 15660364.0,
-   "ret_pct": 2.82,
-   "exit_date": "20260826",
-   "days": 60,
+   "ret_pct": 2.875,
+   "exit_date": "20260827",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -3120,7 +3153,7 @@
    "entry_price": 85.33,
    "vol_ratio": 1.9,
    "chip5": 2803555.0,
-   "ret_pct": -16.8,
+   "ret_pct": -17.382,
    "exit_date": "20260717",
    "days": 21,
    "why": "TRAIL"
@@ -3132,7 +3165,7 @@
    "entry_price": 531.31,
    "vol_ratio": 1.66,
    "chip5": 4818915.0,
-   "ret_pct": -12.82,
+   "ret_pct": -13.406,
    "exit_date": "20260708",
    "days": 14,
    "why": "TRAIL"
@@ -3144,7 +3177,7 @@
    "entry_price": 171.63,
    "vol_ratio": 3.69,
    "chip5": 2978549.0,
-   "ret_pct": -12.43,
+   "ret_pct": -13.014,
    "exit_date": "20260729",
    "days": 26,
    "why": "TRAIL"
@@ -3156,7 +3189,7 @@
    "entry_price": 241.19,
    "vol_ratio": 2.18,
    "chip5": 6595442.0,
-   "ret_pct": -4.02,
+   "ret_pct": -4.601,
    "exit_date": "20260715",
    "days": 15,
    "why": "TRAIL"
@@ -3168,7 +3201,7 @@
    "entry_price": 3560.8,
    "vol_ratio": 1.5,
    "chip5": 2161.0,
-   "ret_pct": -13.69,
+   "ret_pct": -14.272,
    "exit_date": "20260630",
    "days": 4,
    "why": "TRAIL"
@@ -3180,7 +3213,7 @@
    "entry_price": 643.0,
    "vol_ratio": 1.8,
    "chip5": 22083024.0,
-   "ret_pct": -25.12,
+   "ret_pct": -25.702,
    "exit_date": "20260720",
    "days": 4,
    "why": "TRAIL"
@@ -3192,9 +3225,9 @@
    "entry_price": 87.2,
    "vol_ratio": 2.03,
    "chip5": 19162394.0,
-   "ret_pct": 20.41,
-   "exit_date": "20261021",
-   "days": 60,
+   "ret_pct": 22.121,
+   "exit_date": "20261022",
+   "days": 61,
    "why": "MAX"
   },
   {
@@ -3204,7 +3237,7 @@
    "entry_price": 317.0,
    "vol_ratio": 2.0,
    "chip5": 7303709.0,
-   "ret_pct": -14.83,
+   "ret_pct": -15.411,
    "exit_date": "20261016",
    "days": 36,
    "why": "TRAIL"
@@ -3216,7 +3249,7 @@
    "entry_price": 406.17,
    "vol_ratio": 1.57,
    "chip5": 8131179.0,
-   "ret_pct": -17.4,
+   "ret_pct": -17.985,
    "exit_date": "20261020",
    "days": 38,
    "why": "TRAIL"
@@ -3228,7 +3261,7 @@
    "entry_price": 161.5,
    "vol_ratio": 4.1,
    "chip5": 5527015.0,
-   "ret_pct": -13.0,
+   "ret_pct": -13.588,
    "exit_date": "20261102",
    "days": 41,
    "why": "TRAIL"
@@ -3240,7 +3273,7 @@
    "entry_price": 469.0,
    "vol_ratio": 2.58,
    "chip5": 240058.0,
-   "ret_pct": -14.5,
+   "ret_pct": -15.084,
    "exit_date": "20261102",
    "days": 41,
    "why": "TRAIL"
@@ -3252,7 +3285,7 @@
    "entry_price": 488.62,
    "vol_ratio": 1.73,
    "chip5": 561318.0,
-   "ret_pct": -11.0,
+   "ret_pct": -11.585,
    "exit_date": "20261104",
    "days": 42,
    "why": "TRAIL"
@@ -3264,7 +3297,7 @@
    "entry_price": 551.0,
    "vol_ratio": 2.0,
    "chip5": 39050347.0,
-   "ret_pct": -13.61,
+   "ret_pct": -14.197,
    "exit_date": "20260916",
    "days": 11,
    "why": "TRAIL"
@@ -3276,7 +3309,7 @@
    "entry_price": 630.0,
    "vol_ratio": 1.71,
    "chip5": 164424.0,
-   "ret_pct": -19.05,
+   "ret_pct": -19.633,
    "exit_date": "20260914",
    "days": 5,
    "why": "TRAIL"
@@ -3288,7 +3321,7 @@
    "entry_price": 300.5,
    "vol_ratio": 2.82,
    "chip5": 277615.0,
-   "ret_pct": 66.39,
+   "ret_pct": 65.804,
    "exit_date": "20261102",
    "days": 34,
    "why": "TRAIL"
@@ -3300,7 +3333,7 @@
    "entry_price": 2665.0,
    "vol_ratio": 1.73,
    "chip5": 307667.0,
-   "ret_pct": -19.32,
+   "ret_pct": -19.91,
    "exit_date": "20261016",
    "days": 24,
    "why": "TRAIL"
@@ -3312,7 +3345,7 @@
    "entry_price": 235.5,
    "vol_ratio": 4.06,
    "chip5": 1866305.0,
-   "ret_pct": 1.27,
+   "ret_pct": 0.689,
    "exit_date": "20261029",
    "days": 29,
    "why": "TRAIL"
@@ -3324,7 +3357,7 @@
    "entry_price": 158.0,
    "vol_ratio": 1.67,
    "chip5": 6548228.0,
-   "ret_pct": -2.22,
+   "ret_pct": -2.8,
    "exit_date": "20261028",
    "days": 26,
    "why": "TRAIL"
@@ -3336,7 +3369,7 @@
    "entry_price": 134.5,
    "vol_ratio": 1.83,
    "chip5": 1211487.0,
-   "ret_pct": -13.75,
+   "ret_pct": -14.34,
    "exit_date": "20261106",
    "days": 30,
    "why": "TRAIL"
@@ -3348,7 +3381,7 @@
    "entry_price": 231.0,
    "vol_ratio": 2.38,
    "chip5": 6308384.0,
-   "ret_pct": 4.76,
+   "ret_pct": 4.177,
    "exit_date": "20261021",
    "days": 20,
    "why": "TRAIL"
@@ -3360,7 +3393,7 @@
    "entry_price": 125.0,
    "vol_ratio": 1.64,
    "chip5": 6360844.0,
-   "ret_pct": -12.8,
+   "ret_pct": -13.385,
    "exit_date": "20261102",
    "days": 25,
    "why": "TRAIL"
@@ -3372,7 +3405,7 @@
    "entry_price": 1505.0,
    "vol_ratio": 1.51,
    "chip5": 1257566.0,
-   "ret_pct": -26.91,
+   "ret_pct": -27.495,
    "exit_date": "20261106",
    "days": 29,
    "why": "TRAIL"
@@ -3384,7 +3417,7 @@
    "entry_price": 461.0,
    "vol_ratio": 2.2,
    "chip5": 354378.0,
-   "ret_pct": 0.87,
+   "ret_pct": 0.283,
    "exit_date": "20261014",
    "days": 14,
    "why": "TRAIL"
@@ -3396,7 +3429,7 @@
    "entry_price": 373.0,
    "vol_ratio": 2.19,
    "chip5": 968624.0,
-   "ret_pct": -11.26,
+   "ret_pct": -11.845,
    "exit_date": "20261104",
    "days": 26,
    "why": "TRAIL"
@@ -3408,7 +3441,7 @@
    "entry_price": 38.8,
    "vol_ratio": 1.65,
    "chip5": 2728398.0,
-   "ret_pct": -2.71,
+   "ret_pct": -3.291,
    "exit_date": "20261103",
    "days": 25,
    "why": "TRAIL"
@@ -3420,7 +3453,7 @@
    "entry_price": 296.0,
    "vol_ratio": 1.96,
    "chip5": 4267470.0,
-   "ret_pct": -11.82,
+   "ret_pct": -12.409,
    "exit_date": "20261020",
    "days": 17,
    "why": "TRAIL"
@@ -3432,7 +3465,7 @@
    "entry_price": 212.5,
    "vol_ratio": 2.77,
    "chip5": 1987657.0,
-   "ret_pct": 15.76,
+   "ret_pct": 15.18,
    "exit_date": "20261102",
    "days": 23,
    "why": "TRAIL"
@@ -3444,7 +3477,7 @@
    "entry_price": 44.55,
    "vol_ratio": 2.02,
    "chip5": 723396.0,
-   "ret_pct": -12.46,
+   "ret_pct": -13.043,
    "exit_date": "20261104",
    "days": 24,
    "why": "TRAIL"
@@ -3456,7 +3489,7 @@
    "entry_price": 745.0,
    "vol_ratio": 1.75,
    "chip5": 7231421.0,
-   "ret_pct": -11.41,
+   "ret_pct": -11.994,
    "exit_date": "20261123",
    "days": 37,
    "why": "TRAIL"
@@ -3468,7 +3501,7 @@
    "entry_price": 2106.22,
    "vol_ratio": 1.64,
    "chip5": 3830677.0,
-   "ret_pct": -14.12,
+   "ret_pct": -14.708,
    "exit_date": "20261016",
    "days": 13,
    "why": "TRAIL"
@@ -3480,7 +3513,7 @@
    "entry_price": 256.0,
    "vol_ratio": 1.62,
    "chip5": 20336701.0,
-   "ret_pct": 20.31,
+   "ret_pct": 19.727,
    "exit_date": "20261021",
    "days": 13,
    "why": "TRAIL"
@@ -3492,7 +3525,7 @@
    "entry_price": 92.0,
    "vol_ratio": 1.7,
    "chip5": 1369.0,
-   "ret_pct": -8.37,
+   "ret_pct": -8.955,
    "exit_date": "20261030",
    "days": 18,
    "why": "TRAIL"
@@ -3504,7 +3537,7 @@
    "entry_price": 380.0,
    "vol_ratio": 2.06,
    "chip5": 498652.0,
-   "ret_pct": -11.71,
+   "ret_pct": -12.296,
    "exit_date": "20261028",
    "days": 16,
    "why": "TRAIL"
@@ -3516,7 +3549,7 @@
    "entry_price": 604.0,
    "vol_ratio": 1.97,
    "chip5": 3424195.0,
-   "ret_pct": -11.92,
+   "ret_pct": -12.506,
    "exit_date": "20261020",
    "days": 11,
    "why": "TRAIL"
@@ -3528,7 +3561,7 @@
    "entry_price": 77.0,
    "vol_ratio": 1.51,
    "chip5": 713321.0,
-   "ret_pct": -12.86,
+   "ret_pct": -13.442,
    "exit_date": "20261102",
    "days": 17,
    "why": "TRAIL"
@@ -3540,7 +3573,7 @@
    "entry_price": 172.5,
    "vol_ratio": 1.56,
    "chip5": 22761.0,
-   "ret_pct": -12.46,
+   "ret_pct": -13.049,
    "exit_date": "20261027",
    "days": 12,
    "why": "TRAIL"
@@ -3552,7 +3585,7 @@
    "entry_price": 32.6,
    "vol_ratio": 2.13,
    "chip5": 1043615.0,
-   "ret_pct": -19.79,
+   "ret_pct": -20.37,
    "exit_date": "20261102",
    "days": 14,
    "why": "TRAIL"
@@ -3564,7 +3597,7 @@
    "entry_price": 457.0,
    "vol_ratio": 1.9,
    "chip5": 734265.0,
-   "ret_pct": -18.82,
+   "ret_pct": -19.403,
    "exit_date": "20261106",
    "days": 17,
    "why": "TRAIL"
@@ -3576,7 +3609,7 @@
    "entry_price": 247.0,
    "vol_ratio": 1.98,
    "chip5": 34883294.0,
-   "ret_pct": -19.84,
+   "ret_pct": -20.423,
    "exit_date": "20261102",
    "days": 12,
    "why": "TRAIL"
@@ -3588,7 +3621,7 @@
    "entry_price": 565.0,
    "vol_ratio": 1.73,
    "chip5": 6129096.0,
-   "ret_pct": -14.16,
+   "ret_pct": -14.744,
    "exit_date": "20261109",
    "days": 14,
    "why": "TRAIL"
@@ -3600,7 +3633,7 @@
    "entry_price": 136.5,
    "vol_ratio": 1.87,
    "chip5": 2017331.0,
-   "ret_pct": -15.38,
+   "ret_pct": -15.97,
    "exit_date": "20261109",
    "days": 13,
    "why": "TRAIL"
@@ -3612,10 +3645,10 @@
    "entry_price": 74.2,
    "vol_ratio": 1.72,
    "chip5": 559617.0,
-   "ret_pct": -21.29,
-   "exit_date": "20261105",
-   "days": 11,
-   "why": "HARD"
+   "ret_pct": -25.787,
+   "exit_date": "20261106",
+   "days": 12,
+   "why": "TRAIL"
   },
   {
    "stock_id": "8069",
@@ -3624,7 +3657,7 @@
    "entry_price": 152.5,
    "vol_ratio": 1.96,
    "chip5": 3583272.0,
-   "ret_pct": -15.41,
+   "ret_pct": -15.995,
    "exit_date": "20261120",
    "days": 22,
    "why": "TRAIL"
@@ -3636,7 +3669,7 @@
    "entry_price": 198.5,
    "vol_ratio": 1.92,
    "chip5": 23311749.0,
-   "ret_pct": -23.43,
+   "ret_pct": -24.011,
    "exit_date": "20261106",
    "days": 9,
    "why": "TRAIL"

@@ -12,28 +12,23 @@ def _df(closes):
 
 
 def test_run_filter_no_reentry_while_holding():
-    # 100 → 第 3 根起漲到 120（TP18 觸發）→ 之後平盤
     df = _df([100, 100, 100, 120, 120, 120, 120])
     d = list(df['date'])
     feats = {'2330': {day: {'hit': True} for day in d}}   # 每天都成立
-    trades = cu.run_filter(lambda f, s: f['hit'], feats, {'2330': df}, Benchmark({}), 'TP18SL15', {})
-    # d0 訊號 → d1 開盤 100 進場、d3 收 120 停利出場；d1、d2 持倉中不重複進場；
-    # d3（出場當日）可再訊號 → d4 進場，之後平盤未結算 → 不再進場
-    assert [t['date'] for t in trades] == [d[0], d[3]]
-    assert trades[0]['result']['exit'] == d[3] and trades[1]['result'] is None
+    trades = cu.run_filter(lambda f, s: f['hit'], feats, {'2330': cu.to_bars(df)}, Benchmark({}), 'TP18SL15')
+    # d0 訊號 → d1 開盤 100 進場、d3 收 120 觸發、d4 開盤賣出；觸發日以前的訊號都略過，d4 才能再進場
+    assert [(t['signal_date'], t['exit_date']) for t in trades] == [(d[0], d[4]), (d[4], None)]
 
 
 def test_evaluate_splits_years():
-    trades = [{'date': '20250310', 'result': {'ret': 0.1, 'days': 3}},
-              {'date': '20260310', 'result': {'ret': -0.1, 'days': 3}}]
-    st = cu.evaluate(trades)
+    def t(day, ret):
+        return {'signal_date': day, 'ret_pct': ret, 'bench_pct': None, 'days': 3, 'open': False}
+    st = cu.evaluate([t('20250310', 10.0), t('20260310', -10.0)])
     assert (st['all']['n'], st['2025']['win_rate'], st['2026']['win_rate']) == (2, 1.0, 0.0)
 
 
 def _st(n, wr, wlb, y25, y26, excess=None):
-    s = {'n': n, 'win_rate': wr, 'wilson_lb': wlb}
-    if excess is not None:
-        s['excess_return'] = excess
+    s = {'n': n, 'win_rate': wr, 'wilson_lb': wlb, 'excess_return': excess}
     return {'all': s, '2025': {'n': 10, 'win_rate': y25}, '2026': {'n': 10, 'win_rate': y26}}
 
 

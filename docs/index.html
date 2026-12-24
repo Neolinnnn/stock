@@ -1785,13 +1785,13 @@ async function renderLabPage(){
 
   let html=`<div class="section-title">⚗️ 進場策略實驗室</div>
 
-  <!-- 現行規則：行動清單實際使用的篩選條件與以現行規則重建的回測 -->
+  <!-- 行動清單的篩選條件，以及現行規則與行動清單的回測 -->
   <div class="card" style="margin-bottom:18px;border:1px solid rgba(61,139,253,.45);" id="lab-current">
     <div style="color:var(--sub);font-size:12px;">載入現行規則回測…</div>
   </div>
 
   <div style="font-size:12px;color:var(--sub);margin-bottom:14px;">
-    回測期間 ${d.period.start} ~ ${d.period.end}・訊號 ${d.period.signals} 筆（同一檔未出場前的重複訊號不計入樣本）・進場＝訊號日次日開盤・出場＝TP18/SL15（最長持倉60日）・特徵嚴格使用訊號日當天可得資料（無前視偏差）
+    回測期間 ${d.period.start} ~ ${d.period.end}・訊號 ${d.period.signals} 筆（同一檔未出場前的重複訊號不計入樣本）・進場＝訊號日次日開盤・出場＝TP18/SL15（收盤判斷、隔天開盤賣，最長持倉60日）・報酬已扣成本・特徵嚴格使用訊號日當天可得資料（無前視偏差）
   </div>
 
   <!-- 指標判讀 -->
@@ -1880,7 +1880,8 @@ async function renderLabPage(){
     <div style="font-size:12px;color:var(--sub);line-height:1.9;">
       ・訊號來源：每日報告的行動清單（qualified），依當時規則（現行＝雙篩選＋${RULES.bias}，見頁首），共 ${d.period.signals} 筆<br>
       ・進場：訊號日<b>次日開盤價</b>（可實際執行，無前視偏差）；同一檔未出場前不重複進場，故樣本數少於訊號數<br>
-      ・出場：TP+18% / SL−15%（收盤判斷）；另測追蹤停損15% 與 MA10跌破<br>
+      ・出場：TP+18% / SL−15%（收盤判斷，隔天開盤賣出）；另測追蹤停損15% 與均線分批（跌破 MA5 賣半、跌破 MA10 清倉）<br>
+      ・買賣時點、成本與統計和「策略回測」頁用同一套程式，報酬都已扣來回成本<br>
       ・特徵：全部以訊號日收盤後可得資料計算（量比、均線、MACD、KD、法人籌碼、大盤位置）<br>
       ・回測標準（三項皆過才算有效）：① Wilson 95% 下界勝過基準勝率（控制小樣本樂觀偏誤）② walk-forward 後段仍勝過同期基準 ③ 勝過 0050 同期：每筆以相同進出場日改買 0050，平均超額報酬 &gt; 0<br>
       ${d.benchmark?`・大盤背景：0050 ${d.benchmark.start}~${d.benchmark.end} 買進持有 ${d.benchmark.return_pct>0?'+':''}${d.benchmark.return_pct}%（與每筆平均報酬尺度不同，僅供參考）<br>`:''}
@@ -1974,7 +1975,7 @@ async function _renderLabCurrent(){
   let a=null;
   try{ a=await fetchJSON('./backtest_summary_al.json?v='+Math.floor(Date.now()/3600000)); }catch{}
   const p=a&&a.periods&&a.periods['12m'];
-  const rows=['TP18_SL15','TRAIL15','HYBRID'].map(k=>{
+  const rows=['CURRENT','TP18_SL15','TRAIL15','HYBRID'].map(k=>{
     const c=p&&p.combos[k], s=c&&c.stats;
     if(!s||!s.n) return '';
     // 訊號實際起日（期間起日之後第一筆訊號）
@@ -1989,14 +1990,14 @@ async function _renderLabCurrent(){
   }).join('');
   el.innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <span style="font-size:20px;">📌</span><span style="font-size:16px;font-weight:800;">現行規則：今日行動清單</span>
+      <span style="font-size:20px;">📌</span><span style="font-size:16px;font-weight:800;">今日行動清單的篩選規則</span>
     </div>
     <table style="margin-bottom:10px;">
       <tr><td style="white-space:nowrap;font-weight:700;">① 雙篩選</td><td>${RULES.dual}</td></tr>
       <tr><td style="white-space:nowrap;font-weight:700;">② 行動清單閘門</td><td>${RULES.bias}（現價相對 MA10，避免追高）</td></tr>
       <tr><td style="white-space:nowrap;color:var(--sub);">只當標籤</td><td style="color:var(--sub);">族群強弱（2026-09-24 起不再過濾）、⚡ 動能評級 A/B/C（見下方）、趨勢評分（強力買入 xx/100）、KDJ／MACD、籌碼分層</td></tr>
     </table>
-    ${rows?`<div style="font-size:12px;color:var(--sub);margin-bottom:6px;">以現行規則重建歷史行動清單的回測（近 12 個月，報酬已扣成本）：</div>
+    ${rows?`<div style="font-size:12px;color:var(--sub);margin-bottom:6px;">近 12 個月回測（報酬已扣成本）：第一列「現行規則」是正式持倉的成績，和回測頁相同；其餘是每天都買行動清單的股票，換不同賣法的成績。</div>
     <div style="overflow-x:auto;"><table>
       <tr><th>出場</th><th>已結算</th><th>勝率</th><th>平均報酬</th><th title="逐筆減去同進出場日 0050 報酬後平均">vs 0050</th><th>平均持有</th></tr>${rows}
     </table></div>`:'<div style="font-size:12px;color:var(--sub);">尚無行動清單回測資料</div>'}
@@ -2072,7 +2073,7 @@ async function _renderLabUniverse(){
       判定依回測標準：① Wilson 95% 下界 &gt; 基準勝率 ② ${years.join('、')} 各自勝過同年基準 ③ vs 0050 超額報酬 &gt; 0；樣本 &lt;${u.min_n||20} 不判定（淡色）。
       分年勝率綠色＝勝過同年基準。判定以主出場（停利18%／停損15%）計。<br>
       📌＝現行行動清單閘門（此表全池逐日、不含雙篩選，只看閘門本身）；⚡＝動能評級（參考徽章，不參與篩選）。
-      雙篩選需每日掃描的 CV 交叉驗證指標，無法全池逐日重算；以現行規則重建的完整行動清單回測見頁首「📌 現行規則」。領頭羊突破見下方獨立區塊。<br>
+      雙篩選需每日掃描的 CV 交叉驗證指標，無法全池逐日重算；完整行動清單的回測見頁首「📌 今日行動清單的篩選規則」。領頭羊突破見下方獨立區塊。<br>
       重跑：<code style="background:var(--inset);padding:1px 6px;border-radius:4px;">python scripts/backtest_condition_universe.py</code>
     </div>`;
   el.innerHTML=h;

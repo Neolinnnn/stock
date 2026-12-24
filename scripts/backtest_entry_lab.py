@@ -6,7 +6,7 @@
 所有特徵計算嚴格使用 ≤ 訊號日的資料（無前視偏差），進場為訊號日次日開盤。
 
 訊號來源：daily_reports/*/summary.json 的 qualified 清單
-出場策略：TP18/SL15（現行最佳）、追蹤停損15%、MA10跌破、MA5跌破賣半+MA10跌破清倉
+出場策略：TP18/SL15、追蹤停損15%、MA5跌破賣半+MA10跌破清倉；進出場與統計由 engine 計算，與回測頁同一套
 驗證：全期間統計 + 前後段 walk-forward 一致性 + 0050 同期超額報酬（見 benchmark.py）
 過濾器：除自訂條件外，收錄論壇／GitHub／文獻分享的條件，出處見 FILTER_SOURCES
 
@@ -14,18 +14,17 @@
 輸出：docs/entry_lab.json + console 報告
 """
 import json
-import math
 import time
 import argparse
 from pathlib import Path
-from collections import defaultdict
 
 ROOT = Path(__file__).parent.parent
 
 import pandas as pd
 import rules
-from benchmark import BENCH_ID, Benchmark, excess_stats
+from benchmark import BENCH_ID, Benchmark
 from datafeed import FinMindUnavailable, fallback_note, finmind_fetch
+from engine import simulate, walk_forward
 from price_adjust import adjust_df, fetch_events
 from regime_exit_analysis import clean_ohlcv
 
@@ -33,8 +32,7 @@ CACHE_DIR = ROOT / 'backtest_cache'
 CACHE_DIR.mkdir(exist_ok=True)
 
 FETCH_START = '2024-10-01'   # 提前抓供 MA60 + RSI 暖身
-MAX_HOLD_DAYS = 60
-HARD_STOP = -0.20
+EXITS = {'TP18SL15': 'TP18_SL15', 'TRAIL15': 'TRAIL15', 'MA5HALF': 'MA5_MA10'}   # 網頁欄名 → engine 出場代號
 
 def fetch_ohlcv(sid: str, refresh=False) -> pd.DataFrame:
     """日 K（含成交量），回傳含息還原價（見 price_adjust；TAIEX 為指數不還原）。
@@ -201,7 +199,7 @@ def load_signals() -> list[dict]:
             signals.append({
                 'date': d.name,
                 'stock_id': sid,
-                'name': s.get('name', sid),
+                'stock_name': s.get('name', sid),
                 'sector': s.get('sector', ''),
                 'rsi5': s.get('rsi') or 0,
                 'cv_sharpe': s.get('cv_sharpe') or 0,
@@ -273,94 +271,6 @@ def build_features(sig, ohlcv: pd.DataFrame, chip: pd.DataFrame, taiex: pd.DataF
     else:
         feat['taiex_bull'] = True
     return feat
-
-
-# ── 出場模擬 ─────────────────────────────────────────────────────────────────
-
-def get_entry(ohlcv: pd.DataFrame, sig_date: str):
-    nxt = ohlcv[ohlcv['date'] > sig_date]
-    if nxt.empty:
-        return None, None
-    return nxt.iloc[0]['date'], float(nxt.iloc[0]['open'])
-
-
-def sim_tpsl(ohlcv, entry_date, entry_price, tp=0.18, sl=0.15):
-    rows = ohlcv[ohlcv['date'] > entry_date]
-    tp_p, sl_p = entry_price * (1 + tp), entry_price * (1 - sl)
-    for hold, (_, r) in enumerate(rows.iterrows(), 1):
-        cl = r['close']
-        if cl >= tp_p:
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'TP'}
-        if cl <= sl_p:
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'SL'}
-        if hold >= MAX_HOLD_DAYS:
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'MAX'}
-    return None  # 未結算
-
-
-def sim_trailing(ohlcv, entry_date, entry_price, sl=0.15):
-    rows = ohlcv[ohlcv['date'] > entry_date]
-    hwm = entry_price
-    pending = False
-    for hold, (_, r) in enumerate(rows.iterrows(), 1):
-        if pending:
-            return {'ret': r['open'] / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'TRAIL'}
-        cl = r['close']
-        if cl <= entry_price * (1 + HARD_STOP):
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'HARD'}
-        if cl > hwm:
-            hwm = cl
-        if cl < hwm * (1 - sl):
-            pending = True
-        if hold >= MAX_HOLD_DAYS:
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'MAX'}
-    return None
-
-
-def sim_ma10(ohlcv, entry_date, entry_price):
-    df = ohlcv.copy()
-    df['ma10'] = df['close'].rolling(10).mean()
-    rows = df[df['date'] > entry_date]
-    pending = False
-    for hold, (_, r) in enumerate(rows.iterrows(), 1):
-        if pending:
-            return {'ret': r['open'] / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'MA10'}
-        cl = r['close']
-        if cl <= entry_price * (1 + HARD_STOP):
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'HARD'}
-        if not pd.isna(r['ma10']) and cl < r['ma10']:
-            pending = True
-        if hold >= MAX_HOLD_DAYS:
-            return {'ret': cl / entry_price - 1, 'days': hold, 'exit': r['date'], 'why': 'MAX'}
-    return None
-
-
-def sim_ma5_ma10(ohlcv, entry_date, entry_price):
-    """收盤跌破 MA5 → 次日開盤賣一半；收盤跌破 MA10 → 次日開盤出清剩餘。
-    兩條件同日成立則次日全數出清。ret 為兩半部位的平均報酬。"""
-    df = ohlcv.copy()
-    df['ma5'] = df['close'].rolling(5).mean()
-    df['ma10'] = df['close'].rolling(10).mean()
-    rows = df[df['date'] > entry_date]
-    half_ret = None          # 已賣出那一半的報酬
-    pend_half = pend_all = False
-    for hold, (_, r) in enumerate(rows.iterrows(), 1):
-        if pend_all:
-            ret = r['open'] / entry_price - 1
-            return {'ret': ret if half_ret is None else (half_ret + ret) / 2,
-                    'days': hold, 'exit': r['date'], 'why': 'MA10'}
-        if pend_half:
-            half_ret, pend_half = r['open'] / entry_price - 1, False
-        cl = r['close']
-        rem = cl / entry_price - 1
-        if cl <= entry_price * (1 + HARD_STOP) or hold >= MAX_HOLD_DAYS:
-            return {'ret': rem if half_ret is None else (half_ret + rem) / 2, 'days': hold,
-                    'exit': r['date'], 'why': 'HARD' if hold < MAX_HOLD_DAYS else 'MAX'}
-        if not pd.isna(r['ma10']) and cl < r['ma10']:
-            pend_all = True
-        elif half_ret is None and not pd.isna(r['ma5']) and cl < r['ma5']:
-            pend_half = True
-    return None
 
 
 # ── 過濾器定義 ───────────────────────────────────────────────────────────────
@@ -448,57 +358,16 @@ def entry_score(f, s) -> int:
     ])
 
 
-# ── 統計 ─────────────────────────────────────────────────────────────────────
+# ── 回測（進出場與統計都由 engine 計算） ─────────────────────────────────────
 
-def wilson_lb(wins, n, z=1.96):
-    if n == 0:
-        return 0
-    p = wins / n
-    denom = 1 + z * z / n
-    centre = p + z * z / (2 * n)
-    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return (centre - margin) / denom
+def to_bars(df: pd.DataFrame) -> dict:
+    """日 K → engine.simulate 的 {日期: {open, close}}。"""
+    return df.set_index('date')[['open', 'close']].to_dict('index')
 
 
-def summarize(trades: list[dict]) -> dict:
-    settled = [t for t in trades if t['result'] is not None]
-    if not settled:
-        return {'n': 0}
-    rets = [t['result']['ret'] for t in settled]
-    wins = sum(1 for r in rets if r > 0)
-    gains = sum(r for r in rets if r > 0)
-    losses = -sum(r for r in rets if r <= 0)
-    return {
-        'n': len(settled),
-        'win_rate': round(wins / len(settled), 4),
-        'wilson_lb': round(wilson_lb(wins, len(settled)), 4),
-        'avg_ret': round(sum(rets) / len(rets) * 100, 2),
-        'median_ret': round(sorted(rets)[len(rets) // 2] * 100, 2),
-        'profit_factor': round(gains / losses, 2) if losses > 0 else 99,
-        'expectancy': round(sum(rets) / len(rets) * 100, 2),
-        'avg_days': round(sum(t['result']['days'] for t in settled) / len(settled), 1),
-        'worst': round(min(rets) * 100, 2),
-        'best': round(max(rets) * 100, 2),
-        **excess_stats([(t['result']['ret'] * 100, t.get('bench')) for t in settled]),
-    }
-
-
-def picked_trades(picked: list[dict], ex: str) -> list[dict]:
-    """summarize 的輸入：出場結果 + 同進出場日 0050 報酬。"""
-    return [{'result': e['exits'][ex], 'bench': e['bench'][ex]} for e in picked]
-
-
-def no_overlap(picked: list[dict], ex: str) -> list[dict]:
-    """同一檔未出場前不重複進場（同 backtest_condition_universe.run_filter）：
-    連續幾天的重複訊號其實是同一次行情，重複計入會讓樣本數虛胖、Wilson 下界偏高。"""
-    kept, busy_until = [], {}
-    for e in sorted(picked, key=lambda e: e['sig']['date']):
-        sid, res = e['sig']['stock_id'], e['exits'][ex]
-        if e['sig']['date'] < busy_until.get(sid, ''):
-            continue
-        busy_until[sid] = res['exit'] if res else '99999999'   # 未結算＝持有至今
-        kept.append(e)
-    return kept
+def exit_stats(signals: list[dict], bars: dict, bench: Benchmark, mid: str) -> dict:
+    """同一批訊號在各出場方式的全期與前後段（訊號日以 mid 為界）統計。"""
+    return {ex: walk_forward(simulate(signals, bars, rule, bench)['trades'], mid) for ex, rule in EXITS.items()}
 
 
 def load_benchmark(refresh=False) -> Benchmark:
@@ -538,32 +407,17 @@ def main():
     bench = load_benchmark(args.refresh)
     print(f'  {BENCH_ID}: {len(bench.days)} 天')
 
-    # 建立特徵 + 三種出場結果
+    # 特徵與評分
     enriched = []
     for sig in signals:
         ohlcv = ohlcv_map.get(sig['stock_id'])
         if ohlcv is None or ohlcv.empty:
             continue
         feat = build_features(sig, ohlcv, chip_map.get(sig['stock_id']), taiex)
-        if feat is None:
+        if feat is None or ohlcv['date'].iloc[-1] <= sig['date']:   # 還沒有次日開盤價
             continue
-        entry_date, entry_price = get_entry(ohlcv, sig['date'])
-        if entry_date is None or not entry_price:
-            continue
-        exits = {
-            'TP18SL15': sim_tpsl(ohlcv, entry_date, entry_price, 0.18, 0.15),
-            'TRAIL15': sim_trailing(ohlcv, entry_date, entry_price, 0.15),
-            'MA10': sim_ma10(ohlcv, entry_date, entry_price),
-            'MA5HALF': sim_ma5_ma10(ohlcv, entry_date, entry_price),
-        }
-        enriched.append({
-            'sig': sig, 'feat': feat,
-            'entry_date': entry_date, 'entry_price': entry_price,
-            'exits': exits,
-            'bench': {ex: bench.ret_pct(entry_date, r['exit']) if r else None
-                      for ex, r in exits.items()},
-            'score': entry_score(feat, sig),
-        })
+        enriched.append({'sig': sig, 'feat': feat, 'score': entry_score(feat, sig)})
+    bars = {sid: to_bars(df) for sid, df in ohlcv_map.items() if not df.empty}
     print(f'有效樣本 {len(enriched)} 筆')
 
     dates = sorted(e['sig']['date'] for e in enriched)
@@ -572,47 +426,38 @@ def main():
 
     results = {}
     for fid, (label, fn) in FILTERS.items():
-        picked = [e for e in enriched if fn(e['feat'], e['sig'])]
-        row = {'label': label, 'picked': len(picked), 'exits': {}}
+        picked = [e['sig'] for e in enriched if fn(e['feat'], e['sig'])]
+        row = {'label': label, 'picked': len(picked), 'exits': exit_stats(picked, bars, bench, mid)}
         if fid in FILTER_SOURCES:
             row['source'] = FILTER_SOURCES[fid]
-        for ex in ['TP18SL15', 'TRAIL15', 'MA10', 'MA5HALF']:
-            kept = no_overlap(picked, ex)
-            row['exits'][ex] = summarize(picked_trades(kept, ex))
-            # walk-forward
-            row['exits'][ex]['wf_front'] = summarize(
-                picked_trades([e for e in kept if e['sig']['date'] <= mid], ex))
-            row['exits'][ex]['wf_back'] = summarize(
-                picked_trades([e for e in kept if e['sig']['date'] > mid], ex))
         results[fid] = row
 
     # 評分分層
     tier_stats = {}
     for lo, hi, tier in [(5, 7, 'A(5-7分)'), (3, 4, 'B(3-4分)'), (0, 2, 'C(0-2分)')]:
-        picked = [e for e in enriched if lo <= e['score'] <= hi]
+        picked = [e['sig'] for e in enriched if lo <= e['score'] <= hi]
         tier_stats[tier] = {'picked': len(picked), **{
-            ex: summarize(picked_trades(no_overlap(picked, ex), ex))
-            for ex in ('TP18SL15', 'TRAIL15', 'MA5HALF')}}
+            ex: simulate(picked, bars, rule, bench)['stats'] for ex, rule in EXITS.items()}}
 
     # ── 報告 ──
     print('\n════════ 進場過濾器 × TP18SL15 ════════')
     print(f"{'過濾器':<24}{'樣本':>5}{'勝率':>7}{'Wilson下界':>10}{'平均%':>8}{'PF':>6}{'天數':>6}{'vs0050':>8}")
     base = results['BASE']['exits']['TP18SL15']
-    for fid, row in sorted(results.items(), key=lambda kv: -(kv[1]['exits']['TP18SL15'].get('win_rate') or 0)):
+    for fid, row in sorted(results.items(), key=lambda kv: -(kv[1]['exits']['TP18SL15']['win_rate'] or 0)):
         s = row['exits']['TP18SL15']
-        if s.get('n', 0) == 0:
+        if not s['n']:
             continue
         # ★＝Wilson 下界勝過基準勝率，且（有 0050 資料時）超額報酬 > 0；walk-forward 見網頁判讀
-        beat_bench = s.get('excess_return', 1) > 0
-        mark = ' ★' if s['wilson_lb'] > (base.get('win_rate') or 0) and beat_bench else ''
-        vs = f"{s['excess_return']:>+7.2f}" if 'excess_return' in s else f"{'—':>7}"
+        excess = s['excess_return']
+        mark = ' ★' if s['wilson_lb'] > (base['win_rate'] or 0) and (excess is None or excess > 0) else ''
+        vs = f"{'—':>7}" if excess is None else f'{excess:>+7.2f}'
         print(f"{row['label']:<24}{s['n']:>5}{s['win_rate']:>7.0%}{s['wilson_lb']:>10.0%}"
               f"{s['avg_ret']:>8.2f}{s['profit_factor']:>6.2f}{s['avg_days']:>6.1f} {vs}{mark}")
 
     print('\n════════ 評分分層（7 項條件計分） ════════')
     for tier, st in tier_stats.items():
         s = st['TP18SL15']
-        if s.get('n'):
+        if s['n']:
             print(f"{tier}: 樣本={s['n']} 勝率={s['win_rate']:.0%} 平均={s['avg_ret']}% PF={s['profit_factor']}")
 
     out = {

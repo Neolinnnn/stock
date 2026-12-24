@@ -1,4 +1,4 @@
-"""backtest_breakout_lab：同股不重複進場、逐筆 0050 對照與 vs 0050 統計。"""
+"""backtest_breakout_lab：各出場方式各自不重複進場、前後段與入池前後分開統計。"""
 import json
 
 import pandas as pd
@@ -23,47 +23,32 @@ def _bench():
 
 
 def _sig(i):
-    return {'date': DAYS[i], 'stock_id': '2330'}
+    return {'date': DAYS[i], 'stock_id': '2330', 'stock_name': '2330'}
 
 
-def test_build_trades_skips_reentry_and_attaches_0050():
-    bench = _bench()
-    trades = bo.build_trades([_sig(38), _sig(0), _sig(2)], {'2330': _stock()}, bench)
-    # day2 時 day0 的倉位尚未出場 → 略過；day38 時已出場 → 再進場
-    assert [t['sig']['date'] for t in trades] == [DAYS[0], DAYS[38]]
-    first = trades[0]
+def test_build_trades_skips_reentry_per_exit():
+    bars = {'2330': bo.to_bars(_stock())}
+    trades = bo.build_trades([_sig(38), _sig(0), _sig(2)], bars, _bench())
     for ex in bo.EXITS:
-        r = first['exits'][ex]
-        assert r is not None
-        assert first['bench'][ex] == bench.ret_pct(first['entry_date'], r['exit'])
-    # 最後一天才進場、之後無 K 棒 → 未結算，無 0050 對照
-    assert trades[1]['exits']['TRAIL15'] is None and trades[1]['bench']['TRAIL15'] is None
+        # day2 時 day0 的倉位尚未賣出 → 略過；day38 時已賣出 → 再進場，之後沒有 K 棒可賣
+        assert [(t['signal_date'], t['open']) for t in trades[ex]] == [(DAYS[0], False), (DAYS[38], True)]
+        assert trades[ex][0]['bench_pct'] is not None
+    # 三種出場各自判斷：停利先賣出，day15 的訊號只有它能進場
+    trades = bo.build_trades([_sig(0), _sig(13)], bars, _bench())
+    assert {ex: len(ts) for ex, ts in trades.items()} == {'TP18SL15': 2, 'TRAIL15': 1, 'MA5HALF': 1}
 
 
-def test_exit_stats_reports_excess_vs_0050():
-    trades = bo.build_trades([_sig(0), _sig(30)], {'2330': _stock()}, _bench())
-    stats, mid = bo.exit_stats(trades)
+def test_exit_stats_splits_by_main_exit_median():
+    stats, mid = bo.exit_stats(bo.build_trades([_sig(0), _sig(30)], {'2330': bo.to_bars(_stock())}, _bench()))
     assert mid == DAYS[30]
     for ex in bo.EXITS:
-        settled = [t for t in trades if t['exits'][ex]]
-        # 兩邊各扣來回成本：個股 0.585%、0050 0.385%
-        want = sum((t['exits'][ex]['ret'] * 100 - 0.585) - (t['bench'][ex] - 0.385)
-                   for t in settled) / len(settled)
-        assert stats[ex]['n'] == len(settled)
-        assert stats[ex]['excess_return'] == round(want, 2)
-        assert {'wf_front', 'wf_back'} <= set(stats[ex])
-
-
-def test_exit_stats_without_0050_omits_excess():
-    trades = bo.build_trades([_sig(0)], {'2330': _stock()}, Benchmark({}))
-    stats, _ = bo.exit_stats(trades)
-    assert stats['TP18SL15']['n'] == 1 and 'excess_return' not in stats['TP18SL15']
+        assert stats[ex]['excess_return'] is not None
+        assert (stats[ex]['wf_front']['n'], stats[ex]['wf_back']['n']) == (stats[ex]['n'], 0)
 
 
 def test_exit_stats_empty():
-    stats, mid = bo.exit_stats([])
-    assert mid == '' and all(s == {'n': 0, 'wf_front': {'n': 0}, 'wf_back': {'n': 0}}
-                             for s in stats.values())
+    stats, mid = bo.exit_stats(bo.build_trades([], {}, _bench()))
+    assert mid == '' and all((s['n'], s['wf_front']['n'], s['win_rate']) == (0, 0, None) for s in stats.values())
 
 
 def test_pool_split_separates_hindsight_trades(monkeypatch, tmp_path):
@@ -76,7 +61,7 @@ def test_pool_split_separates_hindsight_trades(monkeypatch, tmp_path):
     monkeypatch.setattr(bo, 'LIVE_FROM', DAYS[10])
     since = bo.pool_since()
     assert since == {'2330': DAYS[-1]}
-    trades = bo.build_trades([_sig(0), _sig(30)], {'2330': _stock()}, _bench())
+    trades = bo.build_trades([_sig(0), _sig(30)], {'2330': bo.to_bars(_stock())}, _bench())
     split = bo.pool_split(trades, {'2330': DAYS[30]})
     assert (split['before']['TP18SL15']['n'], split['after']['TP18SL15']['n']) == (1, 1)
     never = bo.pool_split(trades, {})                                 # 從未出現在即時報告 → 全算事後

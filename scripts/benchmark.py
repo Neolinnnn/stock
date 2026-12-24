@@ -5,19 +5,16 @@
 的報酬不同尺度，直接比較會失真。
 
 定義：
-  同期報酬 = 0050 出場日收盤 / 0050 進場日開盤 − 1（百分比）
+  同期報酬 = 0050 出場日開盤 / 0050 進場日開盤 − 1（百分比）；策略也是開盤買、開盤賣
   超額報酬 = 策略該筆報酬 − 同期報酬（百分點），取已結算交易平均
   - 兩邊各扣自己的來回成本：個股 0.585%（手續費 0.1425%×2＋證交稅 0.3%）、
     0050 0.385%（ETF 證交稅 0.1%）。2026-12-19 起生效，不重算歷史報告
-  - 進出場日與策略交易相同。策略以開盤出場者（追蹤停損、均線出場）0050 仍取
-    出場日收盤，差半個交易日，ETF 單日波動小，影響可忽略
+  - 進出場日與策略交易相同，統計由 engine.summarize 計算
   - 兩邊皆為含息還原價（呼叫端以 price_adjust 還原後傳入），比的是含息總報酬
   - 0050 停牌日（如 2025-06-11~17 分割停止買賣）無 K 棒：進場取之後第一個交易日
     開盤、出場取之前最後一個交易日收盤；整段落在停牌期間則無法對照，回 None
 """
 from bisect import bisect_left, bisect_right
-
-import rules
 
 BENCH_ID = '0050'
 
@@ -73,16 +70,6 @@ class Benchmark:
             return None
         return self.days[i - 1], self.bars[self.days[i - 1]]['close']
 
-    def ret_pct(self, entry_date: str, exit_date: str) -> float | None:
-        """entry_date 開盤買進、exit_date 收盤賣出 0050 的報酬（%）；無法對照回 None。"""
-        if not entry_date or not exit_date:
-            return None
-        a = self._open_on_or_after(entry_date)
-        b = self._close_on_or_before(exit_date)
-        if a is None or b is None or a[0] > b[0]:
-            return None
-        return round((b[1] / a[1] - 1) * 100, 2)
-
     def open_ret_pct(self, entry_date: str, exit_date: str) -> float | None:
         """entry_date 開盤買進、exit_date 開盤賣出 0050 的毛報酬（%）；無法對照回 None。
 
@@ -104,22 +91,3 @@ class Benchmark:
             return None
         return {'id': BENCH_ID, 'start': a[0], 'end': b[0],
                 'return_pct': round((b[1] / a[1] - 1) * 100, 2)}
-
-
-def excess_stats(pairs: list[tuple[float, float | None]]) -> dict:
-    """pairs：[(策略報酬%, 0050 同期報酬% 或 None)]，None 者略過不計。
-
-    兩者皆為未扣成本的毛報酬，此處各扣自己的來回成本後再比（bench_avg_return 亦為淨值）。
-    回傳 {'bench_n', 'bench_avg_return', 'excess_return', 'beat_rate'}；無可對照者回空 dict。
-    """
-    valid = [(s - rules.ROUND_TRIP_COST_PCT, b - rules.BENCH_COST_PCT)
-             for s, b in pairs if s is not None and b is not None]
-    if not valid:
-        return {}
-    n = len(valid)
-    return {
-        'bench_n': n,
-        'bench_avg_return': round(sum(b for _, b in valid) / n, 2),
-        'excess_return': round(sum(s - b for s, b in valid) / n, 2),
-        'beat_rate': round(sum(1 for s, b in valid if s > b) / n, 4),
-    }

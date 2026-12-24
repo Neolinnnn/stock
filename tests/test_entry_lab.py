@@ -1,8 +1,13 @@
-"""backtest_entry_lab：分法人籌碼快取、外部來源條件的特徵定義、0050 超額統計。"""
+"""backtest_entry_lab：分法人籌碼快取、外部來源條件的特徵定義、與回測頁同一套統計。"""
+import json
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
+import backtest
 import backtest_entry_lab as lab
+from benchmark import Benchmark
 
 
 def _ohlcv(n=70, last=None):
@@ -97,16 +102,6 @@ def test_gap_nr7_break_features():
     assert not (f['gap_up'] or f['nr7_break'] or f['tangle_break'] or f['big_red'])
 
 
-def test_summarize_adds_0050_excess():
-    trades = [{'result': {'ret': 0.10, 'days': 5}, 'bench': 2.0},
-              {'result': {'ret': -0.05, 'days': 5}, 'bench': 1.0},
-              {'result': None, 'bench': None}]
-    s = lab.summarize(trades)
-    # 毛超額 1.0pp，兩邊各扣來回成本後個股多扣 0.2pp
-    assert (s['n'], s['excess_return'], s['beat_rate']) == (2, 0.8, 0.5)
-    assert 'excess_return' not in lab.summarize([{'result': {'ret': 0.1, 'days': 1}}])
-
-
 def test_fetch_ohlcv_adjusts_and_refreshes_stale_events(monkeypatch, tmp_path):
     monkeypatch.setattr(lab, 'CACHE_DIR', tmp_path)
     cf = tmp_path / '2327_ohlcv.csv'
@@ -167,14 +162,15 @@ def test_bias_ma10_filter_matches_action_list_gate():
     assert fn(_features(_ohlcv(last={'close': 95.0})), {})   # 跌破 MA10（負乖離）也算貼近、不擋
 
 
-def test_no_overlap_skips_same_stock_until_exit():
-    """同一檔未出場前的重複訊號不算新樣本：285 筆訊號曾有約 173 筆是重複進場，Wilson 下界因此偏高。"""
-    def e(sid, day, exit_day):
-        return {'sig': {'stock_id': sid, 'date': day},
-                'exits': {'TP18SL15': {'exit': exit_day} if exit_day else None}}
-    picked = [e('A', '20260101', '20260110'), e('A', '20260105', '20260112'),   # 持有中 → 略過
-              e('B', '20260105', None), e('B', '20260301', '20260310'),          # 至今未出場 → 之後全略過
-              e('A', '20260110', '20260120')]                                     # 出場日的新訊號可進場
-    kept = lab.no_overlap(picked, 'TP18SL15')
-    assert [(x['sig']['stock_id'], x['sig']['date']) for x in kept] == [
-        ('A', '20260101'), ('B', '20260105'), ('A', '20260110')]
+def test_lab_and_backtest_page_give_the_same_numbers():
+    """spec 驗收 12：同一批訊號分別由回測頁與實驗室計算，統計必須完全相同。"""
+    fx = json.loads((Path(__file__).parent / 'fixtures/engine_entries.json').read_text(encoding='utf-8'))
+    dfs = {sid: pd.DataFrame(b, columns=['date', 'open', 'high', 'low', 'close']) for sid, b in fx['bars'].items()}
+    signals = [{'date': r[1], 'stock_id': r[0], 'stock_name': r[0]} for r in fx['rows']]
+    bench = Benchmark({d: {'open': 100.0 + i, 'close': 100.0 + i} for i, d in enumerate(sorted({d for df in dfs.values() for d in df['date']}))})
+    page = backtest.run_all(signals, [], {sid: df.set_index('date').to_dict('index') for sid, df in dfs.items()}, bench)
+    ours = lab.exit_stats(signals, {sid: lab.to_bars(df) for sid, df in dfs.items()}, bench, '20261001')
+    for ex, rule in lab.EXITS.items():
+        assert page[rule]['stats']['n'] > 50
+        assert {k: v for k, v in ours[ex].items() if not k.startswith('wf_')} == page[rule]['stats']
+        assert ours[ex]['wf_front']['n'] + ours[ex]['wf_back']['n'] == ours[ex]['n']

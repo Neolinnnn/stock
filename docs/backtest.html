@@ -22,7 +22,7 @@ main{padding:20px 24px;max-width:1300px;margin:0 auto;}
 
 /* 期間切換 */
 .period-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
-.period-tab{padding:6px 16px;border:1px solid var(--border);border-radius:20px;cursor:pointer;font-size:13px;color:var(--sub);transition:.15s;}
+.period-tab{padding:6px 16px;border:1px solid var(--border);border-radius:20px;background:transparent;cursor:pointer;font-size:13px;color:var(--sub);transition:.15s;}
 .period-tab:hover{border-color:var(--accent);color:var(--text);}
 .period-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
 
@@ -146,7 +146,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
     <div class="hero" id="hero"></div>
 
     <!-- 🛡️ 大盤轉弱規則比較（docs/market_exit.json） -->
-    <div class="section-title">🛡️ 大盤轉弱時怎麼做：現行規則與新規則比較（尚未採用）</div>
+    <div class="section-title">🛡️ 大盤轉弱時怎麼做：只擋買進，還是全部賣掉（尚未採用）</div>
     <div class="card" id="market-exit"><div class="mx-note">載入 market_exit.json…</div></div>
 
     <!-- ⚡ 動能確認進場（新策略） -->

@@ -12,7 +12,7 @@
   4. 結構健康：收盤 > MA20、MA20 上揚、乖離 MA20 ≤ 10%
 
 倉位規則：同股有未出場倉位時不重複進場。
-出場：追蹤停損 15%（主）/ TP18SL15、MA5賣半+MA10清倉（對照），硬停損 -20%，最長 60 日。
+出場：追蹤停損 15%（主）/ TP18SL15、MA5賣半+MA10清倉（對照），最長 60 日；由 engine 計算，與回測頁同一套。
 0050 同期：每筆以相同進出場日改買 0050，報酬差取平均＝excess_return（回測標準③）。
 
 範圍：追蹤池（docs/stocks/）、2024-10 起暖身、訊號期 2025-01 ~ 今。
@@ -31,18 +31,15 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import pandas as pd
 
-from backtest_entry_lab import (
-    fetch_ohlcv, fetch_chip, compute_indicators, load_benchmark, picked_trades,
-    sim_tpsl, sim_trailing, sim_ma5_ma10, get_entry, summarize, wilson_lb,
-)
+from backtest_entry_lab import EXITS, compute_indicators, fetch_chip, fetch_ohlcv, load_benchmark, to_bars
 from datafeed import fallback_note
+from engine import simulate, summarize, walk_forward
 from regime_exit_analysis import clean_ohlcv
 
 SIGNAL_START = '20250101'
 VOL_RATIO_MIN = 1.5
 DIST_MA20_MAX = 0.10
 CHIP_DAYS = 5
-EXITS = ('TRAIL15', 'TP18SL15', 'MA5HALF')
 LIVE_FROM = '20260511'    # 此日起的 daily_reports 為當日即時產出，之前為事後補建（同 docs/backtest.html）
 
 
@@ -103,7 +100,7 @@ def find_signals(sid: str, df: pd.DataFrame, chip: pd.DataFrame, bull: dict) -> 
         if (c - r['ma20']) / r['ma20'] > DIST_MA20_MAX:
             continue
         sigs.append({
-            'date': d, 'stock_id': sid, 'close': float(c),
+            'date': d, 'stock_id': sid, 'stock_name': sid, 'close': float(c),
             'vol_ratio': round(float(r['volume'] / r['vol_ma20']), 2),
             'chip5': float(c5),
             'dist_ma20': round(float((c - r['ma20']) / r['ma20'] * 100), 2),
@@ -111,52 +108,25 @@ def find_signals(sid: str, df: pd.DataFrame, chip: pd.DataFrame, bull: dict) -> 
     return sigs
 
 
-def build_trades(signals: list[dict], ohlcv_map: dict, bench) -> list[dict]:
-    """訊號 → 實際進場（同股未出場不重複，以追蹤停損15%的出場日為準）。
-    每筆附三種出場結果與同進出場日 0050 報酬（回測標準③，見 benchmark.py）。"""
-    trades = []
-    open_until = {}   # sid -> exit_date（'99999999' = 未結算）
-    for sig in sorted(signals, key=lambda s: s['date']):
-        sid = sig['stock_id']
-        if sid in open_until and sig['date'] < open_until[sid]:
-            continue
-        ohlcv = ohlcv_map[sid]
-        entry_date, entry_price = get_entry(ohlcv, sig['date'])
-        if entry_date is None or not entry_price:
-            continue
-        exits = {'TRAIL15': sim_trailing(ohlcv, entry_date, entry_price, 0.15),
-                 'TP18SL15': sim_tpsl(ohlcv, entry_date, entry_price, 0.18, 0.15),
-                 'MA5HALF': sim_ma5_ma10(ohlcv, entry_date, entry_price)}
-        open_until[sid] = exits['TRAIL15']['exit'] if exits['TRAIL15'] else '99999999'
-        trades.append({
-            'sig': sig, 'entry_date': entry_date, 'entry_price': entry_price, 'exits': exits,
-            'bench': {ex: bench.ret_pct(entry_date, r['exit']) if r else None for ex, r in exits.items()},
-        })
-    return trades
+def build_trades(signals: list[dict], bars: dict, bench) -> dict:
+    """{出場方式: 交易}；同股未賣出前不重複進場，各出場方式各自判斷。"""
+    return {ex: simulate(signals, bars, rule, bench)['trades'] for ex, rule in EXITS.items()}
 
 
-def exit_stats(trades: list[dict]) -> tuple[dict, str]:
-    """各出場策略的全期統計（含 vs 0050）與 walk-forward 前後段；回傳 (stats, 分割日)。"""
-    dates = sorted(t['sig']['date'] for t in trades)
+def exit_stats(trades: dict) -> tuple[dict, str]:
+    """各出場方式的全期統計（含 vs 0050）與 walk-forward 前後段；回傳 (stats, 分割日)。
+    分割日取主出場（追蹤停損15%）交易的訊號日中位數，各出場共用。"""
+    dates = sorted(t['signal_date'] for t in trades['TRAIL15'])
     mid = dates[len(dates) // 2] if dates else ''
-    front = [t for t in trades if t['sig']['date'] <= mid]
-    back = [t for t in trades if t['sig']['date'] > mid]
-    out = {}
-    for ex in EXITS:
-        s = summarize(picked_trades(trades, ex))
-        s['wf_front'] = summarize(picked_trades(front, ex))
-        s['wf_back'] = summarize(picked_trades(back, ex))
-        out[ex] = s
-    return out, mid
+    return {ex: walk_forward(ts, mid) for ex, ts in trades.items()}, mid
 
 
-def pool_split(trades: list[dict], since: dict) -> dict:
+def pool_split(trades: dict, since: dict) -> dict:
     """依訊號日在入池之前（before，含後見之明）或之後（after）分開統計。"""
-    parts = {'before': [], 'after': []}
-    for t in trades:
-        joined = since.get(t['sig']['stock_id'], '99999999')
-        parts['after' if t['sig']['date'] >= joined else 'before'].append(t)
-    return {k: {ex: summarize(picked_trades(v, ex)) for ex in EXITS} for k, v in parts.items()}
+    def joined(t):
+        return t['signal_date'] >= since.get(t['stock_id'], '99999999')
+    return {'before': {ex: summarize([t for t in ts if not joined(t)]) for ex, ts in trades.items()},
+            'after': {ex: summarize([t for t in ts if joined(t)]) for ex, ts in trades.items()}}
 
 
 def main():
@@ -171,14 +141,14 @@ def main():
     bull = taiex_bull_map(taiex)
     bench = load_benchmark(args.refresh)
 
-    all_signals, ohlcv_map = [], {}
+    all_signals, bars = [], {}
     for n, sid in enumerate(universe, 1):
         # 濾掉 0 價缺口列，否則持倉跨過該日會被假停損成 −100%
         df = clean_ohlcv(fetch_ohlcv(sid, args.refresh))
         if df.empty or len(df) < 80:
             continue
         df = compute_indicators(df)
-        ohlcv_map[sid] = df
+        bars[sid] = to_bars(df)
         chip = fetch_chip(sid, args.refresh)
         sigs = find_signals(sid, df, chip, bull)
         all_signals.extend(sigs)
@@ -188,41 +158,36 @@ def main():
     all_signals.sort(key=lambda s: s['date'])
     print(f'原始訊號 {len(all_signals)} 筆')
 
-    trades = build_trades(all_signals, ohlcv_map, bench)
-    print(f'實際進場 {len(trades)} 筆（同股不重複）')
+    trades = build_trades(all_signals, bars, bench)
+    main_trades = trades['TRAIL15']
+    print(f'實際進場 {len(main_trades)} 筆（同股不重複）')
     out_exits, mid = exit_stats(trades)
     split = pool_split(trades, pool_since())
 
     # 報告
     print('\n════════ 領頭羊突破系統 ════════')
     for ex, s in out_exits.items():
-        if not s.get('n'):
+        if not s['n']:
             continue
         f, b = s['wf_front'], s['wf_back']
-        vs = f"{s['excess_return']:+.2f}pp" if 'excess_return' in s else '—（無 0050 資料）'
+        vs = '—（無 0050 資料）' if s['excess_return'] is None else f"{s['excess_return']:+.2f}pp"
         print(f"{ex}: n={s['n']} 勝率={s['win_rate']:.0%} (Wilson下界 {s['wilson_lb']:.0%}) "
               f"平均={s['avg_ret']}% PF={s['profit_factor']} 持有={s['avg_days']}天 vs0050={vs}")
-        print(f"  walk-forward: 前段 {f.get('win_rate', 0):.0%}(n={f.get('n', 0)}) / "
-              f"後段 {b.get('win_rate', 0):.0%}(n={b.get('n', 0)})")
+        print(f"  walk-forward: 前段 {f['win_rate'] or 0:.0%}(n={f['n']}) / 後段 {b['win_rate'] or 0:.0%}(n={b['n']})")
 
     for k, label in (('before', '入池前（後見之明）'), ('after', '入池後')):
-        print(f'{label}：' + '｜'.join(f"{ex} n={s['n']} 平均={s.get('avg_ret', '—')}%" for ex, s in split[k].items()))
+        print(f'{label}：' + '｜'.join(f"{ex} n={s['n']} 平均={s['avg_ret']}%" for ex, s in split[k].items()))
 
     # 交易明細（給 UI）
+    sig_of = {(s['stock_id'], s['date']): s for s in all_signals}
     trade_rows = []
-    for t in trades:
-        ex = t['exits']['TRAIL15']
+    for t in main_trades:
+        sig = sig_of[t['stock_id'], t['signal_date']]
         trade_rows.append({
-            'stock_id': t['sig']['stock_id'],
-            'signal_date': t['sig']['date'],
-            'entry_date': t['entry_date'],
-            'entry_price': round(t['entry_price'], 2),
-            'vol_ratio': t['sig']['vol_ratio'],
-            'chip5': t['sig']['chip5'],
-            'ret_pct': round(ex['ret'] * 100, 2) if ex else None,
-            'exit_date': ex['exit'] if ex else None,
-            'days': ex['days'] if ex else None,
-            'why': ex['why'] if ex else 'OPEN',
+            **{k: t[k] for k in ('stock_id', 'signal_date', 'entry_date', 'entry_price')},
+            'vol_ratio': sig['vol_ratio'], 'chip5': sig['chip5'],
+            'ret_pct': None if t['open'] else t['ret_pct'], 'exit_date': t['exit_date'],
+            'days': None if t['open'] else t['days'], 'why': 'OPEN' if t['open'] else t['reason'],
         })
 
     out = {
@@ -231,12 +196,12 @@ def main():
             'gate': 'TAIEX > MA60', 'breakout': '收盤創20日新高',
             'volume': f'量比 ≥ {VOL_RATIO_MIN}', 'chip': f'法人{CHIP_DAYS}日淨買超 > 0',
             'structure': f'收盤>MA20、MA20上揚、乖離≤{int(DIST_MA20_MAX*100)}%',
-            'exit': '追蹤停損15%（硬停損-20%、最長60日）',
+            'exit': '追蹤停損15%（最長60日）',
         },
-        'period': {'start': SIGNAL_START, 'signals': len(trades), 'wf_split': mid,
+        'period': {'start': SIGNAL_START, 'signals': len(main_trades), 'wf_split': mid,
                    'universe': len(universe)},
         # 0050 整段買進持有，僅供大盤背景；勝負以各出場的逐筆超額報酬（excess_return）為準
-        'benchmark': bench.period(trades[0]['entry_date'], taiex['date'].max()) if trades else None,
+        'benchmark': bench.period(main_trades[0]['entry_date'], taiex['date'].max()) if main_trades else None,
         'exits': out_exits,
         'pool_split': split,
         'trades': trade_rows,

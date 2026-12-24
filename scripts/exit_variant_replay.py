@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from backtest_entry_lab import wilson_lb
+from engine import wilson_lb
 
 ROOT = Path(__file__).parent.parent
 COST = 0.001425 * 2 + 0.003
