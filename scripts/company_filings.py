@@ -19,6 +19,9 @@ from pypdf import PdfReader, PdfWriter
 MOPS = 'https://mopsov.twse.com.tw'
 DOC = 'https://doc.twse.com.tw/server-java/t57sb01'
 SECTION_PAGES = 12   # 年報「業務內容」自營業比重起取幾頁（後續是產業概況、競爭、客戶）
+# 單份送給 Gemini 的上限：官方限制每份 PDF 50 MB、整包 100 MB（Files API 的 PDF 也是 50 MB），
+# base64 會變大 1/3，取 35 MB 則功課一次送兩份仍在限制內
+MAX_BYTES = 35_000_000
 _WAIT = 4            # 年報站兩次查詢、以及失敗重試的間隔秒數
 
 
@@ -84,7 +87,8 @@ def download(doc: dict) -> bytes:
     pdf = _http(url)
     if not pdf.startswith(b'%PDF'):
         raise RuntimeError(f'{doc["file"]} 下載到的不是 PDF')
-    return pdf
+    # 年報不直接送出，擷取章節後才檢查大小
+    return pdf if doc['type'] == 'annual_report' else _fit(pdf, doc['file'])
 
 
 def page_texts(pdf: bytes) -> Iterator[str]:
@@ -103,11 +107,27 @@ def slice_pages(pdf: bytes, pages: list[int]) -> bytes:
     return out.getvalue()
 
 
+def _fit(pdf: bytes, label: str) -> bytes:
+    """超過 MAX_BYTES 時只留前面的頁（頁碼不變）並印出原因；只剩一頁仍超過則拋錯。"""
+    if len(pdf) <= MAX_BYTES:
+        return pdf
+    total = n = len(PdfReader(io.BytesIO(pdf)).pages)
+    out = pdf
+    while len(out) > MAX_BYTES:
+        n = n * 3 // 4
+        if not n:
+            raise RuntimeError(f'{label} 只留一頁仍超過 {MAX_BYTES / 1e6:g} MB，無法交給 Gemini 讀取')
+        out = slice_pages(pdf, list(range(1, n + 1)))
+    print(f'  [WARN] {label} 共 {len(pdf) / 1e6:.1f} MB，超過單份上限，只讀前 {n}/{total} 頁')
+    return out
+
+
 def business_section(pdf: bytes) -> bytes | None:
     """年報「業務內容」一節：自首個出現營業比重數字的頁面起；抽不到文字回傳 None。"""
     texts = list(page_texts(pdf))
     for n, text in enumerate(texts, 1):
         squeezed = re.sub(r'\s+', '', text)
         if re.search('營業比重|營收比重', squeezed) and re.search('[%％]', squeezed):
-            return slice_pages(pdf, list(range(n, min(n + SECTION_PAGES, len(texts) + 1))))
+            pages = list(range(n, min(n + SECTION_PAGES, len(texts) + 1)))
+            return _fit(slice_pages(pdf, pages), '年報業務內容')
     return None

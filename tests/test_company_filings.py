@@ -4,6 +4,7 @@ import urllib.error
 
 import pytest
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import NameObject, StreamObject
 
 import company_filings as cf
 
@@ -113,3 +114,55 @@ def test_business_section_starts_at_first_ratio_page(monkeypatch):
 def test_business_section_none_when_text_not_extractable(monkeypatch):
     monkeypatch.setattr(cf, 'page_texts', lambda pdf: iter(['', '']))
     assert cf.business_section(_pdf(2)) is None
+
+
+# ── 大小上限 ──────────────────────────────────────────────────────────────────
+
+def _heavy_pdf(sizes):
+    """每頁塞入指定大小的內容，模擬圖片很大的簡報。"""
+    w = PdfWriter()
+    for i, n in enumerate(sizes):
+        page = w.add_blank_page(width=100 + i, height=100)
+        stream = StreamObject()
+        stream.set_data(bytes([65 + i]) * n)
+        page[NameObject('/Contents')] = w._add_object(stream)
+    buf = io.BytesIO()
+    w.write(buf)
+    return buf.getvalue()
+
+
+def _download(monkeypatch, pdf):
+    monkeypatch.setattr(cf, '_http', lambda url, data=None: pdf)
+    return cf.download({'type': 'investor_conference', 'file': 'big.pdf', 'url': 'https://x/big.pdf'})
+
+
+def test_limit_keeps_two_documents_within_gemini_request():
+    """功課一次送兩份：base64 後單份不超過 50 MB、合計不超過 100 MB。"""
+    assert cf.MAX_BYTES * 4 / 3 < 50e6 and cf.MAX_BYTES * 4 / 3 * 2 < 100e6
+
+
+def test_oversized_deck_keeps_leading_pages_and_says_so(monkeypatch, capsys):
+    monkeypatch.setattr(cf, 'MAX_BYTES', 50_000)
+    out = _download(monkeypatch, _heavy_pdf([10_000] * 8))
+    pages = PdfReader(io.BytesIO(out)).pages
+    assert len(out) <= 50_000
+    assert [int(p.mediabox.width) for p in pages] == [100, 101, 102, 103]    # 從第 1 頁起連續，頁碼不變
+    assert 'big.pdf' in capsys.readouterr().out
+
+
+def test_deck_within_limit_is_untouched(monkeypatch, capsys):
+    pdf = _pdf(3)
+    assert _download(monkeypatch, pdf) is pdf
+    assert capsys.readouterr().out == ''
+
+
+def test_single_page_over_limit_is_an_error(monkeypatch):
+    monkeypatch.setattr(cf, 'MAX_BYTES', 5_000)
+    with pytest.raises(RuntimeError, match='big.pdf'):
+        _download(monkeypatch, _heavy_pdf([10_000, 10]))
+
+
+def test_business_section_is_limited_too(monkeypatch):
+    monkeypatch.setattr(cf, 'MAX_BYTES', 50_000)
+    monkeypatch.setattr(cf, 'page_texts', lambda pdf: iter(['營業比重 100%'] + [''] * 7))
+    assert len(cf.business_section(_heavy_pdf([10_000] * 8))) <= 50_000
