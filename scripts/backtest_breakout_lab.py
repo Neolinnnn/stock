@@ -31,10 +31,11 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import pandas as pd
 
-from backtest_entry_lab import EXITS, compute_indicators, fetch_chip, fetch_ohlcv, load_benchmark, to_bars
+from backtest_entry_lab import (
+    EXITS, clean_ohlcv, compute_indicators, fetch_chip, fetch_ohlcv, load_benchmark, to_bars,
+)
 from datafeed import fallback_note
 from engine import simulate, summarize, walk_forward
-from regime_exit_analysis import clean_ohlcv
 
 SIGNAL_START = '20250101'
 VOL_RATIO_MIN = 1.5

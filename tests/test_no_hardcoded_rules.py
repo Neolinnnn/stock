@@ -14,16 +14,13 @@ import rules
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# 不檢查的檔案與原因；第 4 批刪除舊腳本後，對應的列要一起刪掉
+# 不檢查的檔案與原因
 EXEMPT = {
     'scripts/rules.py': '規則本身',
     'scripts/paper_trading.py': '正二＋短線模擬交易，規則不同',
     'scripts/sector_rotation_backtest.py': '族群輪動，交易方式不同',
     'scripts/strategies/04_optical_comm_scan.py': '已無法執行（要讀的 03_batch_scan_with_cv.py 不存在）',
     'indicators/stock_analyzer.py': '趨勢評分的級距，不是進場門檻',
-    **{f'scripts/{n}.py': '第 4 批刪除' for n in (
-        'backtest_combo_search', 'backtest_final_strategy', 'regime_exit_analysis', 'exit_variant_replay',
-        'backtest_strategy_compare', 'backtest_ma10', 'check_signals_2026', 'update_tp15_sl15_roi')},
 }
 NAMES = {n for n in vars(rules) if n.isupper()}
 COSTS = {rules.ROUND_TRIP_COST_PCT, rules.BENCH_COST_PCT,
