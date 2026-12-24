@@ -1961,6 +1961,7 @@ const _labGroupTabs=(t,ids)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;ma
 const _labToggle=(mark,open,name)=>`<button class="lab-tg" data-lab="${mark}" aria-expanded="${open}" aria-label="${escHtml(name)}">${open?'▾':'▸'}</button>`;
 function _labDetailRow(id, cols){
   const d=labDetail(id, _LAB_CACHE, _LAB_UNI), u=d.universe;
+  const by=`（${LAB_EXITS.TP18SL15}）`;   // 判定只看主出場，下表切到追蹤停損時也一樣，所以要標明
   const mark=ok=>ok==null?'<span style="color:var(--sub)">—</span>':ok?'<b style="color:var(--green)">✓</b>':'<b style="color:var(--red)">✗</b>';
   const checks=cs=>`<table><tr><th>標準</th><th>結果</th><th>比較對象</th><th>差距</th></tr>${cs.map(c=>
     `<tr><td>${mark(c.ok)} ${c.name}</td><td>${c.value}</td><td>${c.target}</td><td>${c.gap}</td></tr>`).join('')}</table>`;
@@ -1968,8 +1969,8 @@ function _labDetailRow(id, cols){
   return `<tr class="lab-detail"><td colspan="${cols}"><div>
     <div style="font-size:13px;font-weight:700;margin-bottom:10px;">${escHtml(d.summary)}</div>
     <div class="lab-cols">
-      ${d.checks.length?`<div><h4>行動清單：三項回測標準</h4>${checks(d.checks)}</div>`:''}
-      <div><h4>全追蹤池${u.note?'':`：${u.n} 筆・勝率 ${u.win}・${escHtml(u.verdict)}`}</h4>${u.note?escHtml(u.note):checks(u.checks)}</div>
+      ${d.checks.length?`<div><h4>行動清單：三項回測標準${by}</h4>${checks(d.checks)}</div>`:''}
+      <div><h4>全追蹤池${u.note?'':`${by}：${u.n} 筆・勝率 ${u.win}・${escHtml(u.verdict)}`}</h4>${u.note?escHtml(u.note):checks(u.checks)}</div>
       ${d.exits.length?`<div><h4>行動清單：三種出場方式（判定以第一種為準）</h4><table><tr><th></th>${d.exits.map(x=>`<th>${x.name}</th>`).join('')}</tr>
         ${exits.map(([label,k])=>`<tr><td>${label}</td>${d.exits.map(x=>`<td>${x[k]??'—'}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
     </div>
