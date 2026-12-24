@@ -611,8 +611,10 @@ async function loadWatchlist(silent=false) {
     // 後端只當清單的儲存處；數字讀網站自己的掃描結果，與今日掃描頁一致
     const list = (await fetchJSON(`${APPS_SCRIPT_URL}?action=list`)).stocks;
     const bust = Math.floor(Date.now()/600000);
-    const [day, prevDay] = DATES;
-    const scan = async d => CACHE[d] || (CACHE[d] = await fetchJSON(`./${d}.json?v=${bust}`));
+    // 頁面可能從掃描前一直開著：日期清單與最新一天都重抓，不沿用開頁時的快取
+    const [day, prevDay] = await fetchJSON(`./dates.json?v=${bust}`).catch(() => DATES);
+    const scan = async d => CACHE[d] = await fetchJSON(`./${d}.json?v=${bust}`);
+    delete LW[day];
     const files = {};
     const [cur, prev, lw, lwPrev] = await Promise.all([
       scan(day), prevDay ? scan(prevDay).catch(() => null) : null, _lwLoad(day), prevDay ? _lwLoad(prevDay) : null,
