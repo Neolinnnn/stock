@@ -15,6 +15,8 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+from enrich_product_mix import share_total
+
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 TODAY = datetime.now()
 
@@ -91,12 +93,11 @@ def audit_fundamentals():
             add("缺產銷組合", False, sid)
         else:
             lines = pm.get("product_lines", [])
-            shares = [l.get("share_pct") for l in lines]
-            total = sum(s for s in shares if isinstance(s, (int, float)))
-            if any(s is None for s in shares):
+            total = share_total(lines)
+            if lines and total is None:
                 add("產銷佔比含 None", False, f"{sid}（{len(lines)} 條）")
-            elif lines and (total > 120 or total < 80):
-                add("產銷佔比和異常", True, f"{sid}: 和={total}")
+            elif lines and (total[0] > 120 or total[1] < 80):
+                add("產銷佔比和異常", True, f"{sid}: 和={total[0]}～{total[1]}")
 
 
 def audit_consistency():

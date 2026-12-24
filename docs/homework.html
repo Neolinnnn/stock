@@ -165,13 +165,14 @@ function narrativeHTML(n, pm){
     // 與主站 _pmSourceHtml 同規則：estimate 與舊格式（無 source_type）標「估計值」
     const src = ['prospectus','annual_report','investor_conference','financial_report','news'].includes(pm.source_type)
       ? `<div style="font-size:11px;color:var(--sub)">來源：${esc(pm.source || '')}（${esc(pm.data_period || '')}）</div>`
+        + (pm.source_file || pm.source_type === 'prospectus' ? '' : '<div class="err" style="font-size:11px">⚠ 舊資料：由 AI 搜尋整理，尚未與公司文件核對</div>')
       : '<div class="err" style="font-size:11px">⚠ 估計值：非公司揭露數字，僅供參考</div>';
     mix = `<div class="sec-title">產品組合（enrich_product_mix）</div>${src}
       <table class="mix"><tr><th>產品線</th><th>營收占比</th><th>年增率</th></tr>
-      ${pm.product_lines.map(l => `<tr><td>${esc(l.name)}</td><td>${l.share_pct}%</td>
+      ${pm.product_lines.map(l => `<tr><td>${esc(l.name)}</td><td>${l.share_min != null ? `${l.share_min}–${l.share_max}` : l.share_pct}%</td>
         <td>${l.yoy_growth == null ? '—' : l.yoy_growth + '%'}</td></tr>`).join('')}</table>`;
   }
-  return `
+  return `${n.sources ? `<div style="font-size:11px;color:var(--sub)">依據：${esc(n.sources.join('、'))}</div>` : ''}
     <p>${esc(n.business)}</p>
     ${mix}
     <div class="sec-title">主要客戶</div><div>${(n.customers||[]).map(c=>`<span class="pill">${esc(c)}</span>`).join('')}</div>

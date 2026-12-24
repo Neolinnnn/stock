@@ -1,6 +1,6 @@
 """
 基本面功課工具
-針對單一個股產出：量化數據 + 檢查清單紅綠燈評分 + 籌碼補充 + Gemini grounding 質性研究。
+針對單一個股產出：量化數據 + 檢查清單紅綠燈評分 + 籌碼補充 + Gemini 讀公司文件的質性研究。
 
 用法：
     python scripts/fundamental_homework.py 2330            # 單檔
@@ -29,6 +29,8 @@ try:
     load_dotenv(ROOT / '.env')
 except ImportError:
     pass
+
+import company_filings  # noqa: E402
 
 DOCS_DIR = ROOT / 'docs'
 HOMEWORK_DIR = DOCS_DIR / 'homework'
@@ -316,17 +318,40 @@ def _parse_gemini_json(text):
     return json.loads(m.group(0))
 
 
+def _company_documents(sid):
+    """最近的法說會簡報與年報業務內容，回傳 (PDF 清單, 出處清單)；其中一份失敗仍用另一份。"""
+    pdfs, sources = [], []
+    for find, label in ((company_filings.find_conference, '法說會簡報'),
+                        (company_filings.find_annual_report, '年報')):
+        try:
+            doc = find(sid)
+            pdf = company_filings.download(doc) if doc else None
+            if pdf and doc['type'] == 'annual_report':
+                pdf = company_filings.business_section(pdf)
+        except Exception as e:
+            print(f'  [WARN] {sid} {label}取得失敗：{e}')
+            continue
+        if pdf:
+            pdfs.append(pdf)
+            sources.append(f"{doc['date'].replace('-', '/')} 公告的{label}")
+    return pdfs, sources
+
+
 def run_gemini(sid, name, quant_brief):
-    """呼叫 Gemini grounding 做質性研究，失敗時回傳帶 error 的降級結果。"""
+    """由 Gemini 讀公司文件做質性研究，失敗時回傳帶 error 的降級結果。"""
     from gemini_writer import GeminiWriter
     try:
+        pdfs, sources = _company_documents(sid)
+        if not pdfs:
+            raise RuntimeError('找不到公司公告的簡報或年報')
         writer = GeminiWriter()
         text = writer.generate(
             'fundamental_homework',
-            {'data': quant_brief, 'date': datetime.now().strftime('%Y-%m-%d')},
-            use_grounding=True,
+            {'data': quant_brief, 'date': datetime.now().strftime('%Y-%m-%d'),
+             'extra': '、'.join(sources)},
+            pdfs=pdfs,
         )
-        return _parse_gemini_json(text)
+        return {**_parse_gemini_json(text), 'sources': sources}
     except Exception as e:
         print(f'  [WARN] {sid} Gemini 質性研究失敗：{e}')
         return {'error': f'生成失敗：{e}'}

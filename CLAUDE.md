@@ -57,9 +57,9 @@ result = writer.generate(task="daily_summary", context={...})
 
 ## 使用模型
 
-- **預設模型**：`gemini-2.5-flash`（實在的最新 GA、免費額度、原生 Google Search grounding）
-- **備用模型**：`gemini-2.0-flash`（穩定，高量低成本）——目前程式**未接上**，
-  沒有自動退回此模型；Gemini 失敗時的備援是下節的 Groq
+- **預設模型**：`gemini-3.5-flash-lite`（免費額度、可讀 PDF；免費方案**不提供** Google Search grounding）。
+  原本的 `gemini-2.5-flash` 自 2026-12-01 起由 Google 自動改導至此，搜尋因此失效、
+  產銷組合靜默失敗三週。換模型前先查官方 pricing 頁「Free Tier」欄確認所需功能
 - Pro 系列需付費，**不使用**
 
 ### Groq 備援
@@ -68,20 +68,19 @@ Gemini 仍是預設供應商。Groq 僅在 Gemini 所有 Key 都耗盡或持續�
 不主動取代。模型由 `GROQ_MODEL` 環境變數指定（Groq 的模型上下架頻繁，
 使用前請以 `GET https://api.groq.com/openai/v1/models` 確認當下可用者）。
 
-**以下任務永不退回 Groq**，因其提示詞要求搜尋最新法說會、年報與新聞稿，
-依賴 Gemini 的 Google Search grounding；Groq 無內建搜尋，只會拿訓練截止前
-的舊資料編出看似合理的數字：
+**以下任務永不退回 Groq**，因其只能根據附件（公司公告的 PDF）作答；Groq 讀不到附件，
+只會拿訓練截止前的舊資料編出看似合理的數字：
 
 | task | 呼叫者 |
 |------|--------|
-| `product_mix` | `scripts/enrich_product_mix.py`、`scripts/scan_one_stock.py` |
+| `product_mix`、`product_mix_check` | `scripts/enrich_product_mix.py`、`scripts/scan_one_stock.py` |
 | `fundamental_homework` | `scripts/fundamental_homework.py` |
 
-清單定義於 `gemini_writer.GROUNDING_REQUIRED_TASKS`，由 `generate()` 強制套用，
-呼叫端無法以 `allow_fallback=True` 繞過。
+清單定義於 `gemini_writer.DOCUMENT_TASKS`，由 `generate()` 強制套用：沒有附件（`pdfs`）直接拒絕，
+呼叫端也無法以 `allow_fallback=True` 繞過。
 
 `GeminiWriter` 只要任一供應商有 Key 即可建構：Gemini Key 暫時缺失或被撤銷時，
-不需 grounding 的任務仍走得到 Groq 備援；需 grounding 的任務則在 `generate()`
+不需附件的任務仍走得到 Groq 備援；需附件的任務則在 `generate()`
 階段正確失敗，不會拿舊資料充數。兩邊皆無 Key 才拋 `ValueError`。
 
 ---
@@ -115,6 +114,25 @@ GROQ_MODEL=# 選填，預設 llama-3.3-70b-versatile
 
 Key 收集規則：依序讀 `<PREFIX>`、`<PREFIX>_1`、`<PREFIX>_2`…，**序號中斷即停止**
 （設了 `_1` 未設 `_2`，則 `_3` 不會被讀取）。
+
+---
+
+## 產銷組合
+
+佔比必須是**公司揭露值**，來源是公司自己公告的文件，不用搜尋、不用新聞（`scripts/company_filings.py` 抓檔、
+`scripts/enrich_product_mix.py` 讀取與核對）：
+
+1. 公開資訊觀測站最近一場法說會簡報；沒有佔比才看股東會年報「營業比重」；再沒有就保留舊值
+2. 核對全過才採用：數字印在該頁文字層（圖表是圖片時記 `check: image`）、只給那一頁再讀一次結果完全相同、
+   分母為合併總營收且加總約 100%
+3. 公司只揭露區間時存 `share_min`／`share_max`，`share_pct` 為 `null`，**不取中間值**；只揭露過半的部分類別時，
+   其餘由程式標為「其他（未揭露明細）」
+4. 年報不覆蓋已核對過的簡報資料；敘述文字夾帶百分比一律不用
+
+- 每檔 30 天查一次有沒有新文件（`checked_at`），同一份文件不重讀；連線或 Gemini 失敗不算查過
+- `source_type: prospectus`（目前僅 3715）是人工對過招股書的產品別，自動流程不覆寫；要換新須先手動移除
+- 其他沒有 `source_file` 的是 2026-12 前由 AI 搜尋整理的舊資料，網頁標示「尚未與公司文件核對」
+- 全部失敗或連續 3 檔失敗時提前停止並以非 0 結束，掃描標紅
 
 ---
 

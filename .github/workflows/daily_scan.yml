@@ -207,11 +207,14 @@ jobs:
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
         run: |
-          python scripts/enrich_product_mix.py --qualified
-          # 補齊尚無產銷組合、或舊格式（無出處）的個股（每次最多 20 支，加速清完待補清單）
-          python scripts/enrich_product_mix.py --missing --limit 20
+          # 任一批全部失敗時仍要跑完後續步驟，最後才以非 0 結束讓「檢查步驟」標紅
+          rc=0
+          python scripts/enrich_product_mix.py --qualified || rc=1
+          # 尚無、未經公司文件核對或逾期未查的個股，每次最多 20 支分批處理
+          python scripts/enrich_product_mix.py --stale --limit 20 || rc=1
           # 把剛抓的產銷組合帶進當日 payload（行動清單按鈕）
           python scripts/rebuild_daily_payload.py
+          exit $rc
 
       - name: Breakout scan (second signal source)
         id: breakout

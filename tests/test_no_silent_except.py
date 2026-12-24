@@ -23,7 +23,7 @@ KNOWN_SILENT = {
     'scripts/build_backtest_docs.py': 1,
     'scripts/build_docs.py': 4,
     'scripts/datafeed.py': 4,
-    'scripts/enrich_product_mix.py': 5,
+    'scripts/enrich_product_mix.py': 3,
     'scripts/fundamental_homework.py': 4,
     'scripts/fundamentals_event_update.py': 1,
     'scripts/fundamentals_fetcher.py': 4,

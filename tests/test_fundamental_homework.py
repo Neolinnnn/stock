@@ -1,6 +1,7 @@
 """基本面功課：檢查清單評分規則測試（合成資料 → 預期燈號與分數）。"""
 import pytest
 
+import fundamental_homework
 from fundamental_homework import (
     build_checklist,
     check_revenue_yoy_streak, check_cum_yoy, check_revenue_mom,
@@ -153,3 +154,55 @@ def test_quant_brief_includes_available_metrics():
     assert brief['月營收YoY近3月'] == [5.0, 12.0, 8.0]
     assert brief['法人20日淨買超(張)'] == 300
     assert brief['已知業務摘要'] == '晶圓代工龍頭'
+
+
+# ── 質性研究的公司文件 ────────────────────────────────────────────────────────
+
+class _Writer:
+    def __init__(self):
+        self.pdfs = None
+
+    def generate(self, task, context, pdfs):
+        self.pdfs = pdfs
+        return '{"business": "做晶片"}'
+
+
+def _filings(monkeypatch, conf, annual, section=b'SECTION'):
+    cf = fundamental_homework.company_filings
+
+    def find(result):
+        def _find(sid):
+            if isinstance(result, Exception):
+                raise result
+            return result
+        return _find
+    monkeypatch.setattr(cf, 'find_conference', find(conf))
+    monkeypatch.setattr(cf, 'find_annual_report', find(annual))
+    monkeypatch.setattr(cf, 'download', lambda doc: doc['file'].encode())
+    monkeypatch.setattr(cf, 'business_section', lambda pdf: section)
+    writer = _Writer()
+    monkeypatch.setattr('gemini_writer.GeminiWriter', lambda: writer)
+    return writer
+
+
+_CONF = {'type': 'investor_conference', 'file': 'c.pdf', 'date': '2026-11-30', 'url': 'u'}
+_ANNUAL = {'type': 'annual_report', 'file': 'a.pdf', 'date': '2026-05-26', 'url': 'u'}
+
+
+def test_homework_reads_deck_and_annual_report(monkeypatch):
+    writer = _filings(monkeypatch, _CONF, _ANNUAL)
+    out = fundamental_homework.run_gemini('9999', '測試', {})
+    assert writer.pdfs == [b'c.pdf', b'SECTION']
+    assert out['sources'] == ['2026/11/30 公告的法說會簡報', '2026/05/26 公告的年報']
+
+
+def test_homework_continues_when_one_source_fails(monkeypatch):
+    writer = _filings(monkeypatch, _CONF, RuntimeError('限流'))
+    out = fundamental_homework.run_gemini('9999', '測試', {})
+    assert writer.pdfs == [b'c.pdf'] and out['business'] == '做晶片'
+
+
+def test_homework_without_any_document_reports_error(monkeypatch):
+    writer = _filings(monkeypatch, None, None)
+    assert 'error' in fundamental_homework.run_gemini('9999', '測試', {})
+    assert writer.pdfs is None

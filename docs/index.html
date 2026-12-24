@@ -1183,14 +1183,27 @@ function _pmSourceHtml(pm) {
   const label = _PM_SOURCE_LABEL[pm.source_type];
   if (!label) return '<div class="pm-src est">⚠ 估計值：非公司揭露數字，僅供參考</div>';
   const period = pm.data_period ? `（${escHtml(pm.data_period)}）` : '';
-  return `<div class="pm-src">來源：${label}｜${escHtml(pm.source || '')}${period}</div>`;
+  const text = `${label}｜${escHtml(pm.source || '')}${period}`;
+  if (!pm.source_file && pm.source_type !== 'prospectus') {   // 2026-12 前由 AI 搜尋整理，未對過公司文件
+    return `<div class="pm-src">來源：${text}</div>
+      <div class="pm-src est">⚠ 舊資料：由 AI 搜尋整理，尚未與公司文件核對</div>`;
+  }
+  if (!pm.source_file) return `<div class="pm-src">來源：${text}</div>`;
+  const days = (Date.now() - new Date(pm.source_date)) / 864e5;
+  return `<div class="pm-src">來源：<a href="${escHtml(pm.source_url)}" target="_blank" rel="noopener">${text}</a></div>`
+    + (pm.check === 'image' ? '<div class="pm-src">數字印在圖片上，由 AI 判讀兩次一致後採用</div>' : '')
+    + (days > 180 ? '<div class="pm-src est">⚠ 公司文件已超過半年，可能不是最新狀況</div>' : '');
 }
+
+// 公司只揭露區間時 share_pct 為空，照區間顯示；長條取區間上限
+const _pmPct = l => l.share_min != null ? `${l.share_min}–${l.share_max}` : `${l.share_pct ?? 0}`;
+const _pmMax = l => l.share_max ?? l.share_pct ?? 0;
 
 function _renderPMHtml(pm) {
   if (!pm || !pm.product_lines) return '<div style="color:var(--sub);padding:12px">— 尚無產銷組合資料</div>';
   const lines   = pm.product_lines || [];
   const regions = pm.regions       || [];
-  const maxPct  = Math.max(...lines.map(l => l.share_pct || 0), 1);
+  const maxPct  = Math.max(...lines.map(_pmMax), 1);
 
   let h = _pmSourceHtml(pm);
 
@@ -1198,11 +1211,10 @@ function _renderPMHtml(pm) {
   if (lines.length) {
     h += `<div class="pm-section"><h4>產品線佔比</h4>`;
     lines.forEach((l, i) => {
-      const pct    = l.share_pct ?? 0;
       const yoy    = l.yoy_growth;
       const trend  = l.trend || 'flat';
       const color  = _PM_COLORS[i % _PM_COLORS.length];
-      const fillW  = Math.round((pct / maxPct) * 100);
+      const fillW  = Math.round((_pmMax(l) / maxPct) * 100);
       const yoyCls = trend === 'up' ? 'up' : trend === 'down' ? 'dn' : 'flat';
       const yoyTxt = yoy != null ? (yoy >= 0 ? `▲ +${yoy}%` : `▼ ${yoy}%`) : '';
       h += `<div class="pm-bar-row">
@@ -1210,7 +1222,7 @@ function _renderPMHtml(pm) {
           <span class="pm-bar-name">${escHtml(l.name)}</span>
           <span class="pm-bar-right">
             ${yoyTxt ? `<span class="pm-yoy ${yoyCls}">${yoyTxt}</span>` : ''}
-            <span class="pm-bar-pct" style="color:${color}">${pct}%</span>
+            <span class="pm-bar-pct" style="color:${color}">${_pmPct(l)}%</span>
           </span>
         </div>
         <div class="pm-track"><div class="pm-fill" style="width:${fillW}%;background:${color}"></div></div>
@@ -1223,14 +1235,13 @@ function _renderPMHtml(pm) {
   if (regions.length) {
     h += `<div class="pm-section"><h4>地區分布</h4>`;
     regions.forEach((r, i) => {
-      const pct   = r.share_pct ?? 0;
       const color = _PM_COLORS[i % _PM_COLORS.length];
       h += `<div class="pm-bar-row">
         <div class="pm-bar-label">
           <span class="pm-bar-name">${escHtml(r.name)}</span>
-          <span class="pm-bar-pct" style="color:${color}">${pct}%</span>
+          <span class="pm-bar-pct" style="color:${color}">${_pmPct(r)}%</span>
         </div>
-        <div class="pm-track"><div class="pm-fill" style="width:${pct}%;background:${color}"></div></div>
+        <div class="pm-track"><div class="pm-fill" style="width:${_pmMax(r)}%;background:${color}"></div></div>
       </div>`;
     });
     h += `</div>`;
