@@ -26,13 +26,21 @@ from benchmark import BENCH_ID, Benchmark
 from datafeed import FinMindUnavailable, fallback_note, finmind_fetch
 from engine import simulate, walk_forward
 from price_adjust import adjust_df, fetch_events
-from regime_exit_analysis import clean_ohlcv
 
 CACHE_DIR = ROOT / 'backtest_cache'
 CACHE_DIR.mkdir(exist_ok=True)
 
 FETCH_START = '2024-10-01'   # 提前抓供 MA60 + RSI 暖身
 EXITS = {'TP18SL15': 'TP18_SL15', 'TRAIL15': 'TRAIL15', 'MA5HALF': 'MA5_MA10'}   # 網頁欄名 → engine 出場代號
+
+def clean_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
+    """濾掉 FinMind 資料缺口列（close/open<=0，停牌或無資料記成 0）。
+    這些列會讓停損被假觸發成 -100%，污染報酬統計。"""
+    if df is None or df.empty:
+        return df
+    mask = (df['close'] > 0) & (df['open'] > 0)
+    return df[mask].reset_index(drop=True)
+
 
 def fetch_ohlcv(sid: str, refresh=False) -> pd.DataFrame:
     """日 K（含成交量），回傳含息還原價（見 price_adjust；TAIEX 為指數不還原）。

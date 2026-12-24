@@ -90,7 +90,7 @@ simulate(signals, bars, exit_rule, bench, max_positions=None) → {trades, stats
 以下 8 支沒有排程，產出的檔案也沒有頁面在用，多數各自帶一份出場算法或統計：
 `backtest_combo_search`、`backtest_final_strategy`、`regime_exit_analysis`、`exit_variant_replay`、`backtest_strategy_compare`、`backtest_ma10`、`check_signals_2026`、`update_tp15_sl15_roi`。
 
-- `regime_exit_analysis.clean_ohlcv` 還有三支實驗室在用，先搬到引擎再刪。
+- `regime_exit_analysis.clean_ohlcv` 還有三支實驗室在用，先搬到它們共用的 `backtest_entry_lab` 再刪（處理的是 DataFrame，引擎不依賴 pandas）。
 - `strategies/07_analyzer_framework` **保留**：每日上傳 Notion 的掃描會用到。只移除它附帶的一次性回測（它呼叫的舊出場函式已由引擎取代，故提前到第 2 批移除）。
 - 既有的回測報告（`回測數據/`）保留。
 

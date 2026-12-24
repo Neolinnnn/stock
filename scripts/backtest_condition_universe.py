@@ -12,7 +12,7 @@ entry_lab 只在 qualified 清單出現的日子測過濾器，而該清單 2025
 - 進場：訊號日次日開盤；同股未出場不重複進場（各出場策略各自判定）
 - 出場：TP18/SL15（主）、追蹤停損 15%；最長 60 日；由 engine 計算，與回測頁同一套
 - 基準 BASE：無條件（未持倉即進場）＝同一追蹤池、隨機時點進場
-- 價格先經 regime_exit_analysis.clean_ohlcv 濾掉 0 價缺口列，避免停損被假觸發成 −100%
+- 價格先經 entry_lab.clean_ohlcv 濾掉 0 價缺口列，避免停損被假觸發成 −100%
 
 回測標準（CLAUDE.md）：
   ① Wilson 下界 > 基準勝率  ② 2025、2026 各自勝過同年基準  ③ 超額報酬 vs 0050 > 0
@@ -33,12 +33,11 @@ import pandas as pd
 
 from backtest_breakout_lab import load_universe
 from backtest_entry_lab import (
-    EXITS as LAB_EXITS, FILTER_SOURCES, FILTERS, build_features, compute_indicators, fetch_chip,
-    fetch_ohlcv, load_benchmark, to_bars,
+    EXITS as LAB_EXITS, FILTER_SOURCES, FILTERS, build_features, clean_ohlcv, compute_indicators,
+    fetch_chip, fetch_ohlcv, load_benchmark, to_bars,
 )
 from datafeed import fallback_note
 from engine import simulate, summarize
-from regime_exit_analysis import clean_ohlcv
 
 SIGNAL_START = '20250101'
 YEARS = ('2025', '2026')
