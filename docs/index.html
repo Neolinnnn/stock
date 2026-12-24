@@ -403,6 +403,7 @@
 <link rel="stylesheet" href="./assets/dashboard.css">
 <script src="./assets/dashboard.js"></script>
 <script src="./assets/wf_verdict.js"></script>
+<script src="./assets/watchlist.js"></script>
 </head>
 <body>
 <header>
@@ -464,7 +465,6 @@ let CUR_DATE = '';
 let CUR_PAGE = 'daily';
 let WEEKLY_DATA = null;
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw14G5uB-Aic9KAtcH_aNhgRJKpOhC9LQWYN9vuNwSQePbFto2oFJ71oWrsugtuvSnSzw/exec';
-let WL_DATA = null;
 let BT_RESULTS = null;
 let BT_MAP = new Map(); // stock_id -> {count, strategies:[{id,label,sharpe}], name, sector}
 let DAILY_DATA = null; // daily.json 完整選股清單（最新掃描，64 支），供回測選股 Tab 使用
@@ -578,15 +578,20 @@ async function triggerScan() {
 
 // 自選新增非族群股時觸發單檔掃描，並輕量輪詢資料就緒
 async function dispatchStockScan(id) {
+  const stamp = async () => (await fetchJSON(`./stocks/${id}.json?t=${Date.now()}`).catch(() => ({}))).generated_at;
+  const before = await stamp();
   if (!await ghDispatch(GH_WORKFLOW_ONE, { stock_id: id })) return;
   showToast(`⏳ ${id} 資料抓取中，約 1–2 分鐘後可看完整分析`);
   let tries = 0;
   const timer = setInterval(async () => {
     tries++;
-    try {
-      const r = await fetch(`./stocks/${id}.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (r.ok) { clearInterval(timer); showToast(`✅ ${id} 資料已就緒`); return; }
-    } catch {}
+    const now = await stamp();
+    if (now && now !== before) {
+      clearInterval(timer);
+      showToast(`✅ ${id} 資料已就緒`);
+      if (CUR_PAGE === 'watchlist') loadWatchlist(true);
+      return;
+    }
     if (tries >= 6) clearInterval(timer);
   }, 20000);
 }
@@ -603,20 +608,32 @@ async function loadWatchlist(silent=false) {
   }
   if (!silent) document.getElementById('page-watchlist').innerHTML = '<div id="loading">載入中…</div>';
   try {
-    const data = await fetchJSON(`${APPS_SCRIPT_URL}?action=list`);
-    WL_DATA = data;
-    renderWatchlist(data);
+    // 後端只當清單的儲存處；數字讀網站自己的掃描結果，與今日掃描頁一致
+    const list = (await fetchJSON(`${APPS_SCRIPT_URL}?action=list`)).stocks;
+    const bust = Math.floor(Date.now()/600000);
+    const [day, prevDay] = DATES;
+    const scan = async d => CACHE[d] || (CACHE[d] = await fetchJSON(`./${d}.json?v=${bust}`));
+    const files = {};
+    const [cur, prev, lw, lwPrev] = await Promise.all([
+      scan(day), prevDay ? scan(prevDay).catch(() => null) : null, _lwLoad(day), prevDay ? _lwLoad(prevDay) : null,
+      ...list.map(async s => { files[s.id] = await fetchJSON(`./stocks/${s.id}.json?v=${bust}`).catch(() => null); }),
+    ]);
+    renderWatchlist(watchlistRows(list, cur, prev, lw, lwPrev, files), day, prev && prevDay, lw);
   } catch(e) {
     document.getElementById('page-watchlist').innerHTML =
       '<div class="error-box"><span>❌</span>載入失敗，請重試</div>';
   }
 }
 
-function renderWatchlist(data) {
-  const stocks = (data && data.stocks) || [];
-  const updated = data && data.updated_at
-    ? new Date(data.updated_at).toLocaleString('zh-TW', {timeZone:'Asia/Taipei'})
-    : '';
+function renderWatchlist(rows, day, prevDay, lw) {
+  const dash = '<span style="color:var(--sub)">—</span>';
+  const has = v => v!=null && v!=='';
+  const pct = (v,d) => has(v) ? `<span class="${signColor(Number(v))}">${sign(Number(v))}${fmt(Number(v),d)}%</span>` : dash;
+  const note = r => {
+    if (r.stale===null) return r.changes.length ? `<b style="color:var(--yellow)">${r.changes.map(escHtml).join('<br>')}</b>` : dash;
+    return `<span style="color:var(--sub);font-size:12px">${r.stale ? `不在每日掃描範圍，資料停在 ${fmtDate(r.stale)}` : '還沒有資料'}</span>
+      <button class="btn-add-inline" onclick="dispatchStockScan('${escHtml(r.id)}')">更新</button>`;
+  };
 
   let html = `
   <div class="wl-add-bar">
@@ -626,34 +643,36 @@ function renderWatchlist(data) {
     <span id="wl-msg" style="font-size:12px;color:var(--sub)"></span>
   </div>`;
 
-  if (!stocks.length) {
+  if (!rows.length) {
     html += `<div class="error-box" style="margin-top:0"><span>📋</span>尚無自選股票，請輸入代碼新增</div>`;
   } else {
-    html += `<div class="card" style="overflow-x:auto"><table>
+    const changed = rows.filter(r=>r.changes.length).length;
+    html += `<div style="margin-bottom:8px;font-size:13px">${fmtDate(day)} 收盤：${rows.length} 檔中 <b>${changed}</b> 檔有變化${prevDay?`（對比 ${fmtDate(prevDay)}）`:''}</div>
+    <div class="card" style="overflow-x:auto"><table>
       <tr>
-        <th>代碼</th><th>名稱</th><th>現價</th><th>漲跌幅</th>
-        <th>RSI5/10</th><th>20日%</th><th>訊號</th><th>法人合計</th><th>操作</th>
+        <th>股票</th><th title="訊號或老王燈號與前一份掃描不同才會列出">今日變化</th><th>收盤</th><th>漲跌</th><th>RSI5/10</th><th>20日%</th><th>訊號</th>
+        <th title="老王框架燈號，點開看均線與提示">老王</th><th>法人今日</th><th>法人近5日</th>
+        <th></th>
       </tr>
-      ${stocks.sort((a,b)=>{
-        const sa = a.signal && a.signal!=='' && a.signal!=='—' ? 0 : 1;
-        const sb = b.signal && b.signal!=='' && b.signal!=='—' ? 0 : 1;
-        return sa - sb || a.id.localeCompare(b.id);
-      }).map(s => `<tr>
-        <td><b>${escHtml(s.id)}</b></td>
-        <td>${escHtml(s.name)}</td>
-        <td>${s.price!==''&&s.price!==null ? fmt(s.price,1) : '—'}</td>
-        <td class="${Number(s.change_pct)>=0?'up':'dn'}">${s.change_pct!==''&&s.change_pct!==null ? sign(Number(s.change_pct))+fmt(s.change_pct,2)+'%' : '—'}</td>
-        <td>${s.rsi!==''&&s.rsi!==null ? `<span class="rsi-dot ${rsiDot(Number(s.rsi))}"></span>${fmt(s.rsi,1)}<span style="color:var(--sub);font-size:11px">/${s.rsi10!=null&&s.rsi10!==''?fmt(s.rsi10,1):'—'}</span>` : '—'}</td>
-        <td class="${signColor(Number(s.ret20))}">${s.ret20!==''&&s.ret20!==null ? sign(Number(s.ret20))+fmt(s.ret20)+'%' : '—'}</td>
-        <td>${s.signal ? badge(s.signal) : '—'}</td>
-        <td>${chip(s.chip_total)}</td>
-        <td><button class="btn-remove" onclick="wlRemove('${escHtml(s.id)}')">✕</button></td>
+      ${rows.map(r => `<tr>
+        <td style="white-space:nowrap"><a href="./?stock=${encodeURIComponent(r.id)}" onclick="goToStock('${escHtml(r.id)}');return false" style="color:var(--accent);text-decoration:none"><b>${escHtml(r.id)} ${escHtml(r.name)}</b></a>
+          <div style="color:var(--sub);font-size:11px">${escHtml(r.sector||'')}</div></td>
+        <td>${note(r)}</td>
+        <td>${has(r.price) ? fmt(r.price,1) : dash}</td>
+        <td>${pct(r.chg,2)}</td>
+        <td>${has(r.rsi) ? `<span class="rsi-dot ${rsiDot(Number(r.rsi))}"></span>${fmt(r.rsi,1)}<span style="color:var(--sub);font-size:11px">/${has(r.rsi10)?fmt(r.rsi10,1):'—'}</span>` : dash}</td>
+        <td>${pct(r.ret20,1)}</td>
+        <td>${r.signal ? badge(r.signal) : dash}</td>
+        <td>${r.stale===null && _lwBadge(lw, r.id, r.price) || dash}</td>
+        <td>${chip(r.chipTotal)}</td>
+        <td>${chip(r.chip5d)}</td>
+        <td><button class="btn-remove" onclick="wlRemove('${escHtml(r.id)}')" title="移出自選清單" aria-label="移除 ${escHtml(r.id)}">✕</button></td>
       </tr>`).join('')}
     </table></div>`;
   }
 
   html += `<div style="margin-top:10px;font-size:11px;color:var(--sub)">
-    最後更新：${updated}&nbsp;&nbsp;
+    每個交易日晚間掃描後更新，非盤中即時價。法人單位為張。&nbsp;&nbsp;
     <button class="date-nav" onclick="loadWatchlist()">↻ 重新整理</button>
   </div>`;
 
@@ -683,7 +702,7 @@ async function wlAdd(idOverride) {
       } catch { dispatchStockScan(id); }
       loadWatchlist(true);
     } else {
-      const msgs = { duplicate:'已在清單中', limit_reached:'自選清單已達 50 檔上限', not_found:'代碼無效，請確認股票代碼' };
+      const msgs = { duplicate:'已在清單中', limit_reached:'自選清單已達 50 檔上限', not_found:'代碼無效，請確認股票代碼', quote_source_down:'證交所／櫃買資料暫時讀不到，請稍後再試' };
       showToast(msgs[data.error] || `新增失敗：${data.error}`);
     }
   } catch { showToast('新增失敗，請重試'); }
@@ -2189,13 +2208,13 @@ function _lwBadge(lw, id, price, prefix=''){
   const s = lw && lw.stocks && lw.stocks[id];
   if(!s || !s.s) return lw ? '<span class="lw-st lw-na" title="這檔沒有老王燈號資料">—</span>' : '';
   const off = price!=null && price!=='' && s.c!=null && Math.abs(Number(price)-Number(s.c)) > 1e-6;
-  return `<span class="lw-st lw-${LW_TONE[s.s]||'n'}" onclick="_lwShow('${escHtml(id)}',event);event.stopPropagation()">${prefix}${escHtml(s.s)}${off?' ⚠️':''}</span>`;
+  return `<span class="lw-st lw-${LW_TONE[s.s]||'n'}" onclick="_lwShow('${escHtml(id)}',event,'${escHtml(String(lw.data_date).replace(/-/g,''))}');event.stopPropagation()">${prefix}${escHtml(s.s)}${off?' ⚠️':''}</span>`;
 }
 
-function _lwShow(id, event){
-  const lw = LW[CUR_DATE], s = lw && lw.stocks && lw.stocks[id];
+function _lwShow(id, event, date){
+  const lw = LW[date], s = lw && lw.stocks && lw.stocks[id];
   if(!s) return;
-  const stk = ((CACHE[CUR_DATE]||{}).stocks||[]).find(x=>x.id===id) || {};
+  const stk = ((CACHE[date]||{}).stocks||[]).find(x=>x.id===id) || {};
   const off = stk.price!=null && stk.price!=='' && Math.abs(Number(stk.price)-Number(s.c)) > 1e-6;
   const tt = document.getElementById('lw-tooltip');
   tt.innerHTML = `<div class="lw-tt-h">🧭 ${escHtml(stk.name||id)}（${escHtml(id)}）</div>
