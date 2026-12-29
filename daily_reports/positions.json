@@ -1,21 +1,6 @@
 {
-  "updated": "20261228",
-  "open": [
-    {
-      "id": "3661",
-      "name": "世芯-KY",
-      "signal_date": "20261215",
-      "signal_price": 4090.0,
-      "status": "pending_exit",
-      "phase": 1,
-      "entry_date": "20261216",
-      "entry_price": 4495.0,
-      "high_watermark": 4495.0,
-      "days_since_high": 0,
-      "trigger_date": "20261228",
-      "exit_reason": "SL"
-    }
-  ],
+  "updated": "20261229",
+  "open": [],
   "closed": [
     {
       "id": "3535",
@@ -352,22 +337,42 @@
       "exit_price": 643.0,
       "return_pct": -17.35,
       "exit_reason": "SL"
+    },
+    {
+      "id": "3661",
+      "name": "世芯-KY",
+      "signal_date": "20261215",
+      "signal_price": 4090.0,
+      "status": "closed",
+      "phase": 1,
+      "entry_date": "20261216",
+      "entry_price": 4495.0,
+      "high_watermark": 4495.0,
+      "days_since_high": 0,
+      "trigger_date": "20261228",
+      "exit_reason": "SL",
+      "exit_date": "20261229",
+      "exit_price": 3935.0,
+      "return_pct": -12.46,
+      "net_return_pct": -13.04
     }
   ],
   "prev": {
-    "updated": "20261224",
+    "updated": "20261228",
     "open": [
       {
         "id": "3661",
         "name": "世芯-KY",
         "signal_date": "20261215",
         "signal_price": 4090.0,
-        "status": "holding",
+        "status": "pending_exit",
         "phase": 1,
         "entry_date": "20261216",
         "entry_price": 4495.0,
         "high_watermark": 4495.0,
-        "days_since_high": 0
+        "days_since_high": 0,
+        "trigger_date": "20261228",
+        "exit_reason": "SL"
       }
     ],
     "closed": [
