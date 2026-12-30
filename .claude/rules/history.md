@@ -1,6 +1,7 @@
 ---
 paths:
   - "daily_reports/**"
+  - "docs/2*.json"
   - "scripts/daily_scan.py"
   - "scripts/scan_as_of.py"
   - "scripts/build_docs.py"
