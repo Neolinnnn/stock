@@ -93,3 +93,12 @@ function labDetail(id, entry, uni){
     }),
     universe, source: f.source || null};
 }
+
+/* 行動清單上方的回測成績（backtest_summary_al_record.json）；沒有資料時回傳空字串。
+   清單本身就是比較基準，三項標準只判得了「勝過 0050」：輸了就是未達標，贏了不宣稱通過 */
+function listRecordText(r){
+  if(!r || !r.n) return '';
+  const day = r.end.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'), ex = r.excess_return;
+  const vs = ex == null ? '' : `，比同期 0050 ${ex > 0 ? '多' : '少'} ${Math.abs(ex).toFixed(1)} 個百分點${ex > 0 ? '' : '，未達有效標準'}`;
+  return `${r.label}回測（到 ${day}）${r.n} 筆：勝率 ${Math.round(r.win_rate * 100)}%、平均每筆 ${r.avg_ret > 0 ? '+' : ''}${r.avg_ret.toFixed(1)}%${vs}。`;
+}
