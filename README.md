@@ -4,7 +4,7 @@
 週報、回測與行動清單，並發佈到 GitHub Pages 靜態網站。
 
 > 開發規範（AI 分工、Gemini 呼叫介面、回測標準、排程細節、前視偏差規則）見
-> [`CLAUDE.md`](CLAUDE.md)。本文件只做導覽，規則以 `CLAUDE.md` 為準。
+> [`CLAUDE.md`](CLAUDE.md)。本文件只做導覽，規則以 `CLAUDE.md` 為準，各主題細節在 `.claude/rules/`。
 
 ---
 
