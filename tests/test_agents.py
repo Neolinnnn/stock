@@ -8,6 +8,7 @@ import urllib.request
 import pytest
 
 from agents import gemini_text, news, pipeline
+from agents.build_preview import ROOT, _render
 from macro import macro_events
 
 
@@ -189,3 +190,12 @@ def test_stock_news_hides_price_alerts_and_labels_filings():
     out = news.prepare_news(stock, '20261222')
     assert [(n['title'][:4], n['filing']) for n in out] == [('華星光:', True), ('營收速報', False)]
     assert len(stock['news']) == 3          # 只影響顯示，評分用的原始清單不動
+
+
+def test_dated_pages_read_dates_newer_than_themselves():
+    """每日頁內嵌的日期只到當天，必須另讀 dates.json 才能往後一日。"""
+    page = _render({'date': '20261223'}, './charts/20261223.json', ['20261223'], back_link=True)
+    assert "fetch('./dates.json'" in page
+    stale = [p.name for p in (ROOT / 'docs/agents').glob('2*.html')
+             if "fetch('./dates.json'" not in p.read_text(encoding='utf-8')]
+    assert stale == []

@@ -6,7 +6,7 @@
 
 - `agents-overview`：今日總覽。
 - `agents-search`：在個股明細用代號或名稱跳到該檔。
-- `agents-date`：◀ 或下拉選單切到以前的頁面。
+- `agents-date`、`agents-next`：◀ ▶ 或下拉選單切換日期。
 
 ## How to get to it (user POV)
 
@@ -35,6 +35,12 @@ v run agents-search agents/ 'see:#overview' 'click:text="個股明細"' 'fill:#h
 v run agents-date agents/ 'see:#overview' 'click:#d-prev' "see:#n-date=>$PREV"
 ```
 
+- **後一日。** 從前一天的頁面按 ▶ 回到最新一天，到了之後 ▶ 停用。
+
+```bash
+v run agents-next "agents/${PREV//-/}.html" "see:#n-date=>$PREV" 'click:#d-next' 'see:#d-next:disabled'
+```
+
 - **深連結。**
 
 ```bash
@@ -45,5 +51,4 @@ v run agents-link 'agents/#AI%20ASIC%2FIP/2330' 'see:#shead=>2330'
 
 - 搜尋框只在「個股明細」檢視看得到，在總覽 `fill` 會逾時。
 - 日期清單和首頁不完全相同，以 `docs/agents/dates.json` 為準。
-- 已知缺陷（2026-12-30）：每天的頁面只內嵌到當天為止的日期，換到舊頁後 ▶ 停用、下拉選單也沒有較新的日期。修好後在這裡補上往後一日的步驟。
-- `docs/agents/<日期>.html` 是每天各自產生的歷史頁，改版型只影響之後產生的頁面；舊頁不要改（`.claude/rules/history.md`）。
+- `docs/agents/<日期>.html` 是每天各自產生的歷史頁，改版型只影響之後產生的頁面；舊頁的分析內容不要改（`.claude/rules/history.md`）。
