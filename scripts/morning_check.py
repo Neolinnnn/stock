@@ -46,6 +46,8 @@ def latest_before(today: date, days: set[str]) -> str:
 
 def fetch_quotes(api, ids: list[str], api_key: str, secret_key: str) -> dict[str, dict]:
     """代碼 → 開盤價、參考價、報價日；查無代碼或沒有回傳的不列入。"""
+    # shioaji 預設把連線事件印到畫面，內容含登入者的身分證字號
+    api.set_event_callback(lambda *_: None)
     api.login(api_key=api_key, secret_key=secret_key, subscribe_trade=False)
     try:
         contracts = {c.code: c for c in map(api.contracts.get, ids) if c}

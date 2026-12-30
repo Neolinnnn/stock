@@ -101,6 +101,9 @@ class FakeApi:
         self.contracts = SimpleNamespace(get={'2317': SimpleNamespace(code='2317')}.get,
                                          info=lambda c: SimpleNamespace(code=c.code, reference=225.5))
 
+    def set_event_callback(self, func):
+        self.calls.append('mute')
+
     def login(self, **kw):
         self.calls.append('login')
 
@@ -119,7 +122,7 @@ class FakeApi:
 def test_fetch_quotes_queries_once_skips_unknown_codes_and_logs_out():
     api = FakeApi()
     assert mc.fetch_quotes(api, ['2317', '9999'], 'k', 's') == {'2317': _quote()}
-    assert api.calls == ['login', ['2317'], 'logout']
+    assert api.calls == ['mute', 'login', ['2317'], 'logout']   # 連線訊息含身分證字號，登入前就要關
 
 
 def test_fetch_quotes_logs_out_on_error():
