@@ -89,6 +89,7 @@ pip install -r requirements.txt
 
 python scripts/daily_scan.py --allow-stale   # 手動掃描（非交易日需 --allow-stale）
 python scripts/scan_one_stock.py 2330        # 單檔掃描
+uv run scripts/morning_check.py              # 09:00 後核對前一晚行動清單的開盤價（永豐行情，.env 需 SJ_API_KEY、SJ_SEC_KEY）
 streamlit run app.py                         # 本機 UI
 python -m http.server 8766 --directory docs  # 預覽靜態網站 http://localhost:8766
 pytest                                       # 測試
