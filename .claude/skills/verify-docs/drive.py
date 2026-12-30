@@ -118,17 +118,21 @@ def run(args):
         browser = launch(playwright)
         context = browser.new_context(viewport={'width': 1280, 'height': 900}, device_scale_factor=2)
         context.set_default_timeout(TIMEOUT_MS)
-        context.route('**/*', guard)  # 掛在 context 上，另開的分頁才擋得到
+        # 攔截與監聽都掛在 context 上，另開的分頁才涵蓋得到
+        context.route('**/*', guard)
+        context.on('dialog', lambda d: d.accept())
+        context.on('weberror', lambda e: problems.append(f'頁面錯誤 {e.error}'))
+        context.on('console', lambda m: m.type == 'error' and problems.append(f'console {m.text} {m.location.get("url", "")}'))
+        context.on('response', lambda r: r.status >= 400 and problems.append(f'HTTP {r.status} {r.url}'))
         page = context.new_page()
-        page.on('dialog', lambda d: d.accept())
-        page.on('pageerror', lambda e: problems.append(f'頁面錯誤 {e}'))
-        page.on('console', lambda m: m.type == 'error' and problems.append(f'console {m.text} {m.location.get("url", "")}'))
-        page.on('response', lambda r: r.status >= 400 and problems.append(f'HTTP {r.status} {r.url}'))
         try:
-            for step in [f'open:{args.page}', *args.steps, 'shot:final']:
+            for step in [f'open:{args.page}', *args.steps, 'settle', 'shot:final']:
                 try:
                     if step.startswith('open:'):
                         page.goto(base + args.page)
+                    elif step == 'settle':
+                        for opened in context.pages:
+                            opened.wait_for_load_state('networkidle')
                     else:
                         do_step(page, step, out, backend)
                     steps.append(f'ok   {step}')
