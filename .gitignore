@@ -5,7 +5,8 @@ __pycache__/
 logs/
 *.log
 google_service_account.json
-.claude/
+.claude/*
+!.claude/rules/
 各股截圖/
 github-repos/
 data/cache/
