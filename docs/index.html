@@ -1754,8 +1754,9 @@ async function init(){
   // 支援外部深連結 ?stock=2330（多代理分析台的「完整個股分析」連結會帶此參數）
   const qsStock = new URLSearchParams(location.search).get('stock');
   if(qsStock){ goToStock(qsStock); }
-  else if(location.hash==='#lab' && CUR_PAGE==='daily'){ setPage('lab'); }
-  else { setPage(CUR_PAGE); }   // 載入期間已點了別的分頁就留在那裡，用載好的資料重畫
+  else if(CUR_PAGE==='daily'){ setPage(location.hash==='#lab' ? 'lab' : 'daily'); }
+  // 載入期間已點了別的分頁就留在那裡；其他分頁自己抓資料，只有實驗室要用載好的規則文字重畫
+  else if(CUR_PAGE==='lab'){ setPage('lab'); }
   document.addEventListener('click', e=>{
     if(!e.target.closest('#bt-tooltip') && !e.target.closest('.bt-chip') && !e.target.closest('.bt-badge'))
       hideBtTooltip();
