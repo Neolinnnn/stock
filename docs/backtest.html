@@ -176,6 +176,7 @@ footer{text-align:center;color:var(--sub);font-size:11px;padding:24px;border-top
 
 <script src="./assets/wf_verdict.js"></script>
 <script src="./assets/market_exit.js"></script>
+<script src="./assets/trades.js"></script>
 <script>
 let DATA = null;
 // 現行規則文字：scripts/rules.py → docs/rules.json。規則只在那裡改，頁面不要寫死門檻
@@ -438,7 +439,7 @@ function renderTrades(pd){
   const pxDate = Object.values(prices).reduce((m, p) => p.date > m ? p.date : m, '');
   document.getElementById('trade-note').innerHTML =
     `依目前所選（${esc(combo.label)}）列出；損益已扣成本。`
-    + (pxDate ? `現價為 ${fmtDate(pxDate)} 收盤。` : '')
+    + (pxDate ? `現價為 ${fmtDate(pxDate)} 收盤，持倉中的損益以現價計算；是否已賣出和上方的統計，算到最近一次每週回測（${fmtDate(pd.date_range.end)}）。` : '')
     + `買入成本為含息還原價，之後若有除權息會低於當時實際成交價。`
     + `<br>參考訊號為進場訊號日當天的狀態：<span class="tag tag-mom">動能進場</span>量比≥1.2 或 MACD柱&gt;0且增長；`
     + `<span class="tag tag-dual">雙篩選</span>${RULES.dual}；`
@@ -451,13 +452,14 @@ function renderTrades(pd){
   el.innerHTML = TRADE_GROUPS.map(g => {
     const rows = trades.filter(g.pick);
     const body = rows.length ? rows.map(t => {
-      const cur = curPrice(t.stock_id);
+      const cur = curPrice(t.stock_id), px = prices[t.stock_id];
+      const ret = t.open ? unrealizedPct(t, px, pxDate) : t.ret_pct;
       const tags = t.signal_date ? tagMap[`${t.stock_id}_${t.signal_date}`] : null;
       return `<tr>
-        <td style="white-space:nowrap;"><b>${esc(t.stock_id)}</b> ${esc(t.stock_name)}</td>
-        <td class="num">${cur != null ? cur : '—'}</td>
+        <td style="white-space:nowrap;"><a href="./?stock=${encodeURIComponent(t.stock_id)}" title="看個股分析" style="color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--sub)"><b>${esc(t.stock_id)}</b> ${esc(t.stock_name)}</a></td>
+        <td class="num">${cur != null ? cur : '—'}${px && px.date !== pxDate ? `<div style="font-size:10px;color:var(--sub)">${fmtDate(px.date)}</div>` : ''}</td>
         <td class="num">${t.entry_price}</td>
-        <td class="num" style="font-weight:700;color:${retColor(t.ret_pct)}">${fmtRet(t.ret_pct)}</td>
+        <td class="num" style="font-weight:700;color:${retColor(ret)}">${fmtRet(ret)}</td>
         <td class="num" style="color:var(--sub)">${fmtRet(t.bench_pct)}</td>
         <td class="num">${fmtDate(t.entry_date)}</td>
         <td class="num">${t.exit_date ? fmtDate(t.exit_date) : '<span style="color:var(--sub)">持有中</span>'}</td>
