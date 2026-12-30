@@ -955,8 +955,8 @@ def build_all():
 
     # 回測摘要 JSON（供 backtest.html 用）
     try:
-        from build_backtest_docs import build as _build_backtest
-        _build_backtest()
+        from build_backtest_docs import build_all
+        build_all()
     except Exception as e:
         print(f'[WARN] build_backtest_docs 失敗：{e}')
 

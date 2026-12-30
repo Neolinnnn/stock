@@ -192,3 +192,12 @@ def test_walk_forward_splits_by_signal_date():
     trades = engine.simulate([_sig('A', 1), _sig('B', 2)], bars, 'TP18_SL15', NO_BENCH)['trades']
     s = engine.walk_forward(trades, '20260001')
     assert (s['n'], s['wf_front']['win_rate'], s['wf_back']['win_rate']) == (2, 1.0, 0.0)
+
+
+def test_open_trade_reports_half_price_only_when_half_is_sold():
+    """賣掉一半後仍持有時，網頁要靠 half_price 用新收盤價重算未實現損益。"""
+    rows = [100] * 10 + [100, 120, 130, 125, 118, 119]
+    r = engine.simulate([_sig('A', 10)], {'A': _bars(rows)}, 'MA5_MA10', NO_BENCH)['trades'][0]
+    assert r['open'] and r['half_price'] == 119
+    assert r['gross_pct'] == 19.0
+    assert 'half_price' not in engine.simulate([_sig('A', 10)], {'A': _bars([100] * 12)}, 'TRAIL15', NO_BENCH)['trades'][0]

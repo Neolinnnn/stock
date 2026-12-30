@@ -109,6 +109,7 @@ def _trade(signal: dict, prices: tuple, step, max_hold: int | None, bench: Bench
         'gross_pct': round(gross, 3), 'ret_pct': round(gross - rules.ROUND_TRIP_COST_PCT, 3),
         'bench_pct': None if bench_gross is None else round(bench_gross - rules.BENCH_COST_PCT, 3),
         'days': (j + 1 if sold else len(days) - 1) - i, 'open': not sold,
+        **({'half_price': pos['half_price']} if 'half_price' in pos and not sold else {}),
     }
 
 

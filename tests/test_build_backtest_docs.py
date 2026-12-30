@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
+import build_backtest_docs
 from build_backtest_docs import list_record, pick_best
 
 
@@ -35,3 +36,13 @@ def test_list_record_takes_three_year_official_exit():
     assert list_record(periods) == {'label': '近3年', 'end': '20261225', 'n': 113, 'win_rate': 0.3009,
                                     'avg_ret': -9.14, 'excess_return': -6.39}
     assert list_record({}) is None
+
+
+def test_build_all_refreshes_both_signal_sources(monkeypatch):
+    """每日掃描與每週回測都呼叫這裡；曾經每日只更新一份，行動清單那份的現價停在上次回測。"""
+    built = []
+    monkeypatch.setattr(build_backtest_docs, 'build', lambda *a: built.append(a))
+    build_backtest_docs.build_all()
+    assert built == [(), ('_al', 'backtest_summary_al.json')]
+    source = (Path(__file__).parent.parent / 'scripts/build_docs.py').read_text(encoding='utf-8')
+    assert 'from build_backtest_docs import build_all' in source

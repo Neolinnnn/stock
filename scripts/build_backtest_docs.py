@@ -220,6 +220,10 @@ def build(suffix: str = '', dest_name: str = 'backtest_summary.json'):
             json.dumps(record, ensure_ascii=False), encoding='utf-8')
 
 
-if __name__ == '__main__':
+def build_all():
     build()
     build('_al', 'backtest_summary_al.json')
+
+
+if __name__ == '__main__':
+    build_all()
