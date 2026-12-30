@@ -1746,7 +1746,7 @@ async function init(){
   CUR_DATE = DATES[0];
 
   // 嘗試預載週報
-  fetchJSON(`./weekly.json?v=${bust}`).then(d=>{WEEKLY_DATA=d;}).catch(()=>{});
+  fetchJSON(`./weekly.json?v=${bust}`).then(d=>{WEEKLY_DATA=d; if(CUR_PAGE==='weekly') renderWeekly();}).catch(()=>{});
   fetchJSON(`./daily.json?v=${bust}`).then(d=>{DAILY_DATA=d;}).catch(()=>{});
   await loadBtResults();
 
@@ -1754,8 +1754,8 @@ async function init(){
   // 支援外部深連結 ?stock=2330（多代理分析台的「完整個股分析」連結會帶此參數）
   const qsStock = new URLSearchParams(location.search).get('stock');
   if(qsStock){ goToStock(qsStock); }
-  else if(location.hash==='#lab'){ setPage('lab'); }
-  else { setPage('daily'); }
+  else if(location.hash==='#lab' && CUR_PAGE==='daily'){ setPage('lab'); }
+  else { setPage(CUR_PAGE); }   // 載入期間已點了別的分頁就留在那裡，用載好的資料重畫
   document.addEventListener('click', e=>{
     if(!e.target.closest('#bt-tooltip') && !e.target.closest('.bt-chip') && !e.target.closest('.bt-badge'))
       hideBtTooltip();
