@@ -251,15 +251,20 @@ function renderHeader(){
 
   // 日期切換：DATES 為歷史頁清單（新→舊）
   const sel=document.getElementById('h-datesel');
-  const opts=(DATES&&DATES.length?DATES:[DATA.date]);
-  sel.innerHTML=opts.map(d=>`<option value="${d}" ${d===DATA.date?'selected':''}>${fmtDate(d)}</option>`).join('');
   const go=d=>{ location.href=`./${d}.html${location.hash}`; };
   sel.onchange=()=>go(sel.value);
-  // DATES 新→舊：前一日在後一格
-  for(const [id,step] of [['d-prev',1],['d-next',-1]]){
-    const b=document.getElementById(id), d=opts[opts.indexOf(DATA.date)+step];
-    b.disabled=!d; b.onclick=()=>go(d);
-  }
+  const showDates=opts=>{
+    sel.innerHTML=opts.map(d=>`<option value="${d}" ${d===DATA.date?'selected':''}>${fmtDate(d)}</option>`).join('');
+    // 清單新→舊：前一日在後一格
+    for(const [id,step] of [['d-prev',1],['d-next',-1]]){
+      const b=document.getElementById(id), d=opts[opts.indexOf(DATA.date)+step];
+      b.disabled=!d; b.onclick=()=>go(d);
+    }
+  };
+  showDates(DATES&&DATES.length?DATES:[DATA.date]);
+  // 內嵌清單只到產生頁面當天，之後的日期由 dates.json 補上；單檔預覽（file://）讀不到，沿用內嵌
+  if(CHART_URL) fetch('./dates.json',{cache:'no-cache'}).then(r=>r.json()).then(showDates)
+    .catch(e=>console.warn('dates.json 載入失敗',e));
 }
 // 全站個股搜尋（代號或名稱）
 function searchJump(box){

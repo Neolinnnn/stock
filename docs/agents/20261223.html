@@ -264,8 +264,13 @@ function renderHeader(){
 
   // 日期切換：DATES 為歷史頁清單（新→舊）
   const sel=document.getElementById('h-datesel');
-  const opts=(DATES&&DATES.length?DATES:[DATA.date]);
-  sel.innerHTML=opts.map(d=>`<option value="${d}" ${d===DATA.date?'selected':''}>${d}</option>`).join('');
+  const showDates=opts=>{
+    sel.innerHTML=opts.map(d=>`<option value="${d}" ${d===DATA.date?'selected':''}>${d}</option>`).join('');
+  };
+  showDates(DATES&&DATES.length?DATES:[DATA.date]);
+  // 內嵌清單只到產生頁面當天，之後的日期由 dates.json 補上；單檔預覽（file://）讀不到，沿用內嵌
+  if(CHART_URL) fetch('./dates.json',{cache:'no-cache'}).then(r=>r.json()).then(showDates)
+    .catch(e=>console.warn('dates.json 載入失敗',e));
   sel.onchange=()=>{ location.href=`./${sel.value}.html${location.hash}`; };
 
   // 全站個股搜尋（代號或名稱）
