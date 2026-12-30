@@ -187,6 +187,16 @@ def _process_period(fname: str, label: str) -> dict | None:
     }
 
 
+def list_record(periods: dict) -> dict | None:
+    """首頁行動清單上方的成績：近 3 年、照正式持倉的方式賣出。完整回測檔太大，首頁只讀這幾個數字。"""
+    period = periods.get('36m')
+    if not period:
+        return None
+    stats = period['combos']['HYBRID']['stats']
+    return {'label': period['label'], 'end': period['date_range']['end'],
+            **{k: stats[k] for k in ('n', 'win_rate', 'avg_ret', 'excess_return')}}
+
+
 def build(suffix: str = '', dest_name: str = 'backtest_summary.json'):
     """suffix：回測結果檔名後綴（'_al' = 只用今日行動清單進場，見 backtest.py --action-list）。"""
     out = {'periods': {}}
@@ -204,6 +214,10 @@ def build(suffix: str = '', dest_name: str = 'backtest_summary.json'):
     with open(dest, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(f'\ndocs/{dest_name} 已寫入（{dest.stat().st_size // 1024} KB）')
+
+    if suffix == '_al' and (record := list_record(out['periods'])):
+        (ROOT / 'docs' / 'backtest_summary_al_record.json').write_text(
+            json.dumps(record, ensure_ascii=False), encoding='utf-8')
 
 
 if __name__ == '__main__':

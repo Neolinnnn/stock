@@ -186,3 +186,29 @@ def test_condition_missing_from_entry_lab_still_opens():
     d = _js('labDetail("X", entry, uni)', entry=_entry(), uni=_universe())
     assert d['summary'] == '行動清單的回測檔還沒有這個條件，下次更新後才有完整詳情'
     assert (d['checks'], d['exits'], d['universe']['verdict']) == ([], [], '✅ 通過')
+
+
+# ── 行動清單上方的回測成績 ─────────────────────────────
+
+RECORD = {'label': '近3年', 'end': '20261225', 'n': 113, 'win_rate': 0.3009, 'avg_ret': -9.14, 'excess_return': -6.39}
+
+
+def test_list_record_text_loses_to_0050():
+    text = _js('listRecordText(r)', r=RECORD)
+    assert text == ('近3年回測（到 2026-12-25）113 筆：勝率 30%、平均每筆 -9.1%，'
+                    '比同期 0050 少 6.4 個百分點，未達有效標準。')
+
+
+def test_list_record_text_beats_0050_makes_no_pass_claim():
+    text = _js('listRecordText(r)', r={**RECORD, 'avg_ret': 2.0, 'excess_return': 1.25})
+    assert '平均每筆 +2.0%' in text and '多 1.3 個百分點' in text and '標準' not in text
+
+
+@pytest.mark.parametrize('record', [None, {}, {**RECORD, 'n': 0, 'win_rate': None, 'avg_ret': None}])
+def test_list_record_text_without_data_is_empty(record):
+    assert _js('listRecordText(r)', r=record) == ''
+
+
+def test_list_record_text_without_benchmark():
+    text = _js('listRecordText(r)', r={**RECORD, 'excess_return': None})
+    assert '0050' not in text and '標準' not in text

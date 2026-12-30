@@ -2787,6 +2787,10 @@ function renderDaily(data){
     window._PM_CACHE = window._PM_CACHE || {};
     qualified.forEach(q=>{ if(q.product_mix) window._PM_CACHE[q.id]=q.product_mix; });
     html+=`<div class="section-title">🎯 今日行動清單（${qualified.length} 檔）</div>
+    <div style="font-size:13px;color:var(--yellow);margin:-4px 0 14px;line-height:1.7;">
+      <b>⚠️ 僅供觀察，不是買進名單。</b><span id="al-record"></span>
+      <a href="backtest.html?src=al" style="color:var(--accent);">看回測明細</a>
+    </div>
     <div style="font-size:11px;color:var(--sub);margin:-6px 0 10px;line-height:1.7;">
       <b style="color:var(--text)">入選條件（須全部符合）</b>：① 雙篩選＝${RULES.dual}；
       ② ${RULES.bias}${sectorGateOn?'；另需所屬族群強勢（20 日平均漲幅＞3%，2026-09-24 起取消）':''}。<br>
@@ -3146,6 +3150,14 @@ function renderDaily(data){
   document.getElementById('page-daily').innerHTML=html;
   _renderBreakoutSection();
   _fillEntryBt();
+  _fillListRecord();
+}
+
+async function _fillListRecord(){
+  const el=document.getElementById('al-record');
+  if(!el) return;
+  try{ el.textContent=listRecordText(await fetchJSON('./backtest_summary_al_record.json?v='+Math.floor(Date.now()/3600000))); }
+  catch{ el.textContent='回測成績暫時讀不到。'; }
 }
 
 // 行動清單「符合動能進場」後附上最新回測（entry_lab.json 的 VOL_OR_MACD × TP18SL15）；載入失敗就不顯示數字

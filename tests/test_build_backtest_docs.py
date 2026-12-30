@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / 'scripts'))
-from build_backtest_docs import pick_best
+from build_backtest_docs import list_record, pick_best
 
 
 def _combo(cid, win_rate, avg_return, settled=50):
@@ -26,3 +26,12 @@ def _combo(cid, win_rate, avg_return, settled=50):
 ])
 def test_pick_best(combos, best):
     assert pick_best(combos) == best
+
+
+def test_list_record_takes_three_year_official_exit():
+    stats = {'n': 113, 'win_rate': 0.3009, 'avg_ret': -9.14, 'excess_return': -6.39, 'worst': -30.46}
+    periods = {'36m': {'label': '近3年', 'date_range': {'start': '20231225', 'end': '20261225'},
+                       'combos': {'HYBRID': {'stats': stats}, 'MA5_MA10': {'stats': {'n': 1}}}}}
+    assert list_record(periods) == {'label': '近3年', 'end': '20261225', 'n': 113, 'win_rate': 0.3009,
+                                    'avg_ret': -9.14, 'excess_return': -6.39}
+    assert list_record({}) is None
